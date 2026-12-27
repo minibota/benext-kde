@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Beryllium Light",
+  "version": "0.1.0",
+  "theme": {
+    "colors": {
+      "frame": "#D0D6DF",
+      "tab_background_text": "#202630",
+      "tab_selected": "#FFCD36",
+      "tab_text": "#181B20",
+      "toolbar": "#ECEEF2",
+      "toolbar_text": "#202630",
+      "toolbar_field": "#FAFAFB",
+      "toolbar_field_text": "#202630",
+      "toolbar_field_focus": "#FAFAFB",
+      "toolbar_field_text_focus": "#202630",
+      "toolbar_field_border_focus": "#145AB3",
+      "icons": "#202630",
+      "popup": "#ECEEF2",
+      "popup_text": "#202630",
+      "popup_highlight": "#1463C5",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#ECEEF2",
+      "sidebar_text": "#202630",
+      "ntp_background": "#FAFAFB",
+      "ntp_text": "#202630"
+    }
+  }
+}

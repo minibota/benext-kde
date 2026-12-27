@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Beryllium Dark",
+  "version": "0.1.0",
+  "theme": {
+    "colors": {
+      "frame": "#121821",
+      "tab_background_text": "#E7ECF2",
+      "tab_selected": "#FFCD36",
+      "tab_text": "#181B20",
+      "toolbar": "#272C34",
+      "toolbar_text": "#E7ECF2",
+      "toolbar_field": "#191F28",
+      "toolbar_field_text": "#E7ECF2",
+      "toolbar_field_focus": "#191F28",
+      "toolbar_field_text_focus": "#E7ECF2",
+      "toolbar_field_border_focus": "#85BCFF",
+      "icons": "#E7ECF2",
+      "popup": "#272C34",
+      "popup_text": "#E7ECF2",
+      "popup_highlight": "#1463C5",
+      "popup_highlight_text": "#FFFFFF",
+      "sidebar": "#272C34",
+      "sidebar_text": "#E7ECF2",
+      "ntp_background": "#191F28",
+      "ntp_text": "#E7ECF2"
+    }
+  }
+}

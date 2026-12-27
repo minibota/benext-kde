@@ -1,0 +1,165 @@
+"""Integration boundaries are mocked so these tests never touch KWin or /usr."""
+from contextlib import ExitStack, redirect_stdout, redirect_stderr
+import io
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import install
+
+
+class InstallerTest(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.data = self.root / "xdg"
+        self.output = io.StringIO()
+        stack.enter_context(redirect_stdout(self.output))
+        stack.enter_context(redirect_stderr(self.output))
+        stack.enter_context(patch.dict(os.environ, XDG_DATA_HOME=str(self.data), XDG_STATE_HOME=str(self.root / "state")))
+        stack.enter_context(patch("os.geteuid", return_value=1000))
+        stack.enter_context(patch("shutil.which", return_value="/usr/bin/mock"))
+        self.run_cmd = stack.enter_context(patch(
+            "subprocess.run", side_effect=AssertionError("Unexpected external command")
+        ))
+
+    def invoke(self, *args):
+        with patch.object(sys, "argv", ["install.py", "Dark", *args]):
+            install.main()
+
+    def test_preview_has_no_side_effects(self):
+        self.invoke("--dry-run", "--apply")
+        self.assertIn(install.PLUGIN_FILE, self.output.getvalue())
+        self.assertIn("kwriteconfig6", self.output.getvalue())
+        self.assertFalse(self.data.exists())
+
+    def test_no_build_as_root(self):
+        with patch("os.geteuid", return_value=0), self.assertRaises(SystemExit):
+            self.invoke()
+        self.assertFalse(self.data.exists())
+
+    def test_assets_and_previous_release(self):
+        self.invoke("--skip-decoration")
+        self.assertEqual(len([p for p in self.data.rglob("*") if p.is_file()]), 10)
+        firefox = self.data / "beryllium/firefox"
+        with zipfile.ZipFile(firefox / "Light-unsigned.zip", "w") as archive:
+            archive.write(firefox / "Light/manifest.json", "manifest.json")
+        self.assertFalse(install.plan_assets(self.data))
+        self.invoke("--skip-decoration")
+        for path, _ in install.assets(self.data):
+            self.assertTrue(path.is_file())
+
+    def test_preflight_protects_customizations_and_symlinks(self):
+        path = self.data / "konsole/BerylliumDark.colorscheme"
+        path.parent.mkdir(parents=True)
+        path.write_text("custom")
+        with self.assertRaises(SystemExit):
+            self.invoke()
+        self.assertEqual(path.read_text(), "custom")
+        path.unlink()
+        path.symlink_to(self.root / "missing")
+        with self.assertRaises(SystemExit):
+            self.invoke()
+        self.assertFalse((self.data / "color-schemes").exists())
+
+    def test_staged_paths(self):
+        for lib in ("lib64", "lib", "lib/x86_64-linux-gnu", "lib/aarch64-linux-gnu", "local/bin"):
+            stage = self.root / lib.replace("/", "-")
+            path = stage / f"usr/{lib}/qt6/plugins/org.kde.kdecoration3" / install.PLUGIN_FILE
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"\x7fELF")
+            if lib == "local/bin":
+                with self.assertRaises(ValueError):
+                    install.staged_plugin(stage)
+            else:
+                self.assertEqual(install.staged_plugin(stage), (path, Path("/") / path.relative_to(stage)))
+            path.unlink()
+            path.symlink_to(__file__)
+            with self.assertRaises(ValueError):
+                install.staged_plugin(stage)
+
+    def test_default_build_and_stage_only_as_user(self):
+        def fake_cmake(cmd, **kwargs):
+            if "--install" in cmd:
+                stage = Path(kwargs["env"]["DESTDIR"])
+                path = stage / "usr/lib64/qt6/plugins/org.kde.kdecoration3" / install.PLUGIN_FILE
+                path.parent.mkdir(parents=True)
+                path.write_bytes(b"\x7fELF")
+        self.run_cmd.side_effect = fake_cmake
+        with patch.object(install, "deploy_plugin") as deploy:
+            self.invoke()
+        self.assertEqual([c.args[0][0] for c in self.run_cmd.call_args_list], ["cmake"] * 3)
+        self.assertEqual(deploy.call_args.args[1], Path("/usr/lib64/qt6/plugins/org.kde.kdecoration3") / install.PLUGIN_FILE)
+
+    def test_explicit_update_uses_atomic_rename(self):
+        old = self.root / install.PLUGIN_FILE
+        old.write_bytes(b"old")
+        source = self.root / "built"
+        source.write_bytes(b"new")
+        with self.assertRaises(ValueError):
+            install.deploy_plugin(source, old, False)
+        self.run_cmd.side_effect = None
+        install.deploy_plugin(source, old, True)
+        copy, move = [c.args[0] for c in self.run_cmd.call_args_list]
+        self.assertEqual(copy[:2], ["sudo", "/usr/bin/install"])
+        self.assertEqual(copy[-1].parent, old.parent)
+        self.assertNotEqual(copy[-1], old)
+        self.assertEqual(move, ["sudo", "/usr/bin/mv", "-fT", copy[-1], old])
+
+    def test_apply_and_rollback(self):
+        self.run_cmd.side_effect = None
+        self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", ""]):
+            install.apply_theme("Light", True, False)
+        palette, plugin, enable, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        self.assertEqual(palette, ["plasma-apply-colorscheme", "BerylliumLight"])
+        self.assertEqual(plugin[-4:], ["org.kde.kdecoration2", "--key", "library", install.PLUGIN])
+        self.assertEqual(enable[-2:], ["NoPlugin", "false"])
+        self.assertEqual(dbus[-1], "org.kde.KWin.reconfigure")
+        self.assertEqual(install.saved_appearance()["ColorScheme"], "BreezeDark")
+        self.run_cmd.reset_mock()
+        with patch.object(sys, "argv", ["install.py", "--restore"]):
+            install.main()
+        palette, plugin, enable, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        self.assertEqual(palette[-1], "BreezeDark")
+        self.assertEqual(plugin[-1], "org.kde.breeze")
+        self.assertEqual(enable[-1], "--delete")
+        self.assertFalse(install.backup_path().exists())
+
+    def test_both_modes_by_default_and_one_step_switch(self):
+        self.run_cmd.side_effect = None
+        self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false"]):
+            with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_decoration") as build:
+                install.main()
+                build.assert_called_once_with(False, False)
+            for mode in ("Light", "Dark"):
+                self.assertTrue((self.data / "color-schemes" / f"Beryllium{mode}.colors").exists())
+            self.assertEqual(self.run_cmd.call_args_list[0].args[0][-1], "BerylliumLight")
+            self.run_cmd.reset_mock()
+            with patch.object(sys, "argv", ["install.py", "--switch", "Dark"]):
+                install.main()
+            self.run_cmd.assert_called_once_with(["plasma-apply-colorscheme", "BerylliumDark"], check=True)
+            self.assertEqual(install.saved_appearance()["ColorScheme"], "BreezeDark")
+
+    def test_failed_apply_keeps_backup(self):
+        self.run_cmd.side_effect = subprocess.CalledProcessError(1, ["plasma-apply-colorscheme"])
+        with patch("subprocess.check_output", return_value="BreezeLight"), self.assertRaises(SystemExit):
+            self.invoke("--apply", "--skip-decoration")
+        self.assertEqual(install.saved_appearance(), {"ColorScheme": "BreezeLight"})
+
+    def test_no_backup_no_restore(self):
+        with patch.object(sys, "argv", ["install.py", "--restore"]), self.assertRaises(SystemExit):
+            install.main()
+        self.run_cmd.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

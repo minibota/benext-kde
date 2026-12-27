@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "Beryllium Dark",
+  "version": "0.1.0",
+  "theme": {
+    "colors": {
+      "frame": [
+        18,
+        24,
+        33
+      ],
+      "frame_inactive": [
+        39,
+        44,
+        52
+      ],
+      "toolbar": [
+        39,
+        44,
+        52
+      ],
+      "tab_text": [
+        231,
+        236,
+        242
+      ],
+      "tab_background_text": [
+        231,
+        236,
+        242
+      ],
+      "bookmark_text": [
+        231,
+        236,
+        242
+      ],
+      "toolbar_button_icon": [
+        231,
+        236,
+        242
+      ],
+      "omnibox_background": [
+        25,
+        31,
+        40
+      ],
+      "omnibox_text": [
+        231,
+        236,
+        242
+      ],
+      "ntp_background": [
+        25,
+        31,
+        40
+      ],
+      "ntp_text": [
+        231,
+        236,
+        242
+      ],
+      "ntp_link": [
+        133,
+        188,
+        255
+      ],
+      "button_background": [
+        255,
+        205,
+        54
+      ]
+    }
+  }
+}
