@@ -1,0 +1,8 @@
+{
+  "KPlugin": {
+    "Id": "BerylliumLight",
+    "Name": "Beryllium Light",
+    "Version": "0.3.0"
+  },
+  "X-Plasma-API": "5.0"
+}

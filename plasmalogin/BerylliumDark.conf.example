@@ -1,0 +1,7 @@
+# Referencia de apariencia. No sustituir la configuración completa del gestor.
+[Greeter]
+WallpaperPluginId=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/BerylliumDark/contents/images/3840x2160.jpg
+FillMode=2

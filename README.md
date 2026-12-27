@@ -1,47 +1,71 @@
-# Beryllium KDE
+# Beryllium KDE · 0.3.0
 
-Decoración de ventanas para Plasma 6 con pestañas compactas inspiradas en BeOS. Un único módulo C++20 y Qt 6 dibuja Light y Dark según la paleta de cada ventana.
+Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
-![Light y Dark, con la pestaña activa arriba y la inactiva debajo](docs/preview.png)
+| Light | Dark |
+| --- | --- |
+| ![Escritorio claro](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png) | ![Escritorio oscuro](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/preview.png) |
+| ![SDDM claro](docs/sddm-Light.png) | ![SDDM oscuro](docs/sddm-Dark.png) |
+| ![Inicio claro](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/splash.png) | ![Inicio oscuro](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/splash.png) |
 
-La vista previa la dibuja el mismo código Qt que usa la decoración. El contenido de las ventanas es ilustrativo.
+La primera fila es una composición de Qt con la decoración y los recursos reales. El contenido de Dolphin, Konsole y el panel es ilustrativo. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
 
-## Instalación en Fedora KDE
+## Instalar en Fedora KDE
 
-Para Fedora KDE con paquetes RPM, Plasma 6.3 o posterior y KDecoration3, instala las dependencias de compilación una vez.
+Para una instalación convencional con RPM, Plasma 6.3 o posterior y KDecoration3, prepara la compilación una vez. Los temas usan Breeze como base, Qt Quick Controls 6 para SDDM y las utilidades de Plasma para aplicar los cambios. La instalación del módulo del sistema no está adaptada a sistemas con `/usr` de solo lectura.
 
 ```bash
 sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel
 ```
 
-Desde la raíz del proyecto, en tu sesión de Plasma y como usuario normal, ejecuta
+Desde la carpeta del proyecto en tu sesión de Plasma, como usuario normal, ejecuta
 
 ```bash
-python3 install.py --apply
+python3 install.py --apply --login auto
 ```
 
-**Se instalan Light y Dark juntas. Light queda activa.** La compilación se realiza en un directorio temporal. El instalador solicita sudo únicamente para copiar y renombrar el módulo del sistema `org.minibota.beryllium.so` en la carpeta de complementos de Qt 6. La selección de la decoración y las paletas son personales. No ejecutes Python con sudo.
+El instalador compila el módulo en un directorio temporal e instala los dos estilos. Solicita `sudo` para colocar el módulo de KWin y, si usas `--login`, los recursos del gestor de acceso. **No ejecutes Python con sudo.** El resto va en tu cuenta. Para ver todos los cambios de iconos, cursor y pantalla de carga, cierra sesión y vuelve a entrar.
+
+El comando activa Light en el escritorio. Conserva la organización del panel, los widgets y el lanzador existentes. El último paso de la pantalla de acceso es elegir el tema o fondo en Preferencias del sistema. Esto permite probarlo antes de usarlo con otras cuentas.
 
 | Operación | Orden |
 | --- | --- |
-| Simular la instalación y la activación | `python3 install.py --dry-run --apply` |
-| Instalar ambas variantes sin activarlas | `python3 install.py` |
-| Instalar ambas y empezar en Dark | `python3 install.py Dark --apply` |
-| Cambiar a Dark sin recompilar | `python3 install.py --switch Dark` |
-| Cambiar a Light sin recompilar | `python3 install.py --switch Light` |
-| Instalar solo los recursos de usuario | `python3 install.py --skip-decoration` |
-| Actualizar el módulo tras revisar los cambios | `python3 install.py --replace-decoration` |
-| Recuperar la paleta y la decoración anteriores | `python3 install.py --restore` |
+| Ver las acciones sin instalar | `python3 install.py --dry-run --apply --login auto` |
+| Instalar ambas variantes sin activarlas ni preparar el acceso | `python3 install.py` |
+| Empezar en Dark | `python3 install.py Dark --apply` |
+| Probar los recursos de usuario sin compilar ni usar sudo | `python3 install.py --skip-decoration --apply` |
+| Aplicar el escritorio conservando los fondos actuales | `python3 install.py --apply --keep-wallpaper` |
+| Preparar los recursos de los dos gestores y activar Light | `python3 install.py --apply --login both` |
+| Cambiar de variante sin recompilar | `python3 install.py --switch Dark` o `python3 install.py --switch Light` |
+| Cambiar el estilo dejando el fondo actual | `python3 install.py --switch Dark --keep-wallpaper` |
+| Recuperar las preferencias anteriores | `python3 install.py --restore` |
 
-Las actualizaciones del módulo en uso pueden requerir cerrar sesión y volver a entrar. También puedes elegir Beryllium manualmente en Preferencias del sistema, Colores y temas, Decoración de ventanas. Elige la paleta en Colores.
+Los temas globales aparecen en Preferencias del sistema. Para poder revertir los cambios con el instalador, haz la primera activación con `--apply`. Si omitiste el módulo de KWin, evita seleccionar la decoración Beryllium desde un tema global hasta que lo instales. El cambio con `--switch` mantiene la decoración en uso.
 
-## Comportamiento
+## Pantalla de acceso
 
-- La pestaña amarilla indica el foco. La pestaña inactiva se adapta al fondo de la ventana.
-- Cerrar a la izquierda y maximizar o restaurar a la derecha. Los botones se ocultan si la aplicación no admite la acción. El menú de ventana de KWin proporciona las demás acciones, incluida minimizar. Esta versión usa posiciones fijas.
-- Los títulos largos se abrevian en el centro. La pestaña ocupa todo el ancho al maximizar o si no se admite transparencia.
-- El espacio transparente a la derecha forma parte del marco rectangular de KWin. Puede interceptar el ratón al redimensionar. Las aplicaciones que dibujan su propia cabecera pueden conservarla.
-- La decoración no modifica el panel, el lanzador, el inicio de sesión ni los controles internos de cada aplicación.
+`--login auto` identifica el gestor por el enlace `/etc/systemd/system/display-manager.service`. Si no puede identificarlo, omite esa parte. También puedes indicar `--login sddm`, `--login plasmalogin` o `--login both`. Ninguna opción instala ni cambia el servicio del gestor, la sesión predeterminada, el inicio automático o la configuración de autenticación.
+
+- **SDDM con Qt 6.** Elige Beryllium Light o Dark en el módulo de SDDM de Preferencias del sistema. El formulario incluye usuario, contraseña, aviso de bloqueo de mayúsculas, sesión, distribución de teclado y acciones de energía según las capacidades del equipo. Los recursos se instalan en `/usr/share/sddm/themes/BerylliumLight` y `BerylliumDark`. Prueba la interfaz con datos ficticios antes de seleccionarla. Si tu acceso requiere un flujo especial, por ejemplo varias preguntas de autenticación, conserva el formulario habitual hasta comprobar la compatibilidad.
+- **Plasma Login Manager.** Conserva el formulario de KDE. Busca la sección de inicio de sesión y elige una de las imágenes **Beryllium · Folds**. Se instalan en `/usr/share/wallpapers`. Consulta la [guía de Plasma Login](plasmalogin/README.md) para localizar las imágenes y los ejemplos de configuración.
+- **Pantalla de bloqueo.** Es una preferencia independiente. Puedes elegir el mismo fondo en la configuración de bloqueo. El instalador deja intactas la política de bloqueo y la interfaz de desbloqueo.
+
+Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar Light en una ventana con
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
+```
+
+## Componentes
+
+- **Ventanas.** Un solo módulo C++20 y Qt 6 adapta la pestaña a la paleta de la ventana. Cerrar a la izquierda y maximizar o restaurar a la derecha. Si la aplicación no admite una acción se oculta su botón. El menú de KWin conserva las demás acciones. Los títulos largos se abrevian en el centro. Al maximizar o sin transparencia la pestaña se extiende a todo el ancho. La zona transparente sigue formando parte del marco rectangular y puede interceptar el ratón. Las aplicaciones que dibujan su propia cabecera pueden conservarla.
+- **Panel y tareas.** Fondos para paneles, diálogos, ayudas y nueve estados del gestor de tareas. En Dark una línea amarilla identifica el foco y mantiene legible el texto claro. Los avisos de atención y el progreso tienen estilos propios. Las insignias, el indicador de audio y los controles de entrada y salida dependen de los widgets nativos y de las señales de cada aplicación. Para ver texto junto al icono usa el gestor de tareas con etiquetas. No se modifica la distribución del escritorio.
+- **Iconos.** 19 diseños de carpetas SVG con 48 nombres por variante. Las barras laterales usan símbolos pequeños y las vistas grandes muestran las carpetas azules. Las acciones y las aplicaciones heredan Breeze y sus variantes. Para personalizar la carpeta de proyectos puedes seleccionar el icono `folder-development` en Dolphin.
+- **Cursores.** 34 formas, 95 alias, 11 tamaños Xcursor entre 16 y 96 px y fuentes SVG escalables. Espera y progreso incluyen animación. Se crea un enlace en `~/.icons/BerylliumCursors` para las aplicaciones que consultan esa ruta.
+- **Fondos y arranque.** Dos imágenes originales de pliegues azules, ampliadas desde 1672 × 941 a 3840 × 2160. La pantalla de carga de Plasma muestra las etapas de inicio de la sesión. El cambio de fondo solo afecta a escritorios de imagen fija que Plasma expone a través de D-Bus. Puede abarcar varias pantallas y actividades. Las presentaciones y otros complementos de fondo se conservan.
+- **Konsole, Firefox y Chrome.** Se instalan las dos paletas de terminal y los recursos de navegadores. La elección de cada perfil sigue siendo manual. Consulta [cómo activarlos y las limitaciones de firma](LEEME.md).
+
+[Galería de iconos](docs/icons-preview.png) · [Cursores](docs/cursors-preview.png) · [Estados de la barra de tareas](docs/frames.png) · [Ventanas](docs/preview.png)
 
 Para limitar el ancho de las pestañas en píxeles lógicos, añade este grupo a `~/.config/berylliumrc` y vuelve a abrir las ventanas. El valor predeterminado es 460 y el intervalo admitido va de 160 a 1200.
 
@@ -50,29 +74,22 @@ Para limitar el ancho de las pestañas en píxeles lógicos, añade este grupo a
 MaxTabWidth=380
 ```
 
-## Recuperación
+## Actualizar y volver atrás
 
-Antes de la primera activación se guardan el nombre del esquema y los valores de KWin que se modificarán en `$XDG_STATE_HOME/beryllium/appearance.json` (por defecto, `~/.local/state/beryllium/appearance.json`). Cambiar de variante conserva esa copia. La restauración la elimina al terminar y mantiene ambas paletas instaladas. Si no había un esquema explícito, se elige Breeze Light. No se guarda cada color personalizado de KDE.
+Esta versión del conjunto conserva el módulo de decoración 0.2.0. Si ya lo tienes instalado, puedes usar `--skip-decoration`. El instalador reutiliza archivos idénticos y se detiene si encuentra recursos diferentes en el destino. Conserva una copia de las personalizaciones antes de retirarlas. Para reemplazar deliberadamente un módulo distinto usa `--replace-decoration` y vuelve a iniciar sesión.
 
-En caso de que la decoración no se cargue, puedes volver a Breeze desde una consola de texto de tu usuario antes de volver a iniciar sesión.
+Antes de la primera activación se guardan las preferencias que se van a modificar en `$XDG_STATE_HOME/beryllium/appearance.json` y, cuando se cambia el fondo, en `wallpapers.json`. La ruta por defecto es `~/.local/state/beryllium/`. Se guarda el nombre del esquema de color, sin copiar cada ajuste de color individual. Si faltaba un esquema explícito, se recupera Breeze Light.
+
+`--restore` repone las claves guardadas y conserva los archivos instalados. Si faltan pantallas, la copia de los fondos pendientes se mantiene para repetir la operación cuando vuelvan a estar disponibles. Los cambios manuales del acceso, del bloqueo y de los perfiles de las aplicaciones se revierten desde sus respectivas preferencias.
+
+Si la decoración llegara a impedir el uso de KWin, puedes volver a Breeze desde una consola de texto de tu cuenta antes de iniciar una nueva sesión.
 
 ```bash
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
 ```
 
-Para retirar el módulo, primero deja de usarlo, cierra sesión y elimina únicamente el archivo `org.minibota.beryllium.so` de la ruta que imprimió el instalador. Comprueba antes si otros usuarios del equipo lo utilizan.
+Antes de retirar el módulo, deja de usarlo, comprueba si otros usuarios lo utilizan y cierra sesión. Retira únicamente el archivo `org.minibota.beryllium.so` de la ruta que imprimió el instalador. Antes de quitar recursos de acceso selecciona otro tema o fondo.
 
 ## Desarrollo
 
-En Debian 13 se necesitan build-essential, cmake, extra-cmake-modules, qt6-base-dev, qt6-qpa-plugins, libkf6coreaddons-dev y libkdecorations3-dev. Para ejecutar la compilación, las pruebas y generar la vista previa sin desplegar el módulo usa
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build build --parallel 2
-ctest --test-dir build --output-on-failure
-python3 -B -m unittest discover -s tests -v
-```
-
-La imagen queda en `build/preview.png`. La prueba de renderizado comprueba escalas del 100, 125, 150, 175 y 200 por ciento y varios anchos. La de integración carga el módulo mediante KPluginFactory con un compositor simulado. Solo esa prueba depende de la API privada de KDecoration3. Se puede compilar únicamente el módulo con `-DBUILD_TESTING=OFF`.
-
-Ver [recursos de Konsole y navegadores](LEEME.md).
+Consulta las [pruebas y los generadores de recursos](docs/TESTS.md) y el [renderizador de vistas previas](tools/preview/README.md). La validación en este paquete se hizo en Debian 13 con Qt 6.8.2, fuera de una sesión interactiva de Fedora.

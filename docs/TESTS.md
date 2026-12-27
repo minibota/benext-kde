@@ -1,0 +1,48 @@
+# Pruebas y regeneración
+
+En Debian 13 la decoración requiere build-essential, cmake, extra-cmake-modules, qt6-base-dev, qt6-qpa-plugins, libkf6coreaddons-dev y libkdecorations3-dev. Para probar los marcos de Plasma instala también los paquetes de desarrollo de KF6 Config y KF6 Svg. Los temas ya incluyen los recursos compilados. Los generadores son opcionales.
+
+Desde la raíz del proyecto ejecuta
+
+```bash
+python3 -B -m unittest discover -s tests -v
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build --parallel 2
+ctest --test-dir build --output-on-failure
+cmake -S tests/frames -B build-frames
+cmake --build build-frames
+ctest --test-dir build-frames --output-on-failure
+```
+
+El test de decoración genera `build/preview.png`. Comprueba anchos y escalas entre 100 y 200 %. Si está disponible la API privada de KDecoration3, también carga el módulo mediante KPluginFactory con un compositor simulado. La comprobación de KSvg genera `build-frames/preview.png`. Abarca 430 combinaciones de marcos a cinco escalas y 720 comprobaciones de bordes con medidas adicionales. El indicador SVG `hint-stretch-borders` evita que se repita un píxel por fuera del borde en escalas fraccionarias.
+
+Para los dos componentes QML se necesitan Qt Quick, Controls Basic, Layouts y QtTest de Qt 6. Usa el ejecutable de Qt 6 correspondiente a tu distribución. Ejecuta las pruebas desde una carpeta de salida para guardar allí los PNG de prueba.
+
+```bash
+repo="$PWD"
+mkdir -p build-qml
+cd build-qml
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+qmltestrunner -input "$repo/tests/sddm"
+qmltestrunner -input "$repo/tests/splash"
+cd "$repo"
+```
+
+La prueba de SDDM usa datos y señales simulados. También se cargaron los dos temas preparados por el instalador en `sddm-greeter-qt6 --test-mode`. La autenticación real, las acciones de energía y el inicio de sesión en Plasma Login quedan pendientes de validación en el equipo de destino. No se proporcionaron credenciales reales.
+
+Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
+
+## Generar los recursos desde sus fuentes
+
+- `python3 tools/icons/generate.py` vuelve a crear los SVG de carpetas.
+- `python3 tools/cursors/build.py --preview docs/cursors-preview.png` requiere `rsvg-convert` y `xcursorgen`.
+- `python3 tools/plasma/generate.py` usa `convert` de ImageMagick para las imágenes de carga y escribe el estilo de Plasma, la configuración de los temas globales y los metadatos de los fondos.
+- Sigue [las instrucciones de la vista previa](../tools/preview/README.md) para generar las composiciones de escritorio. Los PNG se distribuyen en `contents/previews/preview.png` de cada tema global junto a una versión JPEG `fullscreenpreview.jpg` y la vista previa del inicio `splash.png`.
+
+## Comprobaciones recomendadas en Fedora KDE
+
+1. Ejecuta la simulación del instalador y comprueba el gestor detectado y la ubicación del módulo.
+2. Prueba en una cuenta secundaria con dos pantallas y escalas distintas. Cambia de Light a Dark y vuelve a Light. Revisa foco, título largo, ventanas maximizadas y bordes de la barra de tareas.
+3. Reproduce audio, revisa el indicador y los controles de entrada y salida. Prueba una aplicación que solicite atención y comprueba si expone el contador de mensajes.
+4. Si usas SDDM, abre su modo de prueba con datos ficticios y confirma que se cargan la sesión y la distribución de teclado correctas. Comprueba el fondo en el gestor de acceso que uses.
+5. Ejecuta `python3 install.py --restore` y comprueba las preferencias y fondos de cada pantalla.

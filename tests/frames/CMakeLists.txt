@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.22)
+project(BerylliumFrames LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Gui)
+find_package(KF6Config REQUIRED)
+find_package(KF6Svg REQUIRED)
+add_executable(frames frames.cpp)
+target_link_libraries(frames PRIVATE Qt6::Gui KF6::Svg)
+enable_testing()
+add_test(NAME plasma-frames COMMAND frames "${CMAKE_CURRENT_SOURCE_DIR}/../../plasma/desktoptheme"
+         "${CMAKE_CURRENT_BINARY_DIR}/preview.png")
+set_tests_properties(plasma-frames PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

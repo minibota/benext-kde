@@ -14,30 +14,34 @@ import sys
 import tempfile
 import zipfile
 
-SOURCE = Path(__file__).resolve().parent
-MODES = ("Light", "Dark")
+from beryllium import wallpaper
+from beryllium.resources import (SOURCE, MODES, CURSOR, assets, cursor_links,
+                                  detect_login, login_plan, publish_login)
+
 PLUGIN = "org.minibota.beryllium"
 PLUGIN_FILE = PLUGIN + ".so"
 # KWin uses the previous group name even for KDecoration3 plugins.
-KWIN_GROUP = ["--file", "kwinrc", "--group", "org.kde.kdecoration2"]
+SETTINGS = {
+    "ColorScheme": ("kdeglobals", "General", "ColorScheme"),
+    "library": ("kwinrc", "org.kde.kdecoration2", "library"),
+    "NoPlugin": ("kwinrc", "org.kde.kdecoration2", "NoPlugin"),
+    "Icons": ("kdeglobals", "Icons", "Theme"),
+    "Cursor": ("kcminputrc", "Mouse", "cursorTheme"),
+    "Desktop": ("plasmarc", "Theme", "name"),
+    "Splash": ("ksplashrc", "KSplash", "Theme"),
+}
 
 
-def assets(data):
-    """Only distribute known files, even in a checkout with build directories."""
-    for mode in MODES:
-        scheme = f"Beryllium{mode}.colors"
-        yield data / "color-schemes" / scheme, (SOURCE / scheme).read_bytes()
-        terminal = Path("konsole") / f"Beryllium{mode}.colorscheme"
-        yield data / terminal, (SOURCE / terminal).read_bytes()
-        for browser in ("chrome", "firefox"):
-            path = Path(browser) / mode / "manifest.json"
-            manifest = (SOURCE / path).read_bytes()
-            yield data / "beryllium" / path, manifest
-            if browser == "firefox":
-                buf = io.BytesIO()
-                with zipfile.ZipFile(buf, "w") as archive:
-                    archive.writestr(zipfile.ZipInfo("manifest.json"), manifest)
-                yield data / "beryllium/firefox" / f"{mode}-unsigned.zip", buf.getvalue()
+def key_args(name):
+    file, group, key = SETTINGS[name]
+    return ["--file", file, "--group", group, "--key", key]
+
+
+def data_home():
+    data = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
+    if not data.is_absolute():
+        raise ValueError("XDG_DATA_HOME debe ser absoluto.")
+    return data
 
 
 def matches(path, content):
@@ -108,7 +112,7 @@ def deploy_plugin(source, target, replace):
 def build_decoration(replace, dry_run):
     if dry_run:
         print("Simulación: CMake compilará beryllium sin privilegios.")
-        print("Solo la instalación del módulo requiere sudo: <Qt6>/plugins/org.kde.kdecoration3/" + PLUGIN_FILE)
+        print("Módulo del sistema (sudo): <Qt6>/plugins/org.kde.kdecoration3/" + PLUGIN_FILE)
         return
     with tempfile.TemporaryDirectory(prefix="beryllium-") as tmp:
         build = Path(tmp).resolve() / "build"
@@ -142,7 +146,7 @@ def saved_appearance():
         return {}
     values = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(values, dict) or "ColorScheme" not in values or not all(
-        key in {"ColorScheme", "library", "NoPlugin"} and isinstance(value, str)
+        key in SETTINGS and isinstance(value, str)
         for key, value in values.items()
     ):
         raise ValueError(f"Copia de apariencia no válida: {path}")
@@ -157,11 +161,10 @@ def remember(controls):
     missing = controls.keys() - saved.keys()
     if not missing:
         return
-    for key in ["ColorScheme", "library", "NoPlugin"]:
+    for key in SETTINGS:
         if key in missing:
-            args = ["--file", "kdeglobals", "--group", "General"] if key == "ColorScheme" else KWIN_GROUP
             saved[key] = subprocess.check_output(
-                ["kreadconfig6", *args, "--key", key], text=True).strip()
+                ["kreadconfig6", *key_args(key)], text=True).strip()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
         json.dump(saved, tmp, indent=2)
@@ -169,24 +172,36 @@ def remember(controls):
     print("Configuración guardada en", path)
 
 
-def apply_theme(mode, decoration, dry_run, restore=False):
+def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
     if restore:
         values = saved_appearance()
+        if not values and backup_path().with_name("wallpapers.json").exists():
+            if not dry_run:
+                wallpaper.apply(data_home(), backup_path().parent, None, True)
+            return
         if not values:
             raise ValueError("No hay una configuración guardada para restaurar.")
     else:
-        values = {"ColorScheme": "Beryllium" + mode}
+        values = {"ColorScheme": "Beryllium" + mode,
+                  "Icons": "BerylliumDark" if mode == "Dark" else "Beryllium",
+                  "Cursor": CURSOR, "Desktop": "Beryllium" + mode,
+                  "Splash": "org.minibota.beryllium." + mode.lower()}
         if decoration:
             values.update(library=PLUGIN, NoPlugin="false")
     # If no scheme had been set explicitly, use the standard light fallback.
     commands = [["plasma-apply-colorscheme", values["ColorScheme"] or "BreezeLight"]]
-    for key in ("library", "NoPlugin"):
-        if key in values:
-            commands.append(["kwriteconfig6", "--notify", *KWIN_GROUP, "--key", key,
-                             values[key] or "--delete"])
+    for key in SETTINGS:
+        if key == "ColorScheme" or key not in values:
+            continue
+        if key == "Desktop" and values[key] and shutil.which("plasma-apply-desktoptheme"):
+            commands.append(["plasma-apply-desktoptheme", values[key]])
+        else:
+            commands.append(["kwriteconfig6", "--notify", *key_args(key), values[key] or "--delete"])
     if dry_run:
         for cmd in commands:
             print("Simulación:", shlex.join(cmd))
+        if not keep_wallpaper:
+            print("Simulación: gestionar los fondos de imagen fija mediante Plasma.")
         return
     for tool in {cmd[0] for cmd in commands} | {"kreadconfig6"}:
         if not shutil.which(tool):
@@ -196,8 +211,11 @@ def apply_theme(mode, decoration, dry_run, restore=False):
         print("Para restaurar la apariencia: python3 install.py --restore")
     for cmd in commands:
         run(cmd)
-    if len(commands) > 1:
+    if "library" in values:
         reconfigure()
+    if not keep_wallpaper:
+        wallpaper.apply(data_home(), backup_path().parent, mode, restore)
+    print("Los iconos y cursores pueden requerir volver a iniciar sesión.")
     if restore:
         backup_path().unlink()
         print("Apariencia restaurada. Los archivos de ambos temas permanecen instalados.")
@@ -207,48 +225,66 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES,
                         help="Variante activa con --apply (Light por defecto). Siempre se instalan las dos.")
-    parser.add_argument("--switch", choices=MODES, help="Cambiar solo la paleta sin reinstalar ni compilar")
+    parser.add_argument("--switch", choices=MODES, help="Cambiar la apariencia sin reinstalar ni compilar")
     parser.add_argument("--restore", action="store_true", help="Restaurar la apariencia anterior")
-    parser.add_argument("--apply", action="store_true", help="Activar la paleta y, si se instala, la decoración")
+    parser.add_argument("--apply", action="store_true", help="Activar la apariencia del escritorio y la decoración si se instala")
     parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin compilar, copiar ni activar")
+    parser.add_argument("--keep-wallpaper", action="store_true", help="Conservar el fondo actual")
+    parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
+                        help="Instalar recursos de acceso globales sin cambiar el gestor ni activarlos")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--skip-decoration", action="store_true", help="Omitir la compilación, sudo y los cambios de KWin")
+    group.add_argument("--skip-decoration", action="store_true", help="Omitir el módulo de KWin. Con --login aún se requiere sudo.")
     group.add_argument("--replace-decoration", action="store_true", help="Sustituir una versión anterior del módulo")
     args = parser.parse_args()
+    if args.restore and args.keep_wallpaper:
+        parser.error("--restore también recupera los fondos que se cambiaron.")
     if args.restore or args.switch:
         if ((args.restore and args.switch) or args.mode or args.apply
-                or args.skip_decoration or args.replace_decoration):
-            parser.error("--switch y --restore solo se pueden combinar con --dry-run.")
+                or args.login or args.skip_decoration or args.replace_decoration):
+            parser.error("--switch y --restore no admiten opciones de instalación.")
     if os.geteuid() == 0 and not args.dry_run:
         parser.error("Ejecuta el instalador como usuario normal, sin sudo.")
-    data = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
-    if not data.is_absolute():
-        parser.error("XDG_DATA_HOME debe ser absoluto.")
-    dm = Path("/etc/systemd/system/display-manager.service")
-    print("Gestor de acceso:", dm.resolve().name if dm.exists() else "sin detectar", "(sin cambios)")
     try:
+        data = data_home()
+        detected = detect_login()
+        manager = detected if args.login == "auto" else args.login
+        print("Gestor de acceso:", detected or "sin detectar", "(sin cambios)")
+        if args.login and not manager:
+            print("Se omiten los recursos de acceso. Usa --login sddm o --login plasmalogin si procede.")
         if args.restore:
             apply_theme(None, False, args.dry_run, restore=True)
             return
         if args.switch:
-            if not (data / "color-schemes" / f"Beryllium{args.switch}.colors").is_file():
+            required = [data / "color-schemes" / f"Beryllium{args.switch}.colors",
+                        data / "plasma/desktoptheme" / f"Beryllium{args.switch}" / "metadata.json",
+                        data / "icons" / CURSOR / "index.theme"]
+            if not all(path.is_file() for path in required):
                 raise ValueError("Instala ambas variantes con python3 install.py antes de cambiar.")
-            apply_theme(args.switch, False, args.dry_run)
+            apply_theme(args.switch, False, args.dry_run, keep_wallpaper=args.keep_wallpaper)
             return
         print("Variantes incluidas: Beryllium Light y Beryllium Dark")
         pending = plan_assets(data)
+        links = list(cursor_links(data))
+        managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])
+        greeters = {name: login_plan(name) for name in managers}
         if not args.skip_decoration:
             build_decoration(args.replace_decoration, args.dry_run)
+        print(f"Recursos de usuario: {len(pending)} archivos y {len(links)} alias nuevos en {data}")
         for path, content in pending.items():
-            print("+", path)
             if not args.dry_run:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("xb") as file:
                     file.write(content)
+        if not args.dry_run:
+            for path, target in links:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(target)
+        for name, files in greeters.items():
+            publish_login(name, files, args.dry_run)
         for browser in ("chrome", "firefox"):
             print(browser, data / "beryllium" / browser, "(Light y Dark)")
         if args.apply:
-            apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run)
+            apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run, keep_wallpaper=args.keep_wallpaper)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 

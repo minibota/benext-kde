@@ -20,6 +20,7 @@ class InstallerTest(unittest.TestCase):
         self.addCleanup(stack.close)
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.data = self.root / "xdg"
+        stack.enter_context(patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="", HOME=str(self.root)))
         self.output = io.StringIO()
         stack.enter_context(redirect_stdout(self.output))
         stack.enter_context(redirect_stderr(self.output))
@@ -40,6 +41,18 @@ class InstallerTest(unittest.TestCase):
         self.assertIn("kwriteconfig6", self.output.getvalue())
         self.assertFalse(self.data.exists())
 
+    def test_both_login_managers_and_unknown_auto(self):
+        with patch.object(install, "login_plan", return_value=[]) as plan, \
+                patch.object(install, "publish_login") as publish:
+            self.invoke("--skip-decoration", "--dry-run", "--login", "both")
+            for fn in (plan, publish):
+                self.assertEqual([x.args[0] for x in fn.call_args_list], ["sddm", "plasmalogin"])
+            with patch.object(install, "detect_login", return_value=None):
+                self.invoke("--skip-decoration", "--dry-run", "--login")
+            self.assertEqual(plan.call_count, 2)
+            self.assertEqual(publish.call_count, 2)
+        self.assertFalse(self.data.exists())
+
     def test_no_build_as_root(self):
         with patch("os.geteuid", return_value=0), self.assertRaises(SystemExit):
             self.invoke()
@@ -47,7 +60,9 @@ class InstallerTest(unittest.TestCase):
 
     def test_assets_and_previous_release(self):
         self.invoke("--skip-decoration")
-        self.assertEqual(len([p for p in self.data.rglob("*") if p.is_file()]), 10)
+        self.assertGreater(len(list(install.assets(self.data))), 300)
+        self.assertTrue((self.data / "icons/BerylliumCursors/cursors/left_ptr").is_symlink())
+        self.assertEqual(list(install.cursor_links(self.data)), [])
         firefox = self.data / "beryllium/firefox"
         with zipfile.ZipFile(firefox / "Light-unsigned.zip", "w") as archive:
             archive.write(firefox / "Light/manifest.json", "manifest.json")
@@ -116,27 +131,31 @@ class InstallerTest(unittest.TestCase):
     def test_apply_and_rollback(self):
         self.run_cmd.side_effect = None
         self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
-        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", ""]):
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "", "old-icons", "arrow", "classic", "old-splash"]):
             install.apply_theme("Light", True, False)
-        palette, plugin, enable, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        palette, plugin, enable, icons, cursor, style, splash, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
         self.assertEqual(palette, ["plasma-apply-colorscheme", "BerylliumLight"])
         self.assertEqual(plugin[-4:], ["org.kde.kdecoration2", "--key", "library", install.PLUGIN])
         self.assertEqual(enable[-2:], ["NoPlugin", "false"])
+        self.assertEqual([icons[-1], cursor[-1], style[-1], splash[-1]],
+                         ["Beryllium", "BerylliumCursors", "BerylliumLight", "org.minibota.beryllium.light"])
         self.assertEqual(dbus[-1], "org.kde.KWin.reconfigure")
         self.assertEqual(install.saved_appearance()["ColorScheme"], "BreezeDark")
         self.run_cmd.reset_mock()
         with patch.object(sys, "argv", ["install.py", "--restore"]):
             install.main()
-        palette, plugin, enable, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        palette, plugin, enable, icons, cursor, style, splash, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
         self.assertEqual(palette[-1], "BreezeDark")
         self.assertEqual(plugin[-1], "org.kde.breeze")
+        self.assertEqual([icons[-1], cursor[-1], style[-1], splash[-1]],
+                         ["old-icons", "arrow", "classic", "old-splash"])
         self.assertEqual(enable[-1], "--delete")
         self.assertFalse(install.backup_path().exists())
 
     def test_both_modes_by_default_and_one_step_switch(self):
         self.run_cmd.side_effect = None
         self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
-        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false"]):
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false", "old-icons", "arrow", "classic", "old-splash"]):
             with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_decoration") as build:
                 install.main()
                 build.assert_called_once_with(False, False)
@@ -146,14 +165,16 @@ class InstallerTest(unittest.TestCase):
             self.run_cmd.reset_mock()
             with patch.object(sys, "argv", ["install.py", "--switch", "Dark"]):
                 install.main()
-            self.run_cmd.assert_called_once_with(["plasma-apply-colorscheme", "BerylliumDark"], check=True)
+            self.assertEqual([c.args[0][-1] for c in self.run_cmd.call_args_list],
+                             ["BerylliumDark", "BerylliumDark", "BerylliumCursors",
+                              "BerylliumDark", "org.minibota.beryllium.dark"])
             self.assertEqual(install.saved_appearance()["ColorScheme"], "BreezeDark")
 
     def test_failed_apply_keeps_backup(self):
         self.run_cmd.side_effect = subprocess.CalledProcessError(1, ["plasma-apply-colorscheme"])
         with patch("subprocess.check_output", return_value="BreezeLight"), self.assertRaises(SystemExit):
             self.invoke("--apply", "--skip-decoration")
-        self.assertEqual(install.saved_appearance(), {"ColorScheme": "BreezeLight"})
+        self.assertEqual(install.saved_appearance()["ColorScheme"], "BreezeLight")
 
     def test_no_backup_no_restore(self):
         with patch.object(sys, "argv", ["install.py", "--restore"]), self.assertRaises(SystemExit):

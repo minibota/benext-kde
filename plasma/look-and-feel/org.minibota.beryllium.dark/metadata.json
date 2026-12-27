@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Id": "org.minibota.beryllium.dark",
+    "Name": "Beryllium Dark",
+    "Version": "0.3.0"
+  },
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "X-Plasma-APIVersion": "2"
+}
