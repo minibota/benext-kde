@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+    <linearGradient id="mint" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#60e3b0"/><stop offset=".54" stop-color="#02ab80"/><stop offset="1" stop-color="#007367"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <rect x="7" y="6" width="82" height="82" rx="20" fill="url(#page)" stroke="#7592b2" stroke-width="1.5"/>
+  <g transform="rotate(0 48 47)">
+  <rect x="14" y="30" width="32" height="14" rx="7" fill="url(#aqua)"/>
+  <path d="M46 26H39A7 7 0 1 1 46 19Z" fill="url(#aqua)"/>
+  </g>
+  <g transform="rotate(90 48 47)">
+  <rect x="14" y="30" width="32" height="14" rx="7" fill="url(#mint)"/>
+  <path d="M46 26H39A7 7 0 1 1 46 19Z" fill="url(#mint)"/>
+  </g>
+  <g transform="rotate(180 48 47)">
+  <rect x="14" y="30" width="32" height="14" rx="7" fill="url(#sun)"/>
+  <path d="M46 26H39A7 7 0 1 1 46 19Z" fill="url(#sun)"/>
+  </g>
+  <g transform="rotate(270 48 47)">
+  <rect x="14" y="30" width="32" height="14" rx="7" fill="url(#red)"/>
+  <path d="M46 26H39A7 7 0 1 1 46 19Z" fill="url(#red)"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="green" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#a5e941"/><stop offset=".54" stop-color="#3bbf57"/><stop offset="1" stop-color="#078256"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+  </defs>
+  <g transform="matrix(1 -.13 0 1 0 6)">
+  <rect x="6" y="15" width="84" height="64" rx="8" fill="url(#navy)" stroke="#7592b2" stroke-width="2.8"/>
+  <rect x="16" y="26" width="64" height="10" rx="2" fill="#0b192c"/>
+  <rect x="16" y="26" width="42" height="10" rx="2" fill="url(#green)"/>
+  <rect x="16" y="42" width="64" height="10" rx="2" fill="#0b192c"/>
+  <rect x="16" y="42" width="62" height="10" rx="2" fill="url(#sun)"/>
+  <rect x="16" y="58" width="64" height="10" rx="2" fill="#0b192c"/>
+  <rect x="16" y="58" width="25" height="10" rx="2" fill="url(#aqua)"/>
+  </g>
+</svg>

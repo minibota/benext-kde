@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <rect x="10" y="36" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="22" y="36" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="22" y="26" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="34" y="36" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="34" y="26" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="46" y="36" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="46" y="26" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="46" y="16" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <rect x="58" y="36" width="10.5" height="8.5" rx="1" fill="url(#blue)" stroke="#0753ab" stroke-width="0.7"/>
+  <path d="M5 47H60Q70 47 72 44Q67 37 72 28Q79 30 82 39Q88 37 93 40Q92 47 81 50C73 80 46 87 28 81Q8 76 5 47Z" fill="url(#blue)" stroke="#0753ab" stroke-width="1.5"/>
+  <path d="M13 67Q25 72 38 64Q45 74 62 75Q34 92 13 67Z" fill="url(#aqua)"/>
+  <circle cx="24" cy="57" r="3" fill="#e1fbff"/>
+  <path d="M8 53L8 49H58M73 33Q72 37 74 41" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

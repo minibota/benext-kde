@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="indigo" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#7b9bff"/><stop offset=".54" stop-color="#4b5ee3"/><stop offset="1" stop-color="#332590"/></linearGradient>
+    <linearGradient id="iris" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#b5baff"/><stop offset=".5" stop-color="#818af6"/><stop offset="1" stop-color="#6364c6"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <circle cx="73" cy="24" r="10" fill="url(#indigo)" stroke="#4349a7" stroke-width="1.5"/>
+  <circle cx="49" cy="18" r="13" fill="url(#indigo)" stroke="#4852a7" stroke-width="1.5"/>
+  <path d="M65 39H87Q91 39 91 44V60Q90 79 72 77Q60 76 60 63Z" fill="url(#indigo)" stroke="#4547a6" stroke-width="1.5"/>
+  <path d="M27 37H70V64Q70 86 49 86Q27 86 27 65Z" fill="url(#iris)" stroke="#4349a7" stroke-width="1.5"/>
+  <rect x="6" y="30" width="45" height="45" rx="6" fill="url(#indigo)" stroke="#393790" stroke-width="1.5"/>
+  <path d="M17 42H40M28 42V64" fill="none" stroke="#fff" stroke-width="6"/>
+  <path d="M9 49V37Q9 33 14 33H44M40 16Q42 8 51 9" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

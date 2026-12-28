@@ -72,6 +72,32 @@ class InstallerTest(unittest.TestCase):
         for path, _ in install.assets(self.data):
             self.assertTrue(path.is_file())
 
+    def test_icon_update_is_idempotent_and_independent_of_plugins(self):
+        def icons(*args):
+            with patch.object(sys, "argv", ["install.py", "--icons-only", *args]):
+                install.main()
+        icons("--dry-run")
+        self.assertFalse(self.data.exists())
+        icons()
+        self.assertEqual(list(self.data.iterdir()), [self.data / "icons"])
+        self.assertEqual({p.name for p in (self.data / "icons").iterdir()}, {"Beryllium", "BerylliumDark"})
+        for variant in ("Beryllium", "BerylliumDark"):
+            for name in ("actions/symbolic/edit-copy", "apps/compact/chatgpt", "apps/scalable/jetbrains-clion",
+                         "mimetypes/scalable/application-pdf", "devices/compact/smartphone"):
+                self.assertTrue((self.data / "icons" / variant / (name + ".svg")).is_file())
+        self.assertFalse(install.plan_assets(self.data, icons_only=True))
+        icons()
+        self.run_cmd.assert_not_called()
+        with self.assertRaises(SystemExit):
+            icons("--apply")
+
+    def test_audit_has_no_installation_side_effects(self):
+        with patch.object(sys, "argv", ["install.py", "--audit-icons"]), patch.object(install.audit, "report") as audit:
+            install.main()
+            audit.assert_called_once_with(self.data)
+        self.run_cmd.assert_not_called()
+        self.assertFalse(self.data.exists())
+
     def test_preflight_protects_customizations_and_symlinks(self):
         path = self.data / "konsole/BerylliumDark.colorscheme"
         path.parent.mkdir(parents=True)
@@ -124,7 +150,7 @@ class InstallerTest(unittest.TestCase):
         path = self.data / "icons/Beryllium/index.theme"
         path.parent.mkdir(parents=True)
         path.write_bytes(b"old")
-        catalog = {"icons/Beryllium/index.theme": hashlib.sha256(b"old").hexdigest()}
+        catalog = {"icons/Beryllium/index.theme": [hashlib.sha256(b"older").hexdigest(), hashlib.sha256(b"old").hexdigest()]}
         with patch.object(install, "assets", return_value=[(path,b"new")]), patch.object(install.json, "loads", return_value=catalog):
             plan = install.plan_assets(self.data)
             path.write_bytes(b"personal")

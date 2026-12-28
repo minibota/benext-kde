@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+  </defs>
+  <g transform="matrix(1 -.13 0 1 0 6)">
+  <path d="M7 20H32L40 28H75V76H7Z" fill="url(#blue)" stroke="#40bfff" stroke-width="2.8"/>
+  <rect x="10" y="32" width="69" height="44" rx="5" fill="url(#blue)" stroke="#40bfff" stroke-width="2.8"/>
+  </g>
+  <path d="M61 61L83 83" fill="none" stroke="#7592b2" stroke-width="14"/>
+  <path d="M61 61L83 83" fill="none" stroke="#18283c" stroke-width="9"/>
+  <circle cx="48" cy="47" r="24" fill="url(#steel)" stroke="#7592b2" stroke-width="2.8"/>
+  <circle cx="48" cy="47" r="18" fill="url(#aqua)" stroke="#7592b2" stroke-width="2.8"/>
+</svg>

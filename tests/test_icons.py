@@ -47,10 +47,12 @@ class IconTest(unittest.TestCase):
             self.assertTrue(set(range(16, 257)) <= sizes)
 
     def test_application_aliases_and_size_ranges(self):
-        apps = runpy.run_path(str(ROOT / "tools/icons/apps.py"))["APPLICATIONS"]
+        apps = runpy.run_path(str(ROOT / "tools/icons/generate.py"))["APPLICATIONS"]
         names = {name for aliases in apps for name in aliases.split()}
         required = {"org.kde.dolphin", "konsole", "org.kde.kate", "org.kde.discover",
                     "org.mozilla.firefox", "com.google.Chrome", "google-chat", "org.videolan.VLC",
+                    "microsoft-edge", "chatgpt", "brave-browser", "obsidian", "vivaldi", "opera",
+                    "jetbrains-idea", "jetbrains-clion", "jetbrains-datagrip", "jetbrains-toolbox",
                     "systemsettings", "org.kde.plasma-systemmonitor", "org.telegram.desktop"}
         self.assertTrue(required <= names)
         for theme in ("Beryllium", "BerylliumDark"):

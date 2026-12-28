@@ -14,6 +14,7 @@ MATERIALS = {
     "sun": ("#ffec70", "#ffbd1e", "#f27b09"),
     "amber": ("#ffc96c", "#f79a35", "#ce5a0e"),
     "orange": ("#ffb235", "#ff761a", "#da3a0c"),
+    "coral": ("#f78a5b", "#e36c44", "#db613b"),
     "red": ("#ff8b67", "#fa4446", "#b90040"),
     "fire": ("#ffed57", "#ff7319", "#f00850"),
     "purple": ("#eb96ff", "#aa50ee", "#6725c5"),
@@ -410,8 +411,8 @@ APPLICATIONS = {
 }
 
 
-def files(dest, dark):
-    for names, draw in APPLICATIONS.items():
+def files(dest, dark, applications=APPLICATIONS):
+    for names, draw in applications.items():
         for family in ("scalable", "compact"):
             icon = Icon(dark, family == "compact")
             draw(icon)

@@ -34,7 +34,7 @@ Item {
     }
     component ActionIcon: Icon {
         required property string name
-        source: "breeze" + (screen.night ? "-dark" : "") + "/" + name + ".svg"
+        source: screen.icons + "actions/symbolic/" + name + ".svg"
     }
     component Surface: KSvg.FrameSvgItem {
         width: screen.width

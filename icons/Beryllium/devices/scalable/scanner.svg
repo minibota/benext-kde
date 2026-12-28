@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <g transform="matrix(1 -.13 0 1 0 6)">
+  <path d="M10 44V8L77 15L88 49Z" fill="url(#steel)" stroke="#253c59" stroke-width="1.5"/>
+  <path d="M16 40V15L72 22L80 45Z" fill="url(#page)" stroke="#253c59" stroke-width="1.5"/>
+  <rect x="6" y="34" width="84" height="39" rx="7" fill="url(#navy)" stroke="#253c59" stroke-width="1.5"/>
+  <rect x="6" y="34" width="84" height="24" rx="6" fill="url(#steel)" stroke="#253c59" stroke-width="1.5"/>
+  <path d="M9 44Q9 36 17 36H81" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <circle cx="78" cy="46" r="4" fill="#06c687" stroke="#166275" stroke-width="1"/>
+  <path d="M10 41L20 30H76L86 41Z" fill="url(#aqua)" stroke="#253c59" stroke-width="1.5"/>
+  <path d="M15 39H81" fill="none" stroke="#affff5" stroke-width="3"/>
+  </g>
+</svg>

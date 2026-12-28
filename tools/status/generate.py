@@ -28,7 +28,31 @@ def audio(mic, level, night):
     return body
 
 
+def network_and_launcher():
+    # Keep launcher and network indicators usable over both panel backgrounds.
+    mark = '<path fill="currentColor" d="M3 5h8l2 2h8v5H3zM3 14h8l2 2h8v4H3z"/>'
+    for name in ("start-here-kde", "start-here", "distributor-logo-beryllium"):
+        yield name, mark
+        yield name + "-symbolic", mark
+    arcs = ("M8 15q4-3 8 0", "M5 11.5q7-5.7 14 0", "M2 8q10-8.5 20 0")
+    for idx, level in enumerate(("00", "25", "50", "75", "100")):
+        body = '<circle cx="12" cy="18.7" r="1.7" fill="currentColor"/>'
+        if idx == 0:
+            body = '<g opacity=".28">' + body + '</g>'
+        for n, arc in enumerate(arcs):
+            opacity = "1" if idx > n+1 else ".28"
+            body += f'<g opacity="{opacity}">' + stroke(arc, width=2) + '</g>'
+        for suffix in ("", "-symbolic"):
+            yield "network-wireless-" + level + suffix, body
+            yield "network-wireless-" + level + "-connected" + suffix, body
+    for name, body in (("bluetooth-active", stroke("M5 6l13 12-6 4V2l6 4-13 12")),
+                       ("network-wireless-disconnected", stroke("M4 3l16 18M3 8l2-1M10 5q6-1 11 3M5 12q2-2 4-2M8 16q3-3 7-1M12 19h.1"))):
+        yield name, body
+        yield name + "-symbolic", body
+
+
 def artwork(night):
+    yield from network_and_launcher()
     for mic, group in ((False, "audio-volume"), (True, "microphone-sensitivity")):
         for level in LEVELS:
             base = f"{group}-{level}"

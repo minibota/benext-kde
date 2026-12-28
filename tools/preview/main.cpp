@@ -10,7 +10,6 @@
 #include <QIcon>
 #include <QPainter>
 #include <QSettings>
-#include <QStandardPaths>
 
 using namespace Beryllium;
 
@@ -43,7 +42,7 @@ void icon(QPainter &p, const QString &name, int x, int y, int size, QColor tint 
 {
     QPixmap pix = QIcon::fromTheme(name).pixmap(size);
     if (pix.isNull())
-        qFatal("Missing theme icon %s. Install Breeze icons.", qPrintable(name));
+        qFatal("Missing Beryllium icon %s.", qPrintable(name));
     if (tint.isValid()) {
         QPainter mask(&pix);
         mask.setCompositionMode(QPainter::CompositionMode_SourceIn);
@@ -126,9 +125,9 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
         p.setPen(muted);
         p.setFont(font(14, true));
         p.drawText(17, 85, "Lugares");
-        const QStringList places{"Inicio", "Escritorio", "Documentos", "Descargas", "Aplicaciones", "Imágenes", "Música", "Vídeos", "Papelera"};
+        const QStringList places{"Inicio", "Escritorio", "Documentos", "Descargas", "Aplicaciones", "Imágenes", "Papelera"};
         const QStringList icons{"user-home", "user-desktop", "folder-documents", "folder-download", "view-list-icons",
-                                "folder-pictures", "folder-music", "folder-videos", "user-trash"};
+                                "folder-pictures", "user-trash"};
         p.setPen(Qt::NoPen);
         p.setBrush(accent);
         p.drawRoundedRect(QRect(8, 99 + 4*38, 161, 35), 4, 4);
@@ -141,31 +140,45 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
             p.drawText(47, y+23, places[i]);
         }
 
-        const QStringList names{"Dolphin","Konsole","Kate","Firefox","Chrome","Google Chat","VLC","Spectacle",
-                                "Ajustes","Discover","Ark","Elisa"};
-        const QStringList ids{"dolphin","konsole","kate","firefox","google-chrome","google-chat","vlc","spectacle",
-                              "systemsettings","plasmadiscover","ark","elisa"};
+        p.setPen(muted);
+        p.setFont(font(14, true));
+        p.drawText(17, 403, "Dispositivos");
+        p.setPen(ink);
+        p.setFont(font(15));
+        icon(p, "drive-harddisk-solidstate", 15, 422, 24);
+        p.drawText(47, 440, "Sistema");
+        icon(p, "drive-removable-media-usb", 15, 461, 24);
+        p.drawText(47, 479, "USB");
+        icon(p, "smartphone", 15, 500, 24);
+        p.drawText(47, 518, "Teléfono");
+
+        const QStringList names{"Edge", "ChatGPT", "Vivaldi", "Opera", "Brave", "Obsidian",
+                                "IntelliJ IDEA", "PyCharm", "CLion", "GoLand",
+                                "WebStorm", "PhpStorm", "DataGrip", "Docker", "DBeaver"};
+        const QStringList ids{"microsoft-edge", "chatgpt", "vivaldi", "opera", "brave-browser", "obsidian",
+                              "jetbrains-idea", "jetbrains-pycharm", "jetbrains-clion", "jetbrains-goland",
+                              "jetbrains-webstorm", "jetbrains-phpstorm", "jetbrains-datagrip", "docker-desktop", "dbeaver"};
         p.setFont(font(16));
         for (int i = 0; i < ids.size(); ++i) {
-            const int x = 278 + i%4*173;
-            const int y = 84 + i/4*165;
-            if (i == 7) {
+            const int x = 249 + i%5*143;
+            const int y = 84 + i/5*165;
+            if (i == 9) {
                 p.setPen(QPen(accent, 1));
                 p.setBrush(dark ? QColor("#183d69") : QColor("#deecff"));
-                p.drawRoundedRect(QRect(x-73,y-8,146,143), 5, 5);
+                p.drawRoundedRect(QRect(x-65,y-8,130,143), 5, 5);
                 p.setPen(Qt::NoPen);
                 p.setBrush(accent);
                 p.drawRoundedRect(QRect(x-55,y+99,110,28), 4, 4);
             }
             icon(p, ids[i], x-46,y,92);
-            p.setPen(i == 7 ? Qt::white : ink);
+            p.setPen(i == 9 ? Qt::white : ink);
             p.drawText(QRect(x-84,y+99,168,28), Qt::AlignCenter, names[i]);
         }
         p.fillRect(178,h-32,w-178,32,chrome);
         p.fillRect(178,h-33,w-178,1,line);
         p.setFont(font(13));
         p.setPen(muted);
-        p.drawText(196,h-11,"1 elemento seleccionado de 12");
+        p.drawText(196,h-11,"1 elemento seleccionado de 15");
     });
 }
 
@@ -287,10 +300,7 @@ int main(int argc, char **argv)
     QCoreApplication::addLibraryPath(QDir(argv[2]).absolutePath());
     if (!QApplication::setStyle("Beryllium")) qFatal("Build the Qt widget style first");
     const QDir output(argv[1]);
-    QStringList paths{QDir("icons").absolutePath()};
-    for (const auto &path : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
-        paths << path + "/icons";
-    QIcon::setThemeSearchPaths(paths);
+    QIcon::setThemeSearchPaths({QDir("icons").absolutePath()});
     for (const auto &mode : {QStringLiteral("Light"), QStringLiteral("Dark")}) {
         const bool dark = mode == "Dark";
         const QString theme = "Beryllium" + mode;
@@ -302,10 +312,10 @@ int main(int argc, char **argv)
         applications(p,scheme,dark);
         panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"));
         const QImage menu = contextMenu(scheme);
-        overlay(p,menu,770,514);
+        overlay(p,menu,780,514);
         overlay(p,load(output.filePath("notification-"+mode+".png")),1108,61);
         overlay(p,load(output.filePath("mixer-"+mode+".png")),1108,438);
-        QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{886,625,28,28});
+        QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{896,625,28,28});
         p.end();
         if (!desktop.save(output.filePath("beryl-desktop-"+mode+".png"))) qFatal("Cannot write desktop preview");
     }

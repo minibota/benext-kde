@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <path d="M26 30L34 15H61L70 30Z" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="11" y="20" width="12" height="12" rx="3" fill="url(#red)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="4" y="26" width="88" height="53" rx="9" fill="url(#navy)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="5" y="26" width="86" height="15" rx="5" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="73" y="32" width="10" height="5" rx="2" fill="#fffbb4"/>
+  <circle cx="47" cy="52" r="24" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <circle cx="47" cy="52" r="19" fill="url(#navy)"/>
+  <circle cx="47" cy="52" r="14" fill="url(#ocean)"/>
+  <circle cx="41" cy="46" r="4" fill="#e5ffff"/>
+  <path d="M36 60Q44 69 55 62" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

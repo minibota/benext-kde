@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="green" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#a5e941"/><stop offset=".54" stop-color="#3bbf57"/><stop offset="1" stop-color="#078256"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <circle cx="48" cy="49" r="41" fill="url(#blue)" stroke="#7592b2" stroke-width="1.5"/>
+  <circle cx="48" cy="49" r="32" fill="url(#page)" stroke="#7592b2" stroke-width="1.5"/>
+  <path d="M11 45Q19 5 58 11" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <path d="M48 9V22" fill="none" stroke="#7592b2" stroke-width="8"/>
+  <path d="M48 9V22" fill="none" stroke="url(#steel)" stroke-width="5"/>
+  <path d="M27 81L48 25L69 81" fill="none" stroke="#144378" stroke-width="10"/>
+  <path d="M27 81L48 25L69 81" fill="none" stroke="url(#steel)" stroke-width="6"/>
+  <path d="M27 52Q48 62 69 52" fill="none" stroke="url(#green)" stroke-width="7"/>
+  <circle cx="48" cy="28" r="12" fill="url(#green)" stroke="#175331" stroke-width="2"/>
+  <circle cx="48" cy="28" r="5" fill="url(#page)"/>
+</svg>

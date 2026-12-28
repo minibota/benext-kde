@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="orange" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffb235"/><stop offset=".54" stop-color="#ff761a"/><stop offset="1" stop-color="#da3a0c"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="fire" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffed57"/><stop offset=".54" stop-color="#ff7319"/><stop offset="1" stop-color="#f00850"/></linearGradient>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <rect x="9" y="8" width="78" height="58" rx="6" fill="url(#orange)" stroke="#b63c17" stroke-width="1.5"/>
+  <rect x="5" y="15" width="86" height="69" rx="7" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="11" y="21" width="74" height="57" rx="3" fill="url(#navy)" stroke="#101725" stroke-width="1.5"/>
+  <path d="M21 70L42 26H54L75 70H64L48 37L32 70Z" fill="url(#fire)"/>
+  <path d="M48 47L55 60L48 76L41 60Z" fill="url(#aqua)"/>
+  <path d="M48 51L44 60" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

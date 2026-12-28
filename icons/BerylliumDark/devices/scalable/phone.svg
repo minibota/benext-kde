@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+    <linearGradient id="indigo" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#7b9bff"/><stop offset=".54" stop-color="#4b5ee3"/><stop offset="1" stop-color="#332590"/></linearGradient>
+    <linearGradient id="mint" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#60e3b0"/><stop offset=".54" stop-color="#02ab80"/><stop offset="1" stop-color="#007367"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <g transform="matrix(1 -.13 0 1 0 6)">
+  <rect x="23" y="6" width="43" height="80" rx="8" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="27" y="8" width="43" height="80" rx="8" fill="url(#navy)" stroke="#7592b2" stroke-width="1.5"/>
+  <path d="M44 13H54" fill="none" stroke="#96aeca" stroke-width="2.7"/>
+  <g transform="translate(31 18) scale(0.5469 1.4000)">
+  <rect x="0" y="0" width="64" height="40" rx="2" fill="url(#blue)"/>
+  <path d="M64 0V40H0L34 24Z" fill="url(#ocean)"/>
+  <path d="M64 0V31L34 24Z" fill="url(#indigo)"/>
+  <path d="M64 0V27L34 24Z" fill="url(#navy)" opacity="0.48"/>
+  <path d="M2 14V2H39" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  </g>
+  <rect x="34" y="61" width="8" height="8" rx="2" fill="url(#mint)" stroke="#dceeff" stroke-width="0.8"/>
+  <rect x="45" y="61" width="8" height="8" rx="2" fill="url(#sun)" stroke="#dceeff" stroke-width="0.8"/>
+  <rect x="56" y="61" width="8" height="8" rx="2" fill="url(#red)" stroke="#dceeff" stroke-width="0.8"/>
+  <path d="M43 81H55" fill="none" stroke="#e7f2fe" stroke-width="3.2"/>
+  </g>
+</svg>

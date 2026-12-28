@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <g transform="matrix(1 -.105 0 1 0 5)">
+  <path d="M13 81V11Q13 5 20 5H57L78 25V82Q78 88 71 88H20Q13 88 13 81Z" fill="url(#blue)" stroke="#253c59" stroke-width="1.5"/>
+  <path d="M18 83V13Q18 7 24 7H58L81 29V83Q81 89 75 89H24Q18 89 18 83Z" fill="url(#page)" stroke="#264965" stroke-width="1.5"/>
+  <path d="M20 30V13Q20 9 25 9H54" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <path d="M58 7V23Q58 29 64 29H81Z" fill="url(#blue)" stroke="#1261b8" stroke-width="1.5"/>
+  <path d="M25 16H47" fill="none" stroke="#1261b8" stroke-width="3.4"/>
+  <path d="M25 22H37" fill="none" stroke="#1261b8" stroke-width="2.6" opacity="0.5"/>
+  <g transform="translate(28 29) scale(.91 .77)">
+  <path d="M10 31H7C-2 31-2 10 7 10H23V8H13V5C13-2 35-2 35 5V13Q35 19 29 19H17Q10 19 10 26Z" fill="url(#blue)"/>
+  <path d="M38 9H41C50 9 50 30 41 30H25V32H35V35C35 42 13 42 13 35V27Q13 21 19 21H31Q38 21 38 14Z" fill="url(#sun)"/>
+  <circle cx="19" cy="5" r="1.9" fill="#fff"/>
+  <circle cx="29" cy="35" r="1.9" fill="#786024"/>
+  </g>
+  <rect x="47" y="64" width="38" height="22" rx="4" fill="#192c47" opacity="0.18"/>
+  <rect x="47" y="62" width="38" height="22" rx="4" fill="#1261b8" stroke="#1261b8" stroke-width="1"/>
+  <path d="M51 63.5H81" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <g transform="translate(66.0 73.5) scale(1.2000 1.5625) translate(-7.5 -4)">
+  <g transform="translate(0 0)">
+  <path d="M0 8V0H3.5Q6 0 6 2.2T3.5 4.5H0" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(9 0)">
+  <path d="M0 0L3 4L6 0M3 4V8" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+  </g>
+  </g>
+</svg>

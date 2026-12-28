@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+    <linearGradient id="indigo" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#7b9bff"/><stop offset=".54" stop-color="#4b5ee3"/><stop offset="1" stop-color="#332590"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+  </defs>
+  <g transform="matrix(1 -.13 0 1 0 6)">
+  <rect x="7" y="11" width="72" height="53" rx="5" fill="url(#navy)" stroke="#253c59" stroke-width="2.8"/>
+  <g transform="translate(12 16) scale(0.9688 1.0500)">
+  <rect x="0" y="0" width="64" height="40" rx="2" fill="url(#blue)"/>
+  <path d="M64 0V40H0L34 24Z" fill="url(#ocean)"/>
+  <path d="M64 0V31L34 24Z" fill="url(#indigo)"/>
+  <path d="M64 0V27L34 24Z" fill="url(#navy)" opacity="0.48"/>
+  </g>
+  <path d="M6 60H78L93 78V82L23 86L6 66Z" fill="#70839d" stroke="#253c59" stroke-width="2.8"/>
+  <path d="M6 60H78L93 78L23 81Z" fill="url(#steel)" stroke="#253c59" stroke-width="2.8"/>
+  <path d="M18 63H74L81 70L25 72Z" fill="#34455d"/>
+  <path d="M43 74L61 73L65 77L47 78Z" fill="#f4ffff"/>
+  </g>
+</svg>

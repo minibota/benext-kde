@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="coral" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f78a5b"/><stop offset=".54" stop-color="#e36c44"/><stop offset="1" stop-color="#db613b"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <g transform="rotate(0 48 47)">
+  <path d="M44 47L43 12Q46 7 51 10L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(25 48 47)">
+  <path d="M44 47L43 8Q46 3 51 6L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(53 48 47)">
+  <path d="M44 47L43 12Q46 7 51 10L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(84 48 47)">
+  <path d="M44 47L43 7Q46 2 51 5L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(108 48 47)">
+  <path d="M44 47L43 11Q46 6 51 9L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(139 48 47)">
+  <path d="M44 47L43 8Q46 3 51 6L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(171 48 47)">
+  <path d="M44 47L43 12Q46 7 51 10L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(199 48 47)">
+  <path d="M44 47L43 8Q46 3 51 6L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(226 48 47)">
+  <path d="M44 47L43 12Q46 7 51 10L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(251 48 47)">
+  <path d="M44 47L43 8Q46 3 51 6L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(278 48 47)">
+  <path d="M44 47L43 11Q46 6 51 9L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(310 48 47)">
+  <path d="M44 47L43 10Q46 5 51 8L52 47Z" fill="url(#coral)"/>
+  </g>
+  <g transform="rotate(335 48 47)">
+  <path d="M44 47L43 13Q46 8 51 11L52 47Z" fill="url(#coral)"/>
+  </g>
+  <circle cx="48" cy="47" r="12" fill="#e36c44"/>
+</svg>

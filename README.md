@@ -1,4 +1,4 @@
-# Beryllium KDE · 0.4.0
+# Beryllium KDE · 0.5.0
 
 Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
@@ -30,6 +30,8 @@ El comando activa Light en el escritorio. Conserva la organización del panel, l
 
 | Operación | Orden |
 | --- | --- |
+| Comprobar qué lanzadores tienen icono propio sin instalar | `python3 install.py --audit-icons` |
+| Instalar o actualizar solo los iconos de Light y Dark | `python3 install.py --icons-only` |
 | Ver las acciones sin instalar | `python3 install.py --dry-run --apply --login auto` |
 | Instalar ambas variantes sin activarlas ni preparar el acceso | `python3 install.py` |
 | Empezar en Dark | `python3 install.py Dark --apply` |
@@ -56,11 +58,36 @@ Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar 
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
 ```
 
-## Novedades de la versión 0.4.0
+## Novedades de la versión 0.5.0
 
 ![Iconos grandes y compactos en Light y Dark](docs/apps-preview.png)
 
-- **Aplicaciones.** 24 diseños SVG para 66 nombres de iconos, incluidas variantes de nombres de distribución y Flatpak. Hasta 24 px se usa una versión compacta. El resto de los iconos se obtiene de Breeze. Algunos navegadores, aplicaciones web y paquetes aislados utilizan una ruta propia. Si Google Chat conserva su icono, puedes asignarle `google-chat` desde el editor de aplicaciones de KDE.
+Las dos variantes incluyen 480 diseños. Los nombres adicionales permiten encontrar un mismo dibujo en distintas distribuciones, lanzadores, paquetes Flatpak y contextos de Qt. La galería distingue las versiones direccionales. Los tamaños y las variantes de color se cuentan una sola vez.
+
+| Familia | Diseños | Nombres por variante |
+| --- | ---: | ---: |
+| Aplicaciones | 140 | 459 |
+| Acciones | 192 | 832 |
+| Dispositivos | 27 | 86 |
+| Tipos de archivo | 64 | 271 |
+| Carpetas y lugares | 19 | 48 |
+| Estados | 38 | 90 |
+| **Total** | **480** | **1.786** |
+
+Las aplicaciones incluyen Edge, ChatGPT, Vivaldi, Opera, Brave, Obsidian, Google Chat y 19 productos de JetBrains. La colección incluye también navegadores, editores, asistentes de IA, bases de datos, terminales y herramientas de KDE. Para aplicaciones, dispositivos y tipos de archivo hay dibujos compactos hasta 24 px y detallados a partir de 25 px. Las acciones usan símbolos adaptables al color del texto. Breeze y hicolor siguen disponibles para nombres que falten.
+
+### Detectar iconos pendientes
+
+`python3 install.py --audit-icons` compara los nombres de los lanzadores de tu perfil, del sistema, de Flatpak y de Snap con ambas colecciones. Funciona incluso antes de instalar el tema. El informe local señala las rutas fijas y los nombres ausentes. Cuando reconoce una aplicación propone el nombre de un icono disponible. No ejecuta ni reescribe los lanzadores. Es una estimación basada en sus archivos `.desktop`. Los iconos incrustados en las aplicaciones y los que una ventana publica durante la ejecución pueden diferir.
+
+Si un IDE instalado por Toolbox o una aplicación web conserva su icono, abre el editor de aplicaciones de KDE y en el selector de iconos del lanzador elige el nombre sugerido. Por ejemplo, `jetbrains-idea`, `jetbrains-pycharm`, `chatgpt` o `google-chat`. Para explorar los nombres o guardar un SVG individual, genera y abre la galería local en tu navegador.
+
+```bash
+python3 tools/icons/catalog.py iconos.html
+```
+
+### Integración con Plasma
+
 - **Notificaciones.** Cabecera con un borde amarillo, acciones con estados de foco y nuevos iconos de aviso leído, pendiente y no molestar. El contenido, los botones disponibles, la duración y la ubicación dependen de la aplicación y las preferencias de Plasma.
 - **Menús.** El módulo `berylliumstyle.so` dibuja los menús emergentes de Qt Widgets 6 sobre Breeze, con Fusion como alternativa. Conserva la gestión de atajos, acciones, navegación y accesibilidad de Qt. Los componentes de Plasma usan los recursos SVG del escritorio. Las aplicaciones GTK o con menús propios pueden conservar su interfaz. Si quieres desactivar solo este cambio en las aplicaciones Qt, elige Breeze en Estilo de las aplicaciones y vuelve a abrirlas.
 - **Audio.** El mezclador de Plasma conserva sus dispositivos, aplicaciones, funciones de silencio y medición de nivel. Los deslizadores usan tiradores amarillos, pistas azules y estados de foco y paso del puntero. Los iconos de volumen y de sensibilidad del micrófono incluyen estados de silencio, niveles y avisos. Estos recursos se comparten con otros controles de Plasma. El instalador conserva la configuración y los niveles de audio existentes.
@@ -85,7 +112,9 @@ MaxTabWidth=380
 
 ## Actualizar y volver atrás
 
-Para actualizar desde 0.3.0 ejecuta el mismo comando de instalación. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. Esta versión conserva la decoración 0.2.0 y añade el módulo de menús. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
+Para actualizar los iconos desde 0.3.0 o 0.4.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
+
+Para actualizar el tema completo ejecuta el comando de instalación habitual. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. Se conservan los dos módulos nativos de 0.4.0. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
 
 Antes de la primera activación se guardan las preferencias que se van a modificar en `$XDG_STATE_HOME/beryllium/appearance.json` y, cuando se cambia el fondo, en `wallpapers.json`. La ruta por defecto es `~/.local/state/beryllium/`. Se guarda el nombre del esquema de color, sin copiar cada ajuste de color individual. Si faltaba un esquema explícito, se recupera Breeze Light.
 

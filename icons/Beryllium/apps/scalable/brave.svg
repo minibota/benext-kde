@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="ember" x1="0%" y1="0%" x2="85%" y2="22%"><stop stop-color="#ff9c0c"/><stop offset=".5" stop-color="#ff5112"/><stop offset="1" stop-color="#ee251b"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <path d="M13 29L10 23L17 16Q20 13 27 15L35 6H61L69 15Q75 13 79 16L86 23L83 29L86 36L76 72Q75 76 71 78L48 91L25 78Q21 76 20 72L10 36Z" fill="url(#ember)" stroke="#c7470e" stroke-width="1.5"/>
+  <path d="M15 28L13 23L20 17L28 18L36 8H58M13 37L21 66" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <path d="M48 19L57 21L66 20L76 33Q79 36 75 40L66 50Q70 58 64 62C62 66 48 56 49 54L59 47Q60 46 56 40Q54 36 68 30Q57 28 52 31L54 44Q48 47 42 44L44 31Q39 28 28 30Q42 36 40 40Q36 46 37 47L47 54C48 56 34 66 32 62Q26 58 30 50L21 40Q17 36 20 33L30 20L39 21ZM48 61L60 66L48 76L36 66Z" fill="#fffef8"/>
+  <path d="M48 61V76L60 66Z" fill="#ffdbba"/>
+</svg>

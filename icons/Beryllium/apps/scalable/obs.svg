@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <circle cx="48" cy="48" r="42" fill="url(#navy)" stroke="#253c59" stroke-width="2"/>
+  <circle cx="48" cy="48" r="37" fill="#161a22" stroke="#4a5667" stroke-width="1.3"/>
+  <g transform="rotate(0 48 48)">
+  <path d="M21 43C24 10 69 10 71 41C64 26 44 26 40 42C37 52 43 58 48 61C34 62 24 55 21 43" fill="url(#steel)"/>
+  </g>
+  <g transform="rotate(120 48 48)">
+  <path d="M21 43C24 10 69 10 71 41C64 26 44 26 40 42C37 52 43 58 48 61C34 62 24 55 21 43" fill="url(#steel)"/>
+  </g>
+  <g transform="rotate(240 48 48)">
+  <path d="M21 43C24 10 69 10 71 41C64 26 44 26 40 42C37 52 43 58 48 61C34 62 24 55 21 43" fill="url(#steel)"/>
+  </g>
+</svg>

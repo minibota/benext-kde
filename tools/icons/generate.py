@@ -4,7 +4,16 @@ from pathlib import Path
 from runpy import run_path
 from string import Template
 
-application_files = run_path(str(Path(__file__).with_name("apps.py")))["files"]
+def module(name):
+    return run_path(str(Path(__file__).with_name(name + ".py")))
+
+
+BASE = module("apps")
+ACTIONS = module("actions")
+MEDIA = module("media")
+APP_GROUPS = {name: module(name)["APPLICATIONS"] for name in ("brands", "jetbrains", "apps", "extras", "linux", "workbench")}
+APPLICATIONS = {names: draw for group in APP_GROUPS.values() for names, draw in group.items()}
+
 ROOT = Path(__file__).resolve().parents[2] / "icons"
 FOLDER = Template(Path(__file__).with_name("folder.svg.in").read_text(encoding="utf-8"))
 
@@ -73,12 +82,47 @@ VARIANTS = {
 
 INDEX = """[Icon Theme]
 Name=Beryllium {name}
-Comment=Beryllium applications, folders and status icons
-Comment[es]=Iconos para aplicaciones, carpetas y estados de Beryllium
+Comment=Beryllium applications, actions, files, devices, folders and status icons
+Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados de Beryllium
 Inherits={inherits}
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
+
+[actions/symbolic]
+Context=Actions
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=512
+
+[devices/compact]
+Context=Devices
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[devices/scalable]
+Context=Devices
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
+
+[mimetypes/compact]
+Context=MimeTypes
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[mimetypes/scalable]
+Context=MimeTypes
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
 
 [apps/compact]
 Context=Applications
@@ -125,11 +169,13 @@ FOLDER_OUTLINE = "M2 5H16L21 10H38V35H2Z M6 9V31H34V14H19L14 9Z"
 
 
 def files():
+    yield from ACTIONS["files"]()
+    yield from MEDIA["files"]()
     for theme, palette in VARIANTS.items():
         dest = Path(theme)
         name = "Dark" if theme == "BerylliumDark" else "Light"
         yield dest / "index.theme", INDEX.format(name=name, **palette)
-        yield from application_files(dest, name == "Dark")
+        yield from BASE["files"](dest, name == "Dark", APPLICATIONS)
         for aliases, (accent, path) in SYMBOLS.items():
             symbol = f'    <path d="{path}"/>' if path else ""
             large = FOLDER.substitute(accent=accent, symbol=symbol, **palette)
@@ -140,7 +186,10 @@ def files():
 
 
 if __name__ == "__main__":
-    for relative, artwork in files():
+    icons = list(files())
+    if len(icons) != len(dict(icons)):
+        raise ValueError("An icon has been assigned twice")
+    for relative, artwork in icons:
         output = ROOT / relative
         output.parent.mkdir(exist_ok=True, parents=True)
         output.write_text(artwork, encoding="utf-8")

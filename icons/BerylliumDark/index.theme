@@ -1,11 +1,46 @@
 [Icon Theme]
 Name=Beryllium Dark
-Comment=Beryllium applications, folders and status icons
-Comment[es]=Iconos para aplicaciones, carpetas y estados de Beryllium
+Comment=Beryllium applications, actions, files, devices, folders and status icons
+Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados de Beryllium
 Inherits=breeze-dark,breeze,hicolor
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
+
+[actions/symbolic]
+Context=Actions
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=512
+
+[devices/compact]
+Context=Devices
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[devices/scalable]
+Context=Devices
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
+
+[mimetypes/compact]
+Context=MimeTypes
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[mimetypes/scalable]
+Context=MimeTypes
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
 
 [apps/compact]
 Context=Applications

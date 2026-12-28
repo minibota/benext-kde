@@ -25,7 +25,14 @@ def tree(root, target, suffixes):
             yield target / path.relative_to(root), path.read_bytes()
 
 
+def icon_assets(data):
+    for name in ("Beryllium", "BerylliumDark"):
+        directory = Path("icons") / name
+        yield from tree(SOURCE / directory, data / directory, {".theme", ".svg"})
+
+
 def assets(data):
+    yield from icon_assets(data)
     for mode in MODES:
         scheme = f"Beryllium{mode}.colors"
         yield data / "color-schemes" / scheme, (SOURCE / scheme).read_bytes()
@@ -43,7 +50,6 @@ def assets(data):
 
         theme = "Beryllium" + mode
         for directory in (
-            Path("icons") / ("Beryllium" if mode == "Light" else theme),
             Path("plasma/desktoptheme") / theme,
             Path("plasma/look-and-feel") / ("org.minibota.beryllium." + mode.lower()),
             Path("wallpapers") / theme,

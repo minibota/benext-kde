@@ -15,8 +15,8 @@ import sys
 import tempfile
 import zipfile
 
-from beryllium import wallpaper
-from beryllium.resources import (SOURCE, MODES, CURSOR, assets, cursor_links,
+from beryllium import audit, wallpaper
+from beryllium.resources import (SOURCE, MODES, CURSOR, assets, icon_assets, cursor_links,
                                   detect_login, login_plan, publish_login)
 
 PLUGIN = "org.minibota.beryllium"
@@ -62,11 +62,11 @@ def matches(path, content):
         return False
 
 
-def plan_assets(data):
-    # Only replace known unmodified files from the previous release.
+def plan_assets(data, *, icons_only=False):
+    # Only replace known unmodified files from the previous releases.
     previous = json.loads((SOURCE / "beryllium/previous.json").read_text())
     pending = {}
-    for path, content in assets(data):
+    for path, content in (icon_assets(data) if icons_only else assets(data)):
         old_hash = None
         if path.is_symlink() or (path.exists() and not path.is_file()):
             raise ValueError(f"Destino de archivo no válido: {path}")
@@ -74,7 +74,7 @@ def plan_assets(data):
             if matches(path, content):
                 continue
             old_hash = hashlib.sha256(path.read_bytes()).hexdigest()
-            if old_hash != previous.get(path.relative_to(data).as_posix()):
+            if old_hash not in previous.get(path.relative_to(data).as_posix(), []):
                 raise ValueError(f"Archivo personalizado. Conserva tu copia antes de continuar: {path}")
         pending[path] = (content, old_hash)
     return pending
@@ -279,17 +279,37 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--skip-decoration", "--skip-plugins", action="store_true", help="Omitir ambos módulos, KWin y menús Qt. Con --login aún se requiere sudo.")
     group.add_argument("--replace-decoration", "--replace-plugins", action="store_true", help="Sustituir versiones anteriores de los módulos nativos")
+    icons = parser.add_mutually_exclusive_group()
+    icons.add_argument("--icons-only", action="store_true",
+                       help="Instalar solo los iconos Light y Dark sin cambiar las preferencias")
+    icons.add_argument("--audit-icons", action="store_true",
+                       help="Comprobar la cobertura de los lanzadores locales sin instalar nada")
     args = parser.parse_args()
+    if (args.icons_only or args.audit_icons) and (
+            args.mode or args.apply or args.restore or args.switch or args.keep_wallpaper
+            or args.login or args.skip_decoration or args.replace_decoration):
+        parser.error("--icons-only y --audit-icons se usan por separado, sin opciones de escritorio.")
     if args.restore and args.keep_wallpaper:
         parser.error("--restore también recupera los fondos que se cambiaron.")
     if args.restore or args.switch:
         if ((args.restore and args.switch) or args.mode or args.apply
                 or args.login or args.skip_decoration or args.replace_decoration):
             parser.error("--switch y --restore no admiten opciones de instalación.")
-    if os.geteuid() == 0 and not args.dry_run:
+    if os.geteuid() == 0 and not (args.dry_run or args.audit_icons):
         parser.error("Ejecuta el instalador como usuario normal, sin sudo.")
     try:
         data = data_home()
+        if args.audit_icons:
+            audit.report(data)
+            return
+        if args.icons_only:
+            pending = plan_assets(data, icons_only=True)
+            print(f"Iconos Light y Dark en {data / 'icons'} · {len(pending)} archivos por instalar")
+            if not args.dry_run:
+                publish_assets(pending)
+                print("Temas de iconos instalados. Las preferencias actuales se conservan.")
+                print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
+            return
         detected = detect_login()
         manager = detected if args.login == "auto" else args.login
         print("Gestor de acceso:", detected or "sin detectar", "(sin cambios)")
@@ -322,6 +342,8 @@ def main():
                 path.symlink_to(target)
         for name, files in greeters.items():
             publish_login(name, files, args.dry_run)
+        if not args.dry_run:
+            print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
         for browser in ("chrome", "firefox"):
             print(browser, data / "beryllium" / browser, "(Light y Dark)")
         if args.apply:

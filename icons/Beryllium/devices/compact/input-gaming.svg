@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="green" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#a5e941"/><stop offset=".54" stop-color="#3bbf57"/><stop offset="1" stop-color="#078256"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+  </defs>
+  <path d="M8 43Q14 15 34 22Q48 27 62 22Q82 15 88 43L93 69Q92 90 76 77L63 64H33L20 77Q4 89 3 69Z" fill="url(#steel)" stroke="#253c59" stroke-width="2.8"/>
+  <path d="M16 43H36M26 33V53" fill="none" stroke="#233852" stroke-width="7"/>
+  <circle cx="61" cy="44" r="5" fill="url(#blue)" stroke="#425c79" stroke-width="1"/>
+  <circle cx="71" cy="34" r="5" fill="url(#green)" stroke="#425c79" stroke-width="1"/>
+  <circle cx="81" cy="44" r="5" fill="url(#red)" stroke="#425c79" stroke-width="1"/>
+  <circle cx="71" cy="54" r="5" fill="url(#sun)" stroke="#425c79" stroke-width="1"/>
+</svg>
