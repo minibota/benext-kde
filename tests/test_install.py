@@ -83,7 +83,9 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual({p.name for p in (self.data / "icons").iterdir()}, {"Beryllium", "BerylliumDark"})
         for variant in ("Beryllium", "BerylliumDark"):
             for name in ("actions/symbolic/edit-copy", "apps/compact/chatgpt", "apps/scalable/jetbrains-clion",
-                         "mimetypes/scalable/application-pdf", "devices/compact/smartphone"):
+                         "mimetypes/scalable/application-pdf", "devices/compact/smartphone",
+                         "apps/compact/preferences-desktop-icons", "status/compact/notification-active-symbolic",
+                         "status/symbolic/network-wireless-60-locked", "status/compact/battery-010-charging"):
                 self.assertTrue((self.data / "icons" / variant / (name + ".svg")).is_file())
         self.assertFalse(install.plan_assets(self.data, icons_only=True))
         icons()

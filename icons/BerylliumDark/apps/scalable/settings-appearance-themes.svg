@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+    <linearGradient id="amber" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffc96c"/><stop offset=".54" stop-color="#f79a35"/><stop offset="1" stop-color="#ce5a0e"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <g transform="matrix(1 -.11 0 1 0 5)">
+  <rect x="6" y="15" width="74" height="58" rx="7" fill="url(#ocean)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="7" y="16" width="72" height="15" rx="5" fill="url(#sun)"/>
+  <path d="M10 26v-3q0 -4 5 -4h56" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <circle cx="16" cy="24" r="3.8" fill="#14365b"/>
+  <rect x="65" y="20" width="8" height="8" rx="1" fill="none" stroke="#14365b" stroke-width="2"/>
+  <path d="M10 61L29 37L43 51L55 41L74 66H10Z" fill="#64e8dc"/>
+  </g>
+  <path d="M44 60L77 14Q86 3 92 11Q96 17 86 26L56 69Z" fill="url(#amber)" stroke="#a85d03" stroke-width="1.5"/>
+  <path d="M47 52L61 65L51 75L35 60Z" fill="url(#steel)" stroke="#14365b" stroke-width="1.5"/>
+  <path d="M36 58Q22 57 21 73Q20 81 10 84Q39 92 51 73Z" fill="url(#navy)" stroke="#7592b2" stroke-width="1.5"/>
+  <path d="M21 73Q20 81 10 84Q32 91 45 80Q36 82 32 72Z" fill="url(#red)"/>
+  <path d="M54 49L81 14" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

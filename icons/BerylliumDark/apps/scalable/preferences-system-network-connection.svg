@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <circle cx="48" cy="47" r="41" fill="url(#ocean)" stroke="#40bfff" stroke-width="1.5"/>
+  <path d="M8 47H88M48 8C22 23 22 71 48 86C74 71 74 23 48 8" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <path d="M17 24Q48 35 79 24M17 70Q48 59 79 70" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <path d="M11 33Q22 6 55 9" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+</svg>

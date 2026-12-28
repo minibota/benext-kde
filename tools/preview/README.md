@@ -9,8 +9,11 @@ cmake -S tools/preview -B build-preview
 cmake --build build-preview --parallel 2
 sh tools/preview/panels/render.sh build-preview
 QT_QPA_PLATFORM=offscreen ./build-preview/beryllium-preview build-preview build
+QT_QPA_PLATFORM=offscreen ./build-preview/beryllium-preview build-preview build --apps
 ```
 
-El primer paso de renderizado ejecuta Qt Quick Test en un perfil temporal por variante. Las imágenes de los avisos y el mezclador utilizan marcos KSvg y controles reales de Plasma, con posiciones y datos de muestra. El segundo paso carga el estilo compilado a través de QStyleFactory, dibuja un QMenu, compone la ventana de Dolphin con el código de decoración y añade el panel ilustrativo. Las imágenes de 1536 × 864 quedan en `build-preview/beryl-desktop-Light.png` y `build-preview/beryl-desktop-Dark.png`.
+El primer paso de renderizado ejecuta Qt Quick Test en un perfil temporal por variante. Las imágenes de los avisos, la bandeja y el mezclador utilizan marcos KSvg y controles reales de Plasma, con posiciones y datos de muestra. El segundo paso compone la ventana de Preferencias con el código de decoración y añade el panel ilustrativo. Las imágenes de 1536 × 864 quedan en `build-preview/beryl-desktop-Light.png` y `build-preview/beryl-desktop-Dark.png`.
+
+La opción `--apps` dibuja un QMenu de Qt 6 con el estilo compilado y muestra Dolphin con el mezclador en los archivos `beryl-apps-Light.png` y `beryl-apps-Dark.png`. Ningún comando sustituye los widgets de la sesión. El comparador de tamaños se genera desde [las pruebas de iconos](../../docs/TESTS.md).
 
 Si tu distribución usa otras rutas, define `QMLTESTRUNNER` para el ejecutable de Qt 6. El renderizador obtiene los iconos del propio repositorio. La traducción de los atajos depende del catálogo `qtbase_es`.

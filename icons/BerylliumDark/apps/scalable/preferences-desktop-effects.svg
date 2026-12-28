@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <path d="M11 70L53 28L67 42L25 84Z" fill="url(#navy)" stroke="#7592b2" stroke-width="1.5"/>
+  <path d="M42 39L53 28L67 42L56 53Z" fill="url(#page)" stroke="#7592b2" stroke-width="1.5"/>
+  <g transform="translate(75 19) scale(0.9)">
+  <path d="M0 -18Q2 -2 17 0Q2 2 0 18Q-2 2 -17 0Q-2 -2 0 -18Z" fill="url(#sun)" stroke="#a85d03" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(24 21) scale(0.75)">
+  <path d="M0 -18Q2 -2 17 0Q2 2 0 18Q-2 2 -17 0Q-2 -2 0 -18Z" fill="url(#sun)" stroke="#a85d03" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(73 68) scale(1)">
+  <path d="M0 -18Q2 -2 17 0Q2 2 0 18Q-2 2 -17 0Q-2 -2 0 -18Z" fill="url(#sun)" stroke="#a85d03" stroke-width="1.5"/>
+  </g>
+</svg>

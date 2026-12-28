@@ -9,7 +9,7 @@ import org.kde.plasma.components as PC3
 Item {
     id: screen
     width: 400
-    height: 530
+    height: 906
     readonly property bool night: PlasmaCore.Theme.themeName === "BerylliumDark"
     readonly property string variant: night ? "Dark" : "Light"
     readonly property string icons: "share/icons/Beryllium" + (night ? "Dark/" : "/")
@@ -195,12 +195,58 @@ Item {
             level: 46
         }
     }
+    Surface {
+        id: tray
+        y: 530
+        height: 376
+        Heading {
+            Caption {
+                x: 18
+                height: 47
+                text: "Bandeja del sistema"
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+            }
+            ActionIcon { x: 326; y: 13; name: "configure" }
+            ActionIcon { x: 362; y: 13; name: "window-pin" }
+        }
+        Grid {
+            x: 11
+            y: 60
+            columns: 3
+            Repeater {
+                model: [
+                    ["klipper", "Portapapeles"], ["kdeconnect-tray", "KDE Connect"], ["drive-removable-media-usb", "Discos y USB"],
+                    ["network-vpn", "VPN"], ["brightness-high", "Brillo"], ["redshift-status-on", "Luz nocturna"],
+                    ["printer", "Impresoras"], ["input-keyboard", "Teclado"], ["software-updates-updates", "Actualizaciones"]
+                ]
+                delegate: Item {
+                    id: entry
+                    required property var modelData
+                    width: 126
+                    height: 103
+                    Icon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 13
+                        width: 34
+                        source: screen.icons + "status/symbolic/" + entry.modelData[0] + "-symbolic.svg"
+                    }
+                    Caption {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 55
+                        font.pixelSize: 14
+                        text: entry.modelData[1]
+                    }
+                }
+            }
+        }
+    }
     TestCase {
         name: "BerylliumPanels"
         when: windowShown
         function test_render() {
             verify(PlasmaCore.Theme.themeName === "Beryllium" + screen.variant)
-            verify(mixer.fromCurrentImageSet && notification.fromCurrentImageSet)
+            verify(mixer.fromCurrentImageSet && notification.fromCurrentImageSet && tray.fromCurrentImageSet)
             wait(250)
             compare(screen.missingImage, "")
             let saved = 0
@@ -212,7 +258,8 @@ Item {
             }
             capture(notification, "notification")
             capture(mixer, "mixer")
-            tryVerify(() => saved === 2)
+            capture(tray, "tray")
+            tryVerify(() => saved === 3)
         }
     }
 }

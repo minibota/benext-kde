@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="orange" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffb235"/><stop offset=".54" stop-color="#ff761a"/><stop offset="1" stop-color="#da3a0c"/></linearGradient>
+    <linearGradient id="red" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ff8b67"/><stop offset=".54" stop-color="#fa4446"/><stop offset="1" stop-color="#b90040"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <path d="M39 59Q14 44 31 23L38 32Q53 19 45 5Q67 11 68 35L78 24Q87 44 68 60Z" fill="url(#orange)" stroke="#a85d03" stroke-width="1.5"/>
+  <rect x="7" y="45" width="39" height="18" rx="3" fill="url(#red)" stroke="#14365b" stroke-width="1.5"/>
+  <rect x="50" y="45" width="39" height="18" rx="3" fill="url(#red)" stroke="#14365b" stroke-width="1.5"/>
+  <rect x="7" y="66" width="18" height="18" rx="3" fill="url(#red)" stroke="#14365b" stroke-width="1.5"/>
+  <rect x="29" y="66" width="38" height="18" rx="3" fill="url(#red)" stroke="#14365b" stroke-width="1.5"/>
+  <rect x="71" y="66" width="18" height="18" rx="3" fill="url(#red)" stroke="#14365b" stroke-width="1.5"/>
+</svg>

@@ -14,7 +14,9 @@ class Catalog(unittest.TestCase):
         entries = json.loads(html.partition('id="icons">')[2].partition('</script>')[0])
         self.assertNotIn("__ICON_DATA__", html)
         self.assertNotIn("<script src=", html)
-        self.assertEqual(len(entries), 480)
+        self.assertEqual(len(entries), 849)
+        for category, count in (("tray", 79), ("network", 153), ("power", 108), ("settings", 67)):
+            self.assertEqual(len([row for row in entries if row["family"] == category]), count)
         aliases = [alias for row in entries for alias in row["names"]]
         self.assertEqual(len(aliases), len(set(aliases)))
         for mode, directory in (("Light", "Beryllium"), ("Dark", "BerylliumDark")):

@@ -20,7 +20,11 @@ sh tests/volume/run.sh
 
 El test de decoración genera `build/preview.png`. Comprueba anchos y escalas entre 100 y 200 %. Si está disponible la API privada de KDecoration3, también carga el módulo mediante KPluginFactory con un compositor simulado. La comprobación de KSvg genera `build-frames/preview.png`. Abarca 430 combinaciones de marcos a cinco escalas y 720 comprobaciones de bordes con medidas adicionales. El indicador SVG `hint-stretch-borders` evita que se repita un píxel por fuera del borde en escalas fraccionarias.
 
-La prueba de menús carga el complemento a través de QStyleFactory y comprueba la selección y la navegación con teclado en ambos sentidos de escritura. La prueba de iconos limita la búsqueda a las dos carpetas del proyecto. Comprueba los 1.786 nombres en cada variante a diez tamaños de 16 a 256 px, para un total de 35.720 renderizados. Comprueba que cada icono se resuelva con su nombre exacto, tenga el tamaño solicitado, contenga píxeles visibles y pertenezca a una sola familia. La prueba de controles valida 330 marcos y 80 elementos de deslizadores. La prueba de volumen utiliza dos instancias de Plasma Components 3 con niveles simulados. Comprueba los extremos, la interacción con ratón y teclado, los estados desactivados y la independencia de los dos controles. Requiere qmltestrunner de Qt 6, los módulos QML de Plasma, Kirigami y KSvg. Para elegir el ejecutable, define la variable `QMLTESTRUNNER`.
+La prueba de menús carga el complemento a través de QStyleFactory y comprueba la selección y la navegación con teclado en ambos sentidos de escritura. La prueba de iconos limita la búsqueda a las dos carpetas del proyecto. Comprueba los 2.819 nombres en cada variante a diez tamaños de 16 a 256 px, para un total de 56.380 renderizados. Comprueba que cada icono se resuelva con su nombre exacto, tenga el tamaño solicitado, contenga píxeles visibles y pertenezca a una sola familia. La prueba de controles valida 330 marcos y 80 elementos de deslizadores. La prueba de volumen utiliza dos instancias de Plasma Components 3 con niveles simulados. Comprueba los extremos, la interacción con ratón y teclado, los estados desactivados y la independencia de los dos controles. Requiere qmltestrunner de Qt 6, los módulos QML de Plasma, Kirigami y KSvg. Para elegir el ejecutable, define la variable `QMLTESTRUNNER`.
+
+La prueba `tray-icons` genera `build-icons/tray-preview.png`. Compara, píxel a píxel, la carga por nombre en Qt con la carga directa de los SVG esperados en ambos temas para los 969 nombres de estado a 16, 22 y 24 px. En los 30 ejemplos de la lámina también comprueba las dimensiones y la presencia de píxeles suavizados a 125 %, 150 % y 200 %. La inspección visual sigue siendo necesaria para valorar la legibilidad.
+
+El inventario de categorías y módulos en `tests/test_settings.py` corresponde a Plasma 6.3 de Debian. Las familias de nombres de `tests/test_network.py` y `tests/test_power.py` se contrastaron con Plasma NM, BlueDevil y WorkspaceComponents.BatteryIcon. La prueba de perfil local de batería usa datos de ejemplo. No requiere un portátil conectado.
 
 Para los componentes QML de SDDM y del arranque se necesitan Qt Quick, Controls Basic, Layouts y QtTest de Qt 6. Usa el ejecutable de Qt 6 correspondiente a tu distribución. Ejecuta las pruebas desde una carpeta de salida para guardar allí los PNG de prueba.
 
@@ -36,7 +40,7 @@ cd "$repo"
 
 La prueba de SDDM usa datos y señales simulados. También se cargaron los dos temas preparados por el instalador en `sddm-greeter-qt6 --test-mode`. La autenticación real, las acciones de energía y el inicio de sesión en Plasma Login quedan pendientes de validación en el equipo de destino. No se proporcionaron credenciales reales.
 
-Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0 y 0.4.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
+Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0, 0.4.0 y 0.5.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
 
 El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
 
@@ -44,8 +48,8 @@ La prueba de `--icons-only` comprueba que la instalación se limita a los dos te
 
 ## Generar los recursos desde sus fuentes
 
-- `python3 tools/icons/generate.py` vuelve a crear los SVG de aplicaciones, acciones, dispositivos, tipos de archivo y carpetas.
-- `python3 tools/status/generate.py` genera los iconos de estado, red y lanzador.
+- `python3 tools/icons/generate.py` vuelve a crear los SVG de aplicaciones, preferencias, acciones, dispositivos, tipos de archivo y carpetas.
+- `python3 tools/status/generate.py` genera los SVG compactos y normales de la bandeja, la red, la energía y el lanzador.
 - `python3 tools/icons/catalog.py iconos.html` crea el catálogo local completo con la biblioteca estándar de Python. El fichero resultante funciona sin conexión.
 - `python3 tools/cursors/build.py --preview docs/cursors-preview.png` requiere `rsvg-convert` y `xcursorgen`.
 - `python3 tools/plasma/generate.py` usa `convert` de ImageMagick para las imágenes de carga y escribe el estilo de Plasma, la configuración de los temas globales y los metadatos de los fondos.

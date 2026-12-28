@@ -12,6 +12,8 @@ BASE = module("apps")
 ACTIONS = module("actions")
 MEDIA = module("media")
 APP_GROUPS = {name: module(name)["APPLICATIONS"] for name in ("brands", "jetbrains", "apps", "extras", "linux", "workbench")}
+SETTINGS = module("settings")
+APP_GROUPS["settings"] = SETTINGS["SETTINGS"]
 APPLICATIONS = {names: draw for group in APP_GROUPS.values() for names, draw in group.items()}
 
 ROOT = Path(__file__).resolve().parents[2] / "icons"
@@ -87,7 +89,7 @@ Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados d
 Inherits={inherits}
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/compact,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
 
 [actions/symbolic]
 Context=Actions
@@ -138,11 +140,18 @@ Size=64
 MinSize=25
 MaxSize=512
 
+[status/compact]
+Context=Status
+Type=Scalable
+Size=16
+MinSize=8
+MaxSize=18
+
 [status/symbolic]
 Context=Status
 Type=Scalable
 Size=22
-MinSize=8
+MinSize=19
 MaxSize=512
 
 [places/symbolic]

@@ -29,8 +29,8 @@ button,input,a{font:inherit;color:inherit}button,a{cursor:pointer}button{border:
 .pair button+button{border-left:1px solid var(--border)}
 .pair button:focus-visible{outline-offset:-3px}
 .pair button[aria-pressed=true]{color:#1b222b;background:#ffcf39;box-shadow:inset 0 -2px #bd8c08}
-nav{flex-wrap:wrap;gap:0 20px;padding:0 22px;border-bottom:1px solid var(--rule)}
-nav button{padding:15px 2px 12px;border-bottom:3px solid transparent;color:var(--sub);font-weight:550;font-size:14px}
+nav{flex-wrap:wrap;gap:0 15px;padding:0 22px;border-bottom:1px solid var(--rule)}
+nav button{padding:15px 0 12px;border-bottom:3px solid transparent;color:var(--sub);font-weight:550;font-size:13px}
 nav button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}nav button:hover{color:var(--blue)}
 nav small{font-weight:400;margin-left:6px;font-size:12px;color:var(--sub)}
 .summary{padding:17px 24px 0;color:var(--sub);justify-content:space-between;flex-wrap:wrap;font-size:13px;gap:6px}
@@ -45,13 +45,21 @@ dialog::backdrop{background:#03132985}
 dialog h2{margin:0;font-size:18px}#close{font-size:28px;line-height:1}
 .sample figure{flex:1;text-align:center;padding:22px;margin:0;color:#202630;background:#f8f9fc;font-size:13px}
 .sample figure+figure{background:#191f28;color:#e7ecf2}
-.sample img{width:96px;height:96px;margin-bottom:8px}
+.sample img{width:76px;height:76px;margin-bottom:8px}
+.scale{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 0;height:36px}
+.scale img{margin:0}.scale img:nth-child(1){width:16px;height:16px}.scale img:nth-child(2){width:22px;height:22px}.scale img:nth-child(3){width:24px;height:24px}
+.scale-label{font-size:11px;opacity:.8}
+.strip{display:flex;gap:clamp(10px,2.4vw,30px);justify-content:center;align-items:center;padding:12px 10px;background:var(--chrome);border-bottom:1px solid var(--border)}
+.strip button{display:flex;align-items:center;border-radius:4px;padding:4px}.strip button:hover{background:var(--hover)}
+.strip b{padding-left:16px;border-left:1px solid var(--border);font-weight:600}
+@media (max-width:640px){.strip{gap:4px;justify-content:space-evenly}.strip b{padding-left:8px}.strip button:nth-child(2),.strip button:nth-child(3){display:none}}
+@media (max-width:395px){.pair#sizes button{font-size:12px;padding-inline:5px}.controls{gap:4px}}
 .info{padding:20px;max-height:34vh;overflow:auto;border-top:1px solid var(--border);font-size:14px}
 .info div{font-weight:650;color:var(--blue);margin-bottom:6px}
 code{overflow-wrap:anywhere;user-select:all;display:block;font:14px/1.6 monospace}
 #aliases{color:var(--sub);font-size:13px;overflow-wrap:anywhere;margin-top:12px}
 a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{text-decoration:underline}
-@media (max-width:730px){.controls{width:100%;gap:8px}.pair button{min-width:0;font-size:13px;padding:7px 10px}header{padding:12px;gap:10px}nav{padding:6px 10px;gap:0 12px}nav button{padding:8px 0 6px;font-size:13px}nav small{display:none}#grid{grid-template-columns:repeat(auto-fill,minmax(99px,1fr));padding:6px;gap:0}.tile{font-size:12px}.summary{padding:12px}footer{gap:4px}.sample figure{padding-inline:6px}h1{font-size:14px}}
+@media (max-width:730px){.controls{width:100%;gap:8px}.pair button{min-width:0;font-size:13px;padding:7px 7px}header{padding:12px;gap:10px}nav{padding:6px 10px;gap:0 12px}nav button{padding:8px 0 6px;font-size:13px}nav small{display:none}#grid{grid-template-columns:repeat(auto-fill,minmax(99px,1fr));padding:6px;gap:0}.tile{font-size:12px}.summary{padding:12px}footer{gap:4px}.sample figure{padding-inline:6px}h1{font-size:14px}}
 </style>
 <main>
 <h1><i></i>Beryllium · Iconos<i></i></h1>
@@ -62,20 +70,21 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 <input type="search" autocomplete="off" aria-label="Buscar en todo el catálogo" placeholder="Buscar por nombre, alias o formato">
 </label>
 <div class="controls">
-<div class="pair" id="sizes" role="group" aria-label="Tamaño"><button>16 px</button><button>22 px</button><button>64 px</button></div>
+<div class="pair" id="sizes" role="group" aria-label="Tamaño"><button>16 px</button><button>22 px</button><button>24 px</button><button>64 px</button></div>
 <div class="pair" id="mode" role="group" aria-label="Variante"><button>Light</button><button>Dark</button></div>
 </div>
 </header>
 <nav aria-label="Familias"></nav>
+<div class="strip" aria-label="Muestra de la bandeja del sistema"></div>
 <div class="summary"><span id="count" role="status"></span><span>Selecciona un icono para comparar sus variantes y consultar sus alias.</span></div>
 <div id="grid"></div>
 <div id="empty" hidden>No hay coincidencias. Prueba otro nombre o formato.</div>
-<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.5.0</span></footer>
+<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.6.0</span></footer>
 </div>
 </main>
 <dialog aria-labelledby="selected">
 <header><h2 id="selected"></h2><button id="close" aria-label="Cerrar">×</button></header>
-<div class="sample"><figure><img alt=""><figcaption>Light</figcaption></figure><figure><img alt=""><figcaption>Dark</figcaption></figure></div>
+<div class="sample"><figure><img class="large" alt=""><figcaption>Light</figcaption><div class="scale"><img alt=""><img alt=""><img alt=""></div><div class="scale-label">16 · 22 · 24 px</div></figure><figure><img class="large" alt=""><figcaption>Dark</figcaption><div class="scale"><img alt=""><img alt=""><img alt=""></div><div class="scale-label">16 · 22 · 24 px</div></figure></div>
 <div class="info"><div>Nombre del icono en KDE</div><code></code><div id="aliases"></div></div>
 <footer><a>Guardar SVG Light</a><a>Guardar SVG Dark</a></footer>
 </dialog>
@@ -84,31 +93,46 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 "use strict";
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const icons=JSON.parse($("#icons").textContent);
-const groups={apps:"Aplicaciones",jetbrains:"JetBrains",actions:"Acciones",devices:"Dispositivos",mimetypes:"Archivos",places:"Carpetas",status:"Estado"};
+const groups={tray:"Bandeja",network:"Conectividad",power:"Energía",settings:"Preferencias",apps:"Aplicaciones",jetbrains:"JetBrains",actions:"Acciones",devices:"Dispositivos",mimetypes:"Archivos",places:"Carpetas"};
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ ._-]/g,"");
-for(const i of icons) i.query=normalize([i.label,groups[i.group],...i.names].join("|"));
-let mode="Light", size=64, family="apps";
+for(const i of icons) i.query=normalize([i.label,groups[i.family],...i.names].join("|"));
+let mode="Light", size=22, family="tray";
 const search=$("input"), grid=$("#grid"), details=$("dialog");
-const inFamily=(i,f)=> f==="jetbrains"?i.names[0].startsWith("jetbrains-"):i.group===f;
-const url=(i,m)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(i[m][size<=24 && i[m].length>1 ? 1:0]);
+const inFamily=(i,f)=> f==="jetbrains"?i.names[0].startsWith("jetbrains-"):i.family===f;
+const compact=(i,s=size)=>s<=(i.group==="status"?18:24) && i.Light.length>1;
+const url=(i,m,s=size)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(i[m][compact(i,s) ? 1:0]);
 function inspect(i){
   $("#selected").textContent=i.label;
   $("code").textContent=i.names[0];
   $("#aliases").textContent=i.names.length>1 ? "Alias  ·  "+i.names.slice(1).join("  ·  ") : "";
   ["Light","Dark"].forEach((m,index)=>{
     const href=url(i,m), link=all("dialog a")[index];
-    all("dialog img")[index].src=link.href=href;
-    link.download=i.names[0]+"-"+m+(size<=24 && i[m].length>1 ? "-compact":"")+".svg";
+    all("dialog .large")[index].src=link.href=href;
+    all("dialog .scale")[index].querySelectorAll("img").forEach((img,j)=>img.src=url(i,m,[16,22,24][j]));
+    link.download=i.names[0]+"-"+m+(compact(i) ? "-compact":"")+".svg";
   });
   details.showModal();
   details.querySelector(".info").scrollTop=0;
 }
 $("#close").onclick=()=>details.close();
 details.onclick=e=>{if(e.target===details)details.close()};
+const pinned=["klipper-symbolic","kdeconnect-tray-symbolic","drive-removable-media-usb-symbolic","notification-active-symbolic",
+    "network-bluetooth-activated","network-wireless-80","audio-volume-medium","battery-080-charging"];
+for(const name of pinned){
+  const item=icons.find(i=>i.names.includes(name));
+  const b=document.createElement("button"),img=new Image();
+  b.title=img.alt=item.label;b.onclick=()=>inspect(item);b.append(img);$(".strip").append(b);
+}
+const clock=document.createElement("b");clock.textContent="10:42";$(".strip").append(clock);
 function draw(){
   const q=normalize(search.value.trim());
   const found=icons.filter(i=>q?i.query.includes(q):inFamily(i,family));
   document.documentElement.dataset.mode=mode;
+  const panelSize=Math.min(size,24);
+  all(".strip img").forEach((img,n)=>{
+    const i=icons.find(i=>i.names.includes(pinned[n]));
+    img.width=img.height=panelSize;img.src=url(i,mode,panelSize);
+  });
   grid.style.setProperty("--size",size+"px");
   for(const b of all("#mode button")) b.setAttribute("aria-pressed",b.textContent===mode);
   for(const b of all("#sizes button")) b.setAttribute("aria-pressed",parseInt(b.textContent)===size);

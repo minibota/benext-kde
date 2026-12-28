@@ -1,11 +1,553 @@
 {
   "icons/Beryllium/index.theme": [
     "c9791a7fbc1f53714765dd6e5eabfb55256addac2c47ecce079a5ce888d8cf47",
-    "5a7ee27cd0258f5322296d1e97cbb43d31f6861d794df1ae43c712e4b70fad17"
+    "5a7ee27cd0258f5322296d1e97cbb43d31f6861d794df1ae43c712e4b70fad17",
+    "6f839e4a49decd5373eccb711eeacd8dfa2aec50856102f382d0f43b4093fd20"
+  ],
+  "icons/Beryllium/status/symbolic/audio-headphones-symbolic.svg": [
+    "3c90c49ae6485d95f3117ff5f5d3dfe86b3f6494441a392d9cac7dd547007649"
+  ],
+  "icons/Beryllium/status/symbolic/audio-headphones.svg": [
+    "3c90c49ae6485d95f3117ff5f5d3dfe86b3f6494441a392d9cac7dd547007649"
+  ],
+  "icons/Beryllium/status/symbolic/audio-headset-symbolic.svg": [
+    "6bf12327b0926109928f5712b1fc4041b55142658199c55a858bdc4b48f117d7"
+  ],
+  "icons/Beryllium/status/symbolic/audio-headset.svg": [
+    "6bf12327b0926109928f5712b1fc4041b55142658199c55a858bdc4b48f117d7"
+  ],
+  "icons/Beryllium/status/symbolic/audio-input-microphone-symbolic.svg": [
+    "03e42eba91e2e14e8f0705002cff64aa8dac79974a209cdefe696bebc1d4d1ea"
+  ],
+  "icons/Beryllium/status/symbolic/audio-input-microphone.svg": [
+    "03e42eba91e2e14e8f0705002cff64aa8dac79974a209cdefe696bebc1d4d1ea"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-danger-rtl.svg": [
+    "3086d3ec4fb6f7e713d4d6cfbbac74ae96d49f0606d9a5da511c1641c884e15f"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-danger-symbolic-rtl.svg": [
+    "3086d3ec4fb6f7e713d4d6cfbbac74ae96d49f0606d9a5da511c1641c884e15f"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-danger-symbolic.svg": [
+    "ba2a1c0486e64bb2135e608ec1201e449266d6c3c8796d041c2583e843ae66bd"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-danger.svg": [
+    "ba2a1c0486e64bb2135e608ec1201e449266d6c3c8796d041c2583e843ae66bd"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-rtl.svg": [
+    "bd2f02b4e4d8bf038caef2c5e7abb4f4612dcb415c7c947a2e88f2225a568f58"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-symbolic-rtl.svg": [
+    "bd2f02b4e4d8bf038caef2c5e7abb4f4612dcb415c7c947a2e88f2225a568f58"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-symbolic.svg": [
+    "fffe8feafb4da22f3d8e15d88b39508b9c56685b2a973adb082bf8c9092abc10"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-warning-rtl.svg": [
+    "13a4e72a795d0da2e676ab1b8d8fc6af3169885211f9104567f272e712c3ed25"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-warning-symbolic-rtl.svg": [
+    "13a4e72a795d0da2e676ab1b8d8fc6af3169885211f9104567f272e712c3ed25"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-warning-symbolic.svg": [
+    "a2b85087a67733d28f081f1e4cc8813ebf5141ae0a396f9ab08cd03892fdd36b"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high-warning.svg": [
+    "a2b85087a67733d28f081f1e4cc8813ebf5141ae0a396f9ab08cd03892fdd36b"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-high.svg": [
+    "fffe8feafb4da22f3d8e15d88b39508b9c56685b2a973adb082bf8c9092abc10"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-low-rtl.svg": [
+    "4a0f4c93ea66f419e719f81e25e460aa1313ea085cd4a63256ea559c74bb192e"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-low-symbolic-rtl.svg": [
+    "4a0f4c93ea66f419e719f81e25e460aa1313ea085cd4a63256ea559c74bb192e"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-low-symbolic.svg": [
+    "fe96935947165e72a9d40c1a8a7ad766ea0c18b19f6d2d0aab3f5d2a1b4c4433"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-low.svg": [
+    "fe96935947165e72a9d40c1a8a7ad766ea0c18b19f6d2d0aab3f5d2a1b4c4433"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-medium-rtl.svg": [
+    "a54eb16944a3e1833a769de66a85b8fcaefc758a99535a0cd5ce1e8da5f8a8fe"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-medium-symbolic-rtl.svg": [
+    "a54eb16944a3e1833a769de66a85b8fcaefc758a99535a0cd5ce1e8da5f8a8fe"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-medium-symbolic.svg": [
+    "40fe8e72d5e2917db7838ddd216680fab227a707c185dc504ac8e09c3a6147c4"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-medium.svg": [
+    "40fe8e72d5e2917db7838ddd216680fab227a707c185dc504ac8e09c3a6147c4"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-muted-rtl.svg": [
+    "afbc10ba8ccfdaee674bd1b1bb5039f64c4fca92a80f8e69c022778e4bd365fa"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-muted-symbolic-rtl.svg": [
+    "afbc10ba8ccfdaee674bd1b1bb5039f64c4fca92a80f8e69c022778e4bd365fa"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-muted-symbolic.svg": [
+    "9d78a43529f75d8912f4bc1400b26b280483869aa3f121bec23679ec8f0c567e"
+  ],
+  "icons/Beryllium/status/symbolic/audio-volume-muted.svg": [
+    "9d78a43529f75d8912f4bc1400b26b280483869aa3f121bec23679ec8f0c567e"
+  ],
+  "icons/Beryllium/status/symbolic/bluetooth-active-symbolic.svg": [
+    "a630459107eb4670e711b14caa3d8fe77d9f4c8b24993054e58ab6b2395096ea"
+  ],
+  "icons/Beryllium/status/symbolic/bluetooth-active.svg": [
+    "a630459107eb4670e711b14caa3d8fe77d9f4c8b24993054e58ab6b2395096ea"
+  ],
+  "icons/Beryllium/status/symbolic/distributor-logo-beryllium-symbolic.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
+  ],
+  "icons/Beryllium/status/symbolic/distributor-logo-beryllium.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-danger-rtl.svg": [
+    "dd09491319985646a41d3e82436f911cbb8106918f74284883d325983e403cc5"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-danger-symbolic-rtl.svg": [
+    "dd09491319985646a41d3e82436f911cbb8106918f74284883d325983e403cc5"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-danger-symbolic.svg": [
+    "c92743335d4dc66e6968d9e33c92dfa680db53414f758558b46574c616a49395"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-danger.svg": [
+    "c92743335d4dc66e6968d9e33c92dfa680db53414f758558b46574c616a49395"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-rtl.svg": [
+    "74e7c2a5efa68fe13f9e7e268763a9dd51ba810fe7d966b3be98e332822cb5fd"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-symbolic-rtl.svg": [
+    "74e7c2a5efa68fe13f9e7e268763a9dd51ba810fe7d966b3be98e332822cb5fd"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-symbolic.svg": [
+    "ea4bb2ae2969762d6f98597731b6b8012c89b263b843299a128d0ba51ff08e24"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-warning-rtl.svg": [
+    "88c9095b1aae2ffc0399d17928ffaf049e5a3881034797476b600124e74d2fde"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-warning-symbolic-rtl.svg": [
+    "88c9095b1aae2ffc0399d17928ffaf049e5a3881034797476b600124e74d2fde"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-warning-symbolic.svg": [
+    "0a8e07a2eca3870ffa16bae0837f2e441ad9d26071d855e2a16b3ffdd220e015"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high-warning.svg": [
+    "0a8e07a2eca3870ffa16bae0837f2e441ad9d26071d855e2a16b3ffdd220e015"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-high.svg": [
+    "ea4bb2ae2969762d6f98597731b6b8012c89b263b843299a128d0ba51ff08e24"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-low-rtl.svg": [
+    "64965a0834048abed1394252aacea26841efb23dbdd8d9167acce52119b8ddb8"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-low-symbolic-rtl.svg": [
+    "64965a0834048abed1394252aacea26841efb23dbdd8d9167acce52119b8ddb8"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-low-symbolic.svg": [
+    "156fb9621a4dcb9eeab9d91ca04df45b513dbed644deef0cde0b4a0103a54c1f"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-low.svg": [
+    "156fb9621a4dcb9eeab9d91ca04df45b513dbed644deef0cde0b4a0103a54c1f"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-medium-rtl.svg": [
+    "709ea857cb7ff548c5252ccd5008fb83b21f767bf2e15cdabc46aa44751b404c"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-medium-symbolic-rtl.svg": [
+    "709ea857cb7ff548c5252ccd5008fb83b21f767bf2e15cdabc46aa44751b404c"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-medium-symbolic.svg": [
+    "c328ae9949c541155c4b37a65277b0dc2f91bb4441d50a6e40fc7262e8e521ab"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-medium.svg": [
+    "c328ae9949c541155c4b37a65277b0dc2f91bb4441d50a6e40fc7262e8e521ab"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-muted-rtl.svg": [
+    "eac492fc2d69a4a04e2744431a2b3bd1bc540fced37e3be86a753d1bc958f2cb"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-muted-symbolic-rtl.svg": [
+    "eac492fc2d69a4a04e2744431a2b3bd1bc540fced37e3be86a753d1bc958f2cb"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-muted-symbolic.svg": [
+    "db6a768d43bf29c353afc8a7acf5d4294c2a2a0c015f9e4538b1ac1475d5e8a9"
+  ],
+  "icons/Beryllium/status/symbolic/microphone-sensitivity-muted.svg": [
+    "db6a768d43bf29c353afc8a7acf5d4294c2a2a0c015f9e4538b1ac1475d5e8a9"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-00-connected-symbolic.svg": [
+    "0e324473d015f6ef015a0b644719f7e2d2bd16bcf23a3a92e0927f02ef8f1dd7"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-00-connected.svg": [
+    "0e324473d015f6ef015a0b644719f7e2d2bd16bcf23a3a92e0927f02ef8f1dd7"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-00-symbolic.svg": [
+    "0e324473d015f6ef015a0b644719f7e2d2bd16bcf23a3a92e0927f02ef8f1dd7"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-00.svg": [
+    "0e324473d015f6ef015a0b644719f7e2d2bd16bcf23a3a92e0927f02ef8f1dd7"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-100-connected-symbolic.svg": [
+    "0532eb3a5c4d2d00be0ba441ff62304c8fadbfa6c7d5bfdbaf86bd8edb260856"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-100-connected.svg": [
+    "0532eb3a5c4d2d00be0ba441ff62304c8fadbfa6c7d5bfdbaf86bd8edb260856"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-100-symbolic.svg": [
+    "0532eb3a5c4d2d00be0ba441ff62304c8fadbfa6c7d5bfdbaf86bd8edb260856"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-100.svg": [
+    "0532eb3a5c4d2d00be0ba441ff62304c8fadbfa6c7d5bfdbaf86bd8edb260856"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-25-connected-symbolic.svg": [
+    "7c46744145dc4a5cd9745bb36a43e5f1ad2f0f5fd86824781b52af1d79c8b347"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-25-connected.svg": [
+    "7c46744145dc4a5cd9745bb36a43e5f1ad2f0f5fd86824781b52af1d79c8b347"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-25-symbolic.svg": [
+    "7c46744145dc4a5cd9745bb36a43e5f1ad2f0f5fd86824781b52af1d79c8b347"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-25.svg": [
+    "7c46744145dc4a5cd9745bb36a43e5f1ad2f0f5fd86824781b52af1d79c8b347"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-50-connected-symbolic.svg": [
+    "c6ed868b7f7ffd0970e1712ffd8a0b250e53112450ab28a246ada06d288c0b28"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-50-connected.svg": [
+    "c6ed868b7f7ffd0970e1712ffd8a0b250e53112450ab28a246ada06d288c0b28"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-50-symbolic.svg": [
+    "c6ed868b7f7ffd0970e1712ffd8a0b250e53112450ab28a246ada06d288c0b28"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-50.svg": [
+    "c6ed868b7f7ffd0970e1712ffd8a0b250e53112450ab28a246ada06d288c0b28"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-75-connected-symbolic.svg": [
+    "f59430212847843e33c0cce873874f97dc15b90391dc55be3411f555479cb016"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-75-connected.svg": [
+    "f59430212847843e33c0cce873874f97dc15b90391dc55be3411f555479cb016"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-75-symbolic.svg": [
+    "f59430212847843e33c0cce873874f97dc15b90391dc55be3411f555479cb016"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-75.svg": [
+    "f59430212847843e33c0cce873874f97dc15b90391dc55be3411f555479cb016"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-disconnected-symbolic.svg": [
+    "45882a91e56c6131d4e1f8a4bbd94977196b539ed2d8f54ebe645de91ce19ac6"
+  ],
+  "icons/Beryllium/status/symbolic/network-wireless-disconnected.svg": [
+    "45882a91e56c6131d4e1f8a4bbd94977196b539ed2d8f54ebe645de91ce19ac6"
+  ],
+  "icons/Beryllium/status/symbolic/notification-active-symbolic.svg": [
+    "cd93177a0c1e9682c45923eefff0faaacbef7c776e8494af6db49c494d3a2fe7"
+  ],
+  "icons/Beryllium/status/symbolic/notification-active.svg": [
+    "cd93177a0c1e9682c45923eefff0faaacbef7c776e8494af6db49c494d3a2fe7"
+  ],
+  "icons/Beryllium/status/symbolic/notification-inactive-symbolic.svg": [
+    "98823270c46002df180295806530accd2e04b37a301b5ba877349924d7530937"
+  ],
+  "icons/Beryllium/status/symbolic/notification-inactive.svg": [
+    "98823270c46002df180295806530accd2e04b37a301b5ba877349924d7530937"
+  ],
+  "icons/Beryllium/status/symbolic/notifications-disabled-symbolic.svg": [
+    "f73ee775a57d896b031f453cd3cb6f1b46bccd4ec0430d49dbce73a4a78a940a"
+  ],
+  "icons/Beryllium/status/symbolic/notifications-disabled.svg": [
+    "f73ee775a57d896b031f453cd3cb6f1b46bccd4ec0430d49dbce73a4a78a940a"
+  ],
+  "icons/Beryllium/status/symbolic/start-here-kde-symbolic.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
+  ],
+  "icons/Beryllium/status/symbolic/start-here-kde.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
+  ],
+  "icons/Beryllium/status/symbolic/start-here-symbolic.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
+  ],
+  "icons/Beryllium/status/symbolic/start-here.svg": [
+    "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
   ],
   "icons/BerylliumDark/index.theme": [
     "7126907e6e2b65234dbbae2ddb27a090b1ba3129e1f679b692cc60b2a2cb9347",
-    "bc40c2298cc0a74b006784bcf00698e3166c27f598468f43c7f1af763ff10238"
+    "bc40c2298cc0a74b006784bcf00698e3166c27f598468f43c7f1af763ff10238",
+    "620b3bf7d6af87057e1c7275e26b5850910748534d84ba9e03dda030175e4856"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-headphones-symbolic.svg": [
+    "57dac21308543a7f5f270a833b1bd4099832617bd82f528e96b9e813b375bb34"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-headphones.svg": [
+    "57dac21308543a7f5f270a833b1bd4099832617bd82f528e96b9e813b375bb34"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-headset-symbolic.svg": [
+    "f7b436c6b9c57b867ace5f1631439e2a59fd7d3d7113bacf0492de2d33e9b83d"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-headset.svg": [
+    "f7b436c6b9c57b867ace5f1631439e2a59fd7d3d7113bacf0492de2d33e9b83d"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-input-microphone-symbolic.svg": [
+    "582b4cb80504a6c826284a77558508f77c844937334d290a3fb8ea22839ae0ae"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-input-microphone.svg": [
+    "582b4cb80504a6c826284a77558508f77c844937334d290a3fb8ea22839ae0ae"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-danger-rtl.svg": [
+    "d6d9e03ca2a4e5fedc2cd4316cd96e7454804f083c0128080a027e0f1350af19"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-danger-symbolic-rtl.svg": [
+    "d6d9e03ca2a4e5fedc2cd4316cd96e7454804f083c0128080a027e0f1350af19"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-danger-symbolic.svg": [
+    "27b5a32d41715a6f9e72acde043aa6304331fb5462a596ed7d7848a9f785b74b"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-danger.svg": [
+    "27b5a32d41715a6f9e72acde043aa6304331fb5462a596ed7d7848a9f785b74b"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-rtl.svg": [
+    "10247d1c4002c8d23693f299cbadbd373595e04da09ebb817d131d98f5205e8c"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-symbolic-rtl.svg": [
+    "10247d1c4002c8d23693f299cbadbd373595e04da09ebb817d131d98f5205e8c"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-symbolic.svg": [
+    "5d2f4b5d35e38e0526304d61fab6ad1037dcaa1ae8d0cd85b91c476b05d57587"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-warning-rtl.svg": [
+    "76d2217760e0784887c35a3002ec998a4cbb7a9f346be660b46624fdb20d61a3"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-warning-symbolic-rtl.svg": [
+    "76d2217760e0784887c35a3002ec998a4cbb7a9f346be660b46624fdb20d61a3"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-warning-symbolic.svg": [
+    "ae9dc42a71a976fbb2b568eb6d2851e814ed3996473392d86e5025d95abc60fa"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high-warning.svg": [
+    "ae9dc42a71a976fbb2b568eb6d2851e814ed3996473392d86e5025d95abc60fa"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-high.svg": [
+    "5d2f4b5d35e38e0526304d61fab6ad1037dcaa1ae8d0cd85b91c476b05d57587"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-low-rtl.svg": [
+    "095ffc5d65b5b53319dc3129bf0aa583193587bf5905dbdce7da48b4bf82f785"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-low-symbolic-rtl.svg": [
+    "095ffc5d65b5b53319dc3129bf0aa583193587bf5905dbdce7da48b4bf82f785"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-low-symbolic.svg": [
+    "b3d871bfb77022c0da65ba29711230e611048ee3c0a88ed0bc658336a66f0eaa"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-low.svg": [
+    "b3d871bfb77022c0da65ba29711230e611048ee3c0a88ed0bc658336a66f0eaa"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-medium-rtl.svg": [
+    "7f27b7e60198874f702586f751aabdec98df0aa7b9ad72ccce59a0fff5647c49"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-medium-symbolic-rtl.svg": [
+    "7f27b7e60198874f702586f751aabdec98df0aa7b9ad72ccce59a0fff5647c49"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-medium-symbolic.svg": [
+    "3bf1c4fd3df75e344b05b5f0826c41fade788b65faa8ed4b1d4456b6c278c162"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-medium.svg": [
+    "3bf1c4fd3df75e344b05b5f0826c41fade788b65faa8ed4b1d4456b6c278c162"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-muted-rtl.svg": [
+    "262055c0f69b987287a48009b5f463bb44313b170049363dd7683feb330d18b9"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-muted-symbolic-rtl.svg": [
+    "262055c0f69b987287a48009b5f463bb44313b170049363dd7683feb330d18b9"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-muted-symbolic.svg": [
+    "0d1129dcd76b20b73489f21d67f8dd1e61501bbac79955d98597538dff9c36c9"
+  ],
+  "icons/BerylliumDark/status/symbolic/audio-volume-muted.svg": [
+    "0d1129dcd76b20b73489f21d67f8dd1e61501bbac79955d98597538dff9c36c9"
+  ],
+  "icons/BerylliumDark/status/symbolic/bluetooth-active-symbolic.svg": [
+    "58bac38c8cc57502e84304cb820580180e2f8d3f9d2bfd3d1f64292f4f3d6e91"
+  ],
+  "icons/BerylliumDark/status/symbolic/bluetooth-active.svg": [
+    "58bac38c8cc57502e84304cb820580180e2f8d3f9d2bfd3d1f64292f4f3d6e91"
+  ],
+  "icons/BerylliumDark/status/symbolic/distributor-logo-beryllium-symbolic.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
+  ],
+  "icons/BerylliumDark/status/symbolic/distributor-logo-beryllium.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-danger-rtl.svg": [
+    "8e662dd296d9923e25e0eb2fd01eb7e36194de751ec99232f3c41b4597168232"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-danger-symbolic-rtl.svg": [
+    "8e662dd296d9923e25e0eb2fd01eb7e36194de751ec99232f3c41b4597168232"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-danger-symbolic.svg": [
+    "630345f32681b0c35b2bf99ef1b9273cb5cbef66724d295830b7e0e96a25192f"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-danger.svg": [
+    "630345f32681b0c35b2bf99ef1b9273cb5cbef66724d295830b7e0e96a25192f"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-rtl.svg": [
+    "8319d13a43487992581fb20af50b00045dbf6a6dca68628900f4c6c67539a8a0"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-symbolic-rtl.svg": [
+    "8319d13a43487992581fb20af50b00045dbf6a6dca68628900f4c6c67539a8a0"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-symbolic.svg": [
+    "389a58de49c281d4cab90d2635b8ded435aa91482ae039c1571aa1b16f4270a2"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-warning-rtl.svg": [
+    "d3e37dfd2a694d3e6daa7054bd6971508d222e0c4cbb2cd6d1f8eb96fc3412e7"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-warning-symbolic-rtl.svg": [
+    "d3e37dfd2a694d3e6daa7054bd6971508d222e0c4cbb2cd6d1f8eb96fc3412e7"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-warning-symbolic.svg": [
+    "97144bd8ee775de7012bce0ba4016da5bc81d5ed49b0df1386dbd4cb5b579c2d"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high-warning.svg": [
+    "97144bd8ee775de7012bce0ba4016da5bc81d5ed49b0df1386dbd4cb5b579c2d"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-high.svg": [
+    "389a58de49c281d4cab90d2635b8ded435aa91482ae039c1571aa1b16f4270a2"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-low-rtl.svg": [
+    "0e0929ea532c804e6d2a1339672931c281f2557ef303f07658e27f67a22ec983"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-low-symbolic-rtl.svg": [
+    "0e0929ea532c804e6d2a1339672931c281f2557ef303f07658e27f67a22ec983"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-low-symbolic.svg": [
+    "c27750eac7ca0529d6b549874b74af50d34b354397eafc8e69ef164b1c5b597c"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-low.svg": [
+    "c27750eac7ca0529d6b549874b74af50d34b354397eafc8e69ef164b1c5b597c"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-medium-rtl.svg": [
+    "010ee3e5f33212227b03009715f48d97f51cfa3db6dc9059787f3fe6b65be70f"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-medium-symbolic-rtl.svg": [
+    "010ee3e5f33212227b03009715f48d97f51cfa3db6dc9059787f3fe6b65be70f"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-medium-symbolic.svg": [
+    "38f006e6bde82ff12e0555d56a499be8b876b349c213a393c5bcbba94e6394c4"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-medium.svg": [
+    "38f006e6bde82ff12e0555d56a499be8b876b349c213a393c5bcbba94e6394c4"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-muted-rtl.svg": [
+    "587ca25aca153765942da839a68e54bf7f62e40c7045514d73732902bb35b9dc"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-muted-symbolic-rtl.svg": [
+    "587ca25aca153765942da839a68e54bf7f62e40c7045514d73732902bb35b9dc"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-muted-symbolic.svg": [
+    "b98f93e90e42dd9a95d83b2acc133dcf3cdc7d2248552406d37b7dffde9290e9"
+  ],
+  "icons/BerylliumDark/status/symbolic/microphone-sensitivity-muted.svg": [
+    "b98f93e90e42dd9a95d83b2acc133dcf3cdc7d2248552406d37b7dffde9290e9"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-00-connected-symbolic.svg": [
+    "51fb604b7f0347c610e0d45e651e5326c0c76a1ab42bd0a0f2a85dba39db1d87"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-00-connected.svg": [
+    "51fb604b7f0347c610e0d45e651e5326c0c76a1ab42bd0a0f2a85dba39db1d87"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-00-symbolic.svg": [
+    "51fb604b7f0347c610e0d45e651e5326c0c76a1ab42bd0a0f2a85dba39db1d87"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-00.svg": [
+    "51fb604b7f0347c610e0d45e651e5326c0c76a1ab42bd0a0f2a85dba39db1d87"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-100-connected-symbolic.svg": [
+    "81a846d1ad972fe00130026e0d3a469846ab66982172c217a318141ac9af2d4d"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-100-connected.svg": [
+    "81a846d1ad972fe00130026e0d3a469846ab66982172c217a318141ac9af2d4d"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-100-symbolic.svg": [
+    "81a846d1ad972fe00130026e0d3a469846ab66982172c217a318141ac9af2d4d"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-100.svg": [
+    "81a846d1ad972fe00130026e0d3a469846ab66982172c217a318141ac9af2d4d"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-25-connected-symbolic.svg": [
+    "a9673cc0e886854ca35ca203d950a297132a3dbd60988728c551854775a9a338"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-25-connected.svg": [
+    "a9673cc0e886854ca35ca203d950a297132a3dbd60988728c551854775a9a338"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-25-symbolic.svg": [
+    "a9673cc0e886854ca35ca203d950a297132a3dbd60988728c551854775a9a338"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-25.svg": [
+    "a9673cc0e886854ca35ca203d950a297132a3dbd60988728c551854775a9a338"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-50-connected-symbolic.svg": [
+    "ecd0e8bef3e96b441bb6034bc056a7d0f1d56346ee9217d90d4c56204d091c29"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-50-connected.svg": [
+    "ecd0e8bef3e96b441bb6034bc056a7d0f1d56346ee9217d90d4c56204d091c29"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-50-symbolic.svg": [
+    "ecd0e8bef3e96b441bb6034bc056a7d0f1d56346ee9217d90d4c56204d091c29"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-50.svg": [
+    "ecd0e8bef3e96b441bb6034bc056a7d0f1d56346ee9217d90d4c56204d091c29"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-75-connected-symbolic.svg": [
+    "6288e2a3ae63937c57c097be72a5df710cdb336c1e14f55d47ffb008387ff6a5"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-75-connected.svg": [
+    "6288e2a3ae63937c57c097be72a5df710cdb336c1e14f55d47ffb008387ff6a5"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-75-symbolic.svg": [
+    "6288e2a3ae63937c57c097be72a5df710cdb336c1e14f55d47ffb008387ff6a5"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-75.svg": [
+    "6288e2a3ae63937c57c097be72a5df710cdb336c1e14f55d47ffb008387ff6a5"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-disconnected-symbolic.svg": [
+    "9b1fb6a199509f291cc7df5c8fcd1397e1b17947fe39fc9705a43cd0b5838b42"
+  ],
+  "icons/BerylliumDark/status/symbolic/network-wireless-disconnected.svg": [
+    "9b1fb6a199509f291cc7df5c8fcd1397e1b17947fe39fc9705a43cd0b5838b42"
+  ],
+  "icons/BerylliumDark/status/symbolic/notification-active-symbolic.svg": [
+    "4bad92e9a58bf2bbb4439cf216f527dd38d0d49828170074394f209fe014e921"
+  ],
+  "icons/BerylliumDark/status/symbolic/notification-active.svg": [
+    "4bad92e9a58bf2bbb4439cf216f527dd38d0d49828170074394f209fe014e921"
+  ],
+  "icons/BerylliumDark/status/symbolic/notification-inactive-symbolic.svg": [
+    "555fce58fddd268c7e53fb161bc697c6e1736b33ab27cbee2a14024b5b2f120c"
+  ],
+  "icons/BerylliumDark/status/symbolic/notification-inactive.svg": [
+    "555fce58fddd268c7e53fb161bc697c6e1736b33ab27cbee2a14024b5b2f120c"
+  ],
+  "icons/BerylliumDark/status/symbolic/notifications-disabled-symbolic.svg": [
+    "c8bc5eef6acd94c864c0a292933ea64d7c9bf5941b1120f1e95725ca7b1aa986"
+  ],
+  "icons/BerylliumDark/status/symbolic/notifications-disabled.svg": [
+    "c8bc5eef6acd94c864c0a292933ea64d7c9bf5941b1120f1e95725ca7b1aa986"
+  ],
+  "icons/BerylliumDark/status/symbolic/start-here-kde-symbolic.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
+  ],
+  "icons/BerylliumDark/status/symbolic/start-here-kde.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
+  ],
+  "icons/BerylliumDark/status/symbolic/start-here-symbolic.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
+  ],
+  "icons/BerylliumDark/status/symbolic/start-here.svg": [
+    "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
   ],
   "plasma/desktoptheme/BerylliumDark/dialogs/background.svg": [
     "c12e6b3d43de24c92ff54b95cb0985c7a534526d4045aeb6fac97ea36093fccf"
@@ -30,29 +572,35 @@
   ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/fullscreenpreview.jpg": [
     "d28801410023b1675536aac9664073b42a22a998b83269c992c21518898a0232",
-    "8a1a099d3916762d901527d988108f876beda2aad2467520adcddd10114d7564"
+    "8a1a099d3916762d901527d988108f876beda2aad2467520adcddd10114d7564",
+    "a6dec8df3411944f0635c709f3c21978236746c016f21a44952882ee5c072160"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/preview.png": [
     "bd7f14f513a056b85504a758fcca6998b83353c68a4f5b452203a31f2069386d",
-    "181195d1a2bb681cef5bad32b86576ccfc98e7bf5ebce1c1239a84b477eada1f"
+    "181195d1a2bb681cef5bad32b86576ccfc98e7bf5ebce1c1239a84b477eada1f",
+    "fbfb9820582a8bb2454ee8efe8b6f6ac15ce0ff480b6b59312bc8c3f4ce8b04b"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/metadata.json": [
     "548a35990f027980d087eef3d7e87dbbdb0c9951bd47b0f55981d27bb4f9824c",
-    "1347956c371aa9fd6a7aff9ca24f0516ee7ca328ae82733947fdf1ed445842fa"
+    "1347956c371aa9fd6a7aff9ca24f0516ee7ca328ae82733947fdf1ed445842fa",
+    "b781ef8f71567cf5271b299f47d9b1761758c4d6b8adcc7946c729fae5fbd406"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/contents/defaults": [
     "ff208085c0f12a7d014870b241a0f4ee5f81c25aab6e0697f421e2b2456b988e"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/fullscreenpreview.jpg": [
     "6010b569ab578b6647de1168fa9e1d9e58c385350675e1cd426821ca6a5c2dee",
-    "fdda9e8517702ee556335707a96a8924f23a74dc95718045113b4ee66c02c91f"
+    "fdda9e8517702ee556335707a96a8924f23a74dc95718045113b4ee66c02c91f",
+    "a7c5c5aa8fac006ea57e00d2bb144e1dee0642b89e17819b0fa4ff8c25128484"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png": [
     "38411db3810d159bcf21b9fcb075c76c7934fde176e1a86f616153f42d74365e",
-    "9ee4d5233a9988cc396cd918d3c2346bfbd0801f6b59df1e634ccc2d04299c61"
+    "9ee4d5233a9988cc396cd918d3c2346bfbd0801f6b59df1e634ccc2d04299c61",
+    "1d5f79de0b4c0ac19eca536d99ed02117252b51a362ca1bb5f5db84435a6efa5"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/metadata.json": [
     "75b4c0605ed253804edaa03542162a4919e51ce5ef96f9362f85bef7031ce1f3",
-    "652b8578e9b74dea9b3a9c38b4c6b180cf1f0aa69e143da946e2d929f0f249d1"
+    "652b8578e9b74dea9b3a9c38b4c6b180cf1f0aa69e143da946e2d929f0f249d1",
+    "435e8ed517859be1e6da546a31d0e8a22e96246df7f781a7833c67e2090e9728"
   ]
 }

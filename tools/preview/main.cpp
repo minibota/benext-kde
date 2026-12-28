@@ -182,7 +182,95 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
     });
 }
 
-void panel(QPainter &p, const QString &theme, QColor ink)
+void preferences(QPainter &desktop, const QSettings &scheme, bool dark)
+{
+    const auto base = color(scheme, "Colors:View/BackgroundNormal");
+    const auto chrome = color(scheme, "Colors:Window/BackgroundNormal");
+    const auto ink = color(scheme, "Colors:View/ForegroundNormal");
+    const auto muted = color(scheme, "Colors:View/ForegroundInactive");
+    const auto accent = color(scheme, "Colors:Selection/BackgroundNormal");
+    const auto line = dark ? QColor("#465261") : QColor("#bdc6d3");
+    window(desktop, {50, 72, 958, 655}, "Preferencias del sistema", {true, dark}, [&](QPainter &p, QSize size) {
+        const int w = size.width(), h = size.height();
+        p.fillRect(QRect(QPoint(), size), base);
+        p.fillRect(0, 0, 254, h, chrome);
+        p.fillRect(254, 0, 1, h, line);
+        p.fillRect(255, 0, w-255, 56, chrome);
+        p.fillRect(0, 56, w, 1, line);
+        p.setBrush(base);
+        p.setPen(line);
+        p.drawRoundedRect(QRect(11, 10, 192, 35), 4, 4);
+        icon(p, "edit-find", 21, 17, 20, muted);
+        p.setFont(font(15));
+        p.setPen(muted);
+        p.drawText(50, 33, "Buscar…");
+        icon(p, "application-menu", 218, 16, 24, ink);
+        icon(p, "go-previous", 271, 16, 24, ink);
+        icon(p, "go-next", 309, 16, 24, muted);
+        p.fillRect(349, 13, 1, 30, line);
+        p.setPen(ink);
+        p.setFont(font(18, true));
+        p.drawText(369, 34, "Colores y temas");
+        icon(p, "view-list-icons", w-79, 16, 24, ink);
+        icon(p, "view-list-details", w-41, 16, 24, muted);
+
+        const QStringList names{"Colores y temas", "Pantalla y monitor", "Sonido", "Ratón y panel táctil",
+                                "Teclado", "Redes", "Bluetooth", "Gestión de energía", "Notificaciones",
+                                "Seguridad", "Usuarios", "Región e idioma"};
+        const QStringList ids{"preferences-desktop-theme-global", "preferences-desktop-display", "preferences-desktop-sound",
+                              "preferences-desktop-mouse", "preferences-desktop-keyboard", "preferences-system-network",
+                              "preferences-system-bluetooth", "preferences-system-power-management",
+                              "preferences-desktop-notification-bell", "preferences-security", "preferences-system-users",
+                              "preferences-desktop-locale"};
+        for (int i = 0; i < ids.size(); ++i) {
+            const int y = 69 + i*44;
+            if (i == 0) {
+                p.setPen(Qt::NoPen);
+                p.setBrush(accent);
+                p.drawRoundedRect(QRect(8,y,238,40),4,4);
+            }
+            icon(p, ids[i], 18, y+7, 26);
+            p.setFont(font(15, i == 0));
+            p.setPen(i == 0 ? Qt::white : ink);
+            p.drawText(55, y+26, names[i]);
+            if (i == 0) icon(p, "arrow-right", 216, y+10, 20, Qt::white);
+        }
+        const QStringList modules{"Tema global", "Estilo de las aplicaciones", "Estilo de Plasma",
+                                  "Colores", "Decoración de ventanas", "Iconos",
+                                  "Cursores", "Pantalla de bienvenida", "Fondo de escritorio"};
+        const QStringList moduleIcons{"preferences-desktop-theme-global", "preferences-desktop-theme-applications",
+                                      "preferences-desktop-plasma-theme", "preferences-desktop-color",
+                                      "preferences-desktop-theme-windowdecorations", "preferences-desktop-icons",
+                                      "preferences-desktop-cursors", "preferences-system-splash", "preferences-desktop-wallpaper"};
+        const int cell = (w-255)/3;
+        for (int i=0; i<moduleIcons.size(); ++i) {
+            const int x = 255 + cell*(i%3) + cell/2;
+            const int y = 100 + (i/3)*162;
+            if (i == 5) {
+                p.setBrush(dark ? QColor("#183d69") : QColor("#deecff"));
+                p.setPen(QPen(accent, 1));
+                p.drawRoundedRect(QRect(x-91,y-11,182,141), 6, 6);
+                p.setBrush(accent);
+                p.setPen(Qt::NoPen);
+                p.drawRoundedRect(QRect(x-44,y+90,88,28), 4, 4);
+            }
+            icon(p, moduleIcons[i], x-41, y, 82);
+            p.setPen(i == 5 ? Qt::white : ink);
+            p.setFont(font(15, i == 5));
+            p.drawText(QRect(x-cell/2, y+90, cell, 28), Qt::AlignCenter, modules[i]);
+        }
+        p.fillRect(255,h-42,w-255,42,chrome);
+        p.fillRect(255,h-43,w-255,1,line);
+        p.setFont(font(14));
+        p.setPen(muted);
+        p.drawText(275,h-16,"Tema de iconos");
+        p.setFont(font(14, true));
+        p.setPen(ink);
+        p.drawText(402,h-16,dark ? "Beryllium Dark" : "Beryllium Light");
+    });
+}
+
+void panel(QPainter &p, const QString &theme, QColor ink, bool settings)
 {
     const auto root = "plasma/desktoptheme/" + theme + "/widgets/";
     const auto tasks = load(root + "tasks.svg");
@@ -191,8 +279,8 @@ void panel(QPainter &p, const QString &theme, QColor ink)
     p.setFont(font(16,true));
     p.setPen(ink);
     p.drawText(55,843,"Menú");
-    const QStringList names{"Dolphin", "Konsole", "Google Chat", "Elisa"};
-    const QStringList ids{"dolphin", "konsole", "google-chat", "elisa"};
+    const QStringList names{settings ? "Preferencias" : "Dolphin", "Konsole", "Google Chat", "Elisa"};
+    const QStringList ids{settings ? "systemsettings" : "dolphin", "konsole", "google-chat", "elisa"};
     const int states[]{1,0,7,0};
     for (int i=0;i<4;i++) {
         const int x = 127 + 188*i;
@@ -211,10 +299,12 @@ void panel(QPainter &p, const QString &theme, QColor ink)
         }
         if (i==3) icon(p,"audio-volume-medium-symbolic",x+148,826,22);
     }
-    icon(p,"go-up",1261,826,22,ink);
-    icon(p,"notification-active-symbolic",1302,824,26);
-    icon(p,"network-wireless-100",1346,825,24,ink);
-    icon(p,"audio-volume-medium-symbolic",1389,824,26);
+    const QStringList tray{settings ? "arrow-down" : "arrow-up", "media-playback-playing-symbolic",
+                          "notification-active-symbolic", "network-bluetooth-activated-symbolic",
+                          "network-wireless-80-symbolic", "audio-volume-medium-symbolic", "battery-080-charging-symbolic"};
+    if (settings) nineSlice(p,{1103,817,40,40},tasks,{48,0,32,32},4,4);
+    for (int i=0; i<tray.size(); ++i)
+        icon(p,tray[i],1111+i*47,825,24);
     p.fillRect(1435,822,1,30,QColor(128,138,154));
     p.setFont(font(17,true));
     p.setPen(ink);
@@ -296,7 +386,9 @@ int main(int argc, char **argv)
     if (translator.load("qtbase_es", QLibraryInfo::path(QLibraryInfo::TranslationsPath))
         || translator.load("qtbase_es", "/usr/share/qt6/translations"))
         app.installTranslator(&translator);
-    if (argc != 3 || !QDir(argv[1]).exists()) qFatal("Arguments: <preview directory with panels> <plugin build root>");
+    const bool settings = argc == 3;
+    if ((!settings && (argc != 4 || QString::fromLocal8Bit(argv[3]) != "--apps")) || !QDir(argv[1]).exists())
+        qFatal("Arguments: <preview directory with panels> <plugin build root> [--apps]");
     QCoreApplication::addLibraryPath(QDir(argv[2]).absolutePath());
     if (!QApplication::setStyle("Beryllium")) qFatal("Build the Qt widget style first");
     const QDir output(argv[1]);
@@ -309,14 +401,21 @@ int main(int argc, char **argv)
         QImage desktop = load("wallpapers/" + theme + "/contents/images/3840x2160.jpg")
                              .scaled(1536,864,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
         QPainter p(&desktop);
-        applications(p,scheme,dark);
-        panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"));
-        const QImage menu = contextMenu(scheme);
-        overlay(p,menu,780,514);
+        if (settings)
+            preferences(p,scheme,dark);
+        else
+            applications(p,scheme,dark);
+        panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"),settings);
         overlay(p,load(output.filePath("notification-"+mode+".png")),1108,61);
-        overlay(p,load(output.filePath("mixer-"+mode+".png")),1108,438);
-        QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{896,625,28,28});
+        if (settings) {
+            overlay(p,load(output.filePath("tray-"+mode+".png")),1108,412);
+            QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{1127,834,28,28});
+        } else {
+            overlay(p,contextMenu(scheme),780,514);
+            overlay(p,load(output.filePath("mixer-"+mode+".png")),1108,438);
+            QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{896,625,28,28});
+        }
         p.end();
-        if (!desktop.save(output.filePath("beryl-desktop-"+mode+".png"))) qFatal("Cannot write desktop preview");
+        if (!desktop.save(output.filePath((settings ? "beryl-desktop-" : "beryl-apps-")+mode+".png"))) qFatal("Cannot write desktop preview");
     }
 }

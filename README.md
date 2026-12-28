@@ -1,4 +1,4 @@
-# Beryllium KDE · 0.5.0
+# Beryllium KDE · 0.6.0
 
 Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
@@ -8,7 +8,7 @@ Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestañ
 | ![SDDM claro](docs/sddm-Light.png) | ![SDDM oscuro](docs/sddm-Dark.png) |
 | ![Inicio claro](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/splash.png) | ![Inicio oscuro](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/splash.png) |
 
-La primera fila combina la decoración, un menú real de Qt 6 y controles de Plasma sobre un escritorio ilustrativo. Los mensajes, los niveles de audio y los archivos son ejemplos. Se muestran varias ventanas emergentes a la vez para poder compararlas. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
+La primera fila muestra los recursos de Beryllium en composiciones de Qt 6 y Plasma con datos de ejemplo. La distribución de Preferencias y de la bandeja es ilustrativa. El instalador conserva los widgets, el orden del panel y el diseño de las aplicaciones. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
 
 ## Instalar en Fedora KDE
 
@@ -58,11 +58,21 @@ Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar 
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
 ```
 
-## Novedades de la versión 0.5.0
+## Novedades de la versión 0.6.0
+
+![Bandeja, conectividad, batería y Preferencias en Light y Dark](docs/tray-preview.png)
+
+Los símbolos de la bandeja usan extremos y uniones redondeados. Las líneas principales tienen unos 2,3 puntos en una cuadrícula de 24. Los SVG compactos refuerzan el trazo hasta 18 px y los normales se usan a partir de 19 px. El nombre del icono y su escala determinan qué archivo solicita el sistema.
+
+La bandeja incluye avisos, audio, privacidad, reproducción, portapapeles, medios extraíbles, KDE Connect, actualizaciones y dispositivos de entrada. Las redes incluyen Wi-Fi, Ethernet, Bluetooth, VPN, modo avión y red móvil. Para la batería se combinan once niveles, dos estados de carga y cuatro opciones de perfil, incluida la vista sin indicador de perfil. El color refuerza el significado de formas como el rayo de carga, la hoja de ahorro o el candado de red. Los iconos de pantalla incluyen brillo y luz nocturna.
+
+Los 67 dibujos de Preferencias completan los 72 nombres observados en una muestra de 24 categorías y 69 módulos de Plasma 6.3. La disponibilidad de cada módulo depende de la distribución y la versión de Plasma. Una aplicación que envíe su propio mapa de bits a la bandeja puede conservar ese dibujo.
+
+### Catálogo de iconos
 
 ![Iconos grandes y compactos en Light y Dark](docs/apps-preview.png)
 
-Las dos variantes incluyen 480 diseños. Los nombres adicionales permiten encontrar un mismo dibujo en distintas distribuciones, lanzadores, paquetes Flatpak y contextos de Qt. La galería distingue las versiones direccionales. Los tamaños y las variantes de color se cuentan una sola vez.
+Cada variante incluye 849 diseños, incluidos los diferentes estados de un mismo indicador. Los nombres adicionales permiten encontrar un mismo dibujo en distintas distribuciones, lanzadores, paquetes Flatpak y contextos de Qt. La galería distingue las versiones direccionales. Los tamaños y las variantes de color se cuentan una sola vez.
 
 | Familia | Diseños | Nombres por variante |
 | --- | ---: | ---: |
@@ -71,16 +81,19 @@ Las dos variantes incluyen 480 diseños. Los nombres adicionales permiten encont
 | Dispositivos | 27 | 86 |
 | Tipos de archivo | 64 | 271 |
 | Carpetas y lugares | 19 | 48 |
-| Estados | 38 | 90 |
-| **Total** | **480** | **1.786** |
+| Preferencias | 67 | 154 |
+| Bandeja y estados | 79 | 226 |
+| Conectividad | 153 | 440 |
+| Energía y pantalla | 108 | 303 |
+| **Total** | **849** | **2.819** |
 
-Las aplicaciones incluyen Edge, ChatGPT, Vivaldi, Opera, Brave, Obsidian, Google Chat y 19 productos de JetBrains. La colección incluye también navegadores, editores, asistentes de IA, bases de datos, terminales y herramientas de KDE. Para aplicaciones, dispositivos y tipos de archivo hay dibujos compactos hasta 24 px y detallados a partir de 25 px. Las acciones usan símbolos adaptables al color del texto. Breeze y hicolor siguen disponibles para nombres que falten.
+Las aplicaciones incluyen Edge, ChatGPT, Vivaldi, Opera, Brave, Obsidian, Google Chat y 19 productos de JetBrains. La colección incluye también navegadores, editores, asistentes de IA, bases de datos, terminales y herramientas de KDE. Para aplicaciones, preferencias, dispositivos y tipos de archivo hay dibujos compactos hasta 24 px y detallados a partir de 25 px. Las acciones usan símbolos adaptables al color del texto. Breeze y hicolor siguen disponibles para nombres que falten.
 
 ### Detectar iconos pendientes
 
 `python3 install.py --audit-icons` compara los nombres de los lanzadores de tu perfil, del sistema, de Flatpak y de Snap con ambas colecciones. Funciona incluso antes de instalar el tema. El informe local señala las rutas fijas y los nombres ausentes. Cuando reconoce una aplicación propone el nombre de un icono disponible. No ejecuta ni reescribe los lanzadores. Es una estimación basada en sus archivos `.desktop`. Los iconos incrustados en las aplicaciones y los que una ventana publica durante la ejecución pueden diferir.
 
-Si un IDE instalado por Toolbox o una aplicación web conserva su icono, abre el editor de aplicaciones de KDE y en el selector de iconos del lanzador elige el nombre sugerido. Por ejemplo, `jetbrains-idea`, `jetbrains-pycharm`, `chatgpt` o `google-chat`. Para explorar los nombres o guardar un SVG individual, genera y abre la galería local en tu navegador.
+Si un IDE instalado por Toolbox o una aplicación web conserva su icono, abre el editor de aplicaciones de KDE y en el selector de iconos del lanzador elige el nombre sugerido. Por ejemplo, `jetbrains-idea`, `jetbrains-pycharm`, `chatgpt` o `google-chat`. Para explorar la bandeja, ver tamaños de 16, 22, 24 o 64 px y descargar los SVG por variante, genera y abre la galería local en tu navegador.
 
 ```bash
 python3 tools/icons/catalog.py iconos.html
@@ -112,7 +125,7 @@ MaxTabWidth=380
 
 ## Actualizar y volver atrás
 
-Para actualizar los iconos desde 0.3.0 o 0.4.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
+Para actualizar los iconos desde 0.3.0, 0.4.0 o 0.5.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
 
 Para actualizar el tema completo ejecuta el comando de instalación habitual. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. Se conservan los dos módulos nativos de 0.4.0. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
 
