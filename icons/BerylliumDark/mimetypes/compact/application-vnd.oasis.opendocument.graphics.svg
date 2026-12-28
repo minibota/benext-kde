@@ -1,20 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <linearGradient id="amber" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffc96c"/><stop offset=".54" stop-color="#f79a35"/><stop offset="1" stop-color="#ce5a0e"/></linearGradient>
-    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
     <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
-    <linearGradient id="blue" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#37beff"/><stop offset=".54" stop-color="#0a7cee"/><stop offset="1" stop-color="#0751a8"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
   </defs>
   <g transform="matrix(1 -.105 0 1 0 5)">
-  <path d="M13 81V11Q13 5 20 5H57L78 25V82Q78 88 71 88H20Q13 88 13 81Z" fill="url(#amber)" stroke="#7592b2" stroke-width="2.8"/>
+  <path d="M13 81V11Q13 5 20 5H57L78 25V82Q78 88 71 88H20Q13 88 13 81Z" fill="url(#sun)" stroke="#7592b2" stroke-width="2.8"/>
   <path d="M18 83V13Q18 7 24 7H58L81 29V83Q81 89 75 89H24Q18 89 18 83Z" fill="url(#page)" stroke="#559fc9" stroke-width="2.8"/>
-  <path d="M58 7V23Q58 29 64 29H81Z" fill="url(#amber)" stroke="#9d510e" stroke-width="2.8"/>
+  <path d="M58 7V23Q58 29 64 29H81Z" fill="url(#sun)" stroke="#975b04" stroke-width="2.8"/>
   <g transform="translate(23 31) scale(1.11 1.19)">
-  <path d="M6 8Q25 52 42 8" fill="none" stroke="#9d510e" stroke-width="4"/>
-  <rect x="1" y="3" width="10" height="10" rx="1" fill="url(#sun)" stroke="#9d510e" stroke-width="2.8"/>
-  <rect x="37" y="3" width="10" height="10" rx="1" fill="url(#sun)" stroke="#9d510e" stroke-width="2.8"/>
-  <circle cx="24" cy="30" r="7" fill="url(#blue)" stroke="#18509d" stroke-width="2.8"/>
+  <circle cx="17" cy="16" r="15" fill="url(#sun)" stroke="#975b04" stroke-width="2.8"/>
+  <rect x="20" y="15" width="25" height="23" rx="2" fill="url(#page)" stroke="#975b04" stroke-width="3.5"/>
+  <path d="M25 33L33 21L41 33Z" fill="#ca6805"/>
   </g>
-  <rect x="19" y="80" width="61" height="8" rx="2" fill="url(#amber)"/>
+  <rect x="19" y="80" width="61" height="8" rx="2" fill="url(#sun)"/>
   </g>
 </svg>

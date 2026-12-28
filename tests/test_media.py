@@ -12,6 +12,19 @@ FAMILIES = (("devices", "Devices"), ("mimetypes", "MimeTypes"))
 
 
 class MediaIconsTest(unittest.TestCase):
+    def test_office_documents(self):
+        types = {name: draw for group, draw in MEDIA["MIMETYPES"].items() for name in group.split()}
+        formats = {"text": "ODT", "spreadsheet": "ODS", "presentation": "ODP",
+                   "graphics": "ODG", "database": "ODB", "formula": "ODF"}
+        for suffix, extension in formats.items():
+            name = "application-vnd.oasis.opendocument." + suffix
+            self.assertEqual(types[name].keywords["label"], extension)
+            if suffix in {"text", "spreadsheet", "presentation", "graphics"}:
+                self.assertIs(types[name], types[name + "-flat-xml"])
+        self.assertEqual(types["application-vnd.openofficeorg.extension"].keywords["label"], "OXT")
+        self.assertIsNot(types["x-office-drawing"], types["image-svg+xml"])
+        self.assertIsNot(types["x-office-database"], types["application-vnd.sqlite3"])
+
     def test_device_and_mime_lookup(self):
         names = {family: {name for aliases in MEDIA[family.upper()] for name in aliases.split()}
                  for family, _ in FAMILIES}

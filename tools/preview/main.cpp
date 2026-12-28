@@ -1,5 +1,6 @@
 // Offscreen sample composition for System Settings. It never starts KWin or modifies a profile.
 #include "frame.h"
+#include "../../style/dolphin.h"
 
 #include <QDir>
 #include <QApplication>
@@ -10,6 +11,8 @@
 #include <QIcon>
 #include <QPainter>
 #include <QSettings>
+#include <QFile>
+#include <QXmlStreamReader>
 
 using namespace Beryllium;
 
@@ -90,7 +93,9 @@ void window(QPainter &desktop, const QRect &box, const QString &caption, const S
     desktop.drawImage(box.topLeft(), layer);
 }
 
-void applications(QPainter &desktop, const QSettings &scheme, bool dark)
+#include "office.h"
+
+void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
 {
     const auto base = color(scheme, "Colors:View/BackgroundNormal");
     const auto chrome = color(scheme, "Colors:Window/BackgroundNormal");
@@ -98,7 +103,8 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
     const auto muted = color(scheme, "Colors:View/ForegroundInactive");
     const auto accent = color(scheme, "Colors:Selection/BackgroundNormal");
     const auto line = dark ? QColor("#465261") : QColor("#bdc6d3");
-    window(desktop, {50, 90, 904, 635}, "Aplicaciones — Dolphin", {true, dark}, [&](QPainter &p, QSize size) {
+    window(desktop, apps ? QRect(50,90,904,635) : QRect(44,68,1024,674),
+           apps ? "Aplicaciones — Dolphin" : "Proyectos — Dolphin", {true, dark}, [&](QPainter &p, QSize size) {
         const int w = size.width(), h = size.height();
         p.fillRect(QRect(QPoint(), size), base);
         p.fillRect(0, 0, w, 52, chrome);
@@ -115,7 +121,16 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
         p.drawText(179, 32, "Inicio");
         icon(p, "go-next", 229, 17, 18, muted);
         p.setFont(font(16, true));
-        p.drawText(255, 32, "Aplicaciones");
+        p.drawText(255, 32, apps ? "Aplicaciones" : "Proyectos");
+        if (!apps) {
+            QStyleOptionToolButton button;
+            button.state = QStyle::State_Enabled | QStyle::State_AutoRaise | QStyle::State_On;
+            button.icon = QIcon::fromTheme("view-list-icons");
+            button.toolButtonStyle = Qt::ToolButtonIconOnly;
+            button.palette.setColor(QPalette::Highlight, accent);
+            button.rect = {w-166, 6, 40, 40};
+            if (!Files::toolbarButton(button,&p)) qFatal("Missing toolbar style");
+        }
         icon(p, "view-list-icons", w - 158, 14, 24, ink);
         icon(p, "view-list-details", w - 121, 14, 24, ink);
         p.fillRect(w - 84, 12, 1, 28, line);
@@ -125,8 +140,8 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
         p.setPen(muted);
         p.setFont(font(14, true));
         p.drawText(17, 85, "Lugares");
-        const QStringList places{"Inicio", "Escritorio", "Documentos", "Descargas", "Aplicaciones", "Imágenes", "Papelera"};
-        const QStringList icons{"user-home", "user-desktop", "folder-documents", "folder-download", "view-list-icons",
+        const QStringList places{"Inicio", "Escritorio", "Documentos", "Descargas", apps ? "Aplicaciones" : "Proyectos", "Imágenes", "Papelera"};
+        const QStringList icons{"user-home", "user-desktop", "folder-documents", "folder-download", apps ? "view-list-icons" : "folder-projects",
                                 "folder-pictures", "user-trash"};
         p.setPen(Qt::NoPen);
         p.setBrush(accent);
@@ -152,27 +167,65 @@ void applications(QPainter &desktop, const QSettings &scheme, bool dark)
         icon(p, "smartphone", 15, 500, 24);
         p.drawText(47, 518, "Teléfono");
 
-        const QStringList names{"Edge", "ChatGPT", "Vivaldi", "Opera", "Brave", "Obsidian",
-                                "IntelliJ IDEA", "PyCharm", "CLion", "GoLand",
-                                "WebStorm", "PhpStorm", "DataGrip", "Docker", "DBeaver"};
-        const QStringList ids{"microsoft-edge", "chatgpt", "vivaldi", "opera", "brave-browser", "obsidian",
-                              "jetbrains-idea", "jetbrains-pycharm", "jetbrains-clion", "jetbrains-goland",
-                              "jetbrains-webstorm", "jetbrains-phpstorm", "jetbrains-datagrip", "docker-desktop", "dbeaver"};
-        p.setFont(font(16));
-        for (int i = 0; i < ids.size(); ++i) {
-            const int x = 249 + i%5*143;
-            const int y = 84 + i/5*165;
-            if (i == 9) {
-                p.setPen(QPen(accent, 1));
-                p.setBrush(dark ? QColor("#183d69") : QColor("#deecff"));
-                p.drawRoundedRect(QRect(x-65,y-8,130,143), 5, 5);
-                p.setPen(Qt::NoPen);
-                p.setBrush(accent);
-                p.drawRoundedRect(QRect(x-55,y+99,110,28), 4, 4);
+        if (!apps) {
+            struct File { const char *name; const char *icon; const char *emblem = ""; };
+            const File files[] = {
+                {"Código", "folder-git"}, {"Datos", "folder-database"},
+                {"Diseño", "folder-design"}, {"Nextcloud", "folder-nextcloud", "emblem-synchronizing"},
+                {"Privado", "folder-encrypted", "emblem-locked"},
+                {"Archivo", "folder-archive"}, {"Compartido", "folder-shared", "emblem-shared"},
+                {"Contenedores", "folder-docker"}, {"Enlace", "folder-development", "emblem-symbolic-link"},
+                {"Entrega", "folder-documents", "emblem-synchronized"},
+                {"Informe.odt", "application-vnd.oasis.opendocument.text"},
+                {"Ventas.ods", "application-vnd.oasis.opendocument.spreadsheet"},
+                {"datos.json", "application-json", "vcs-normal"},
+                {"go.mod", "text-x-go", "vcs-added"},
+                {"main.cpp", "text-x-c++src", "vcs-locally-modified-unstaged"},
+            };
+            p.setFont(font(16));
+            for (int i = 0; i < 15; ++i) {
+                const int x = 178 + (2*(i%5)+1)*(w-178)/10;
+                const int y = 80 + (i/5)*175;
+                const bool selected = i == 1, hover = i == 6;
+                if (selected || hover) {
+                    QStyleOptionViewItem item;
+                    item.rect = {x-71,y-6,142,146};
+                    item.palette.setColor(QPalette::Highlight,accent);
+                    item.showDecorationSelected = true;
+                    item.viewItemPosition = QStyleOptionViewItem::OnlyOne;
+                    item.state = QStyle::State_Enabled | QStyle::State_Item |
+                                 (selected ? QStyle::State_Selected : QStyle::State_MouseOver);
+                    if (!Files::itemPanel(&item,&p)) qFatal("Missing item style");
+                }
+                icon(p,files[i].icon,x-48,y,96);
+                if (*files[i].emblem) icon(p,files[i].emblem,x+20,y+65,32);
+                if (hover) icon(p,"emblem-added",x-56,y+3,24);
+                p.setPen(selected ? color(scheme, "Colors:Selection/ForegroundNormal") : ink);
+                p.drawText(QRect(x-79,y+99,158,30),Qt::AlignCenter,files[i].name);
             }
-            icon(p, ids[i], x-46,y,92);
-            p.setPen(i == 9 ? Qt::white : ink);
-            p.drawText(QRect(x-84,y+99,168,28), Qt::AlignCenter, names[i]);
+        } else {
+            const QStringList names{"Edge", "ChatGPT", "Vivaldi", "Opera", "Brave", "Obsidian",
+                                    "IntelliJ IDEA", "PyCharm", "CLion", "GoLand",
+                                    "WebStorm", "PhpStorm", "DataGrip", "Docker", "DBeaver"};
+            const QStringList ids{"microsoft-edge", "chatgpt", "vivaldi", "opera", "brave-browser", "obsidian",
+                                  "jetbrains-idea", "jetbrains-pycharm", "jetbrains-clion", "jetbrains-goland",
+                                  "jetbrains-webstorm", "jetbrains-phpstorm", "jetbrains-datagrip", "docker-desktop", "dbeaver"};
+            p.setFont(font(16));
+            for (int i = 0; i < ids.size(); ++i) {
+                const int x = 249 + i%5*143;
+                const int y = 84 + i/5*165;
+                if (i == 9) {
+                    p.setPen(QPen(accent, 1));
+                    p.setBrush(dark ? QColor("#183d69") : QColor("#deecff"));
+                    p.drawRoundedRect(QRect(x-65,y-8,130,143), 5, 5);
+                    p.setPen(Qt::NoPen);
+                    p.setBrush(accent);
+                    p.drawRoundedRect(QRect(x-55,y+99,110,28), 4, 4);
+                }
+                icon(p, ids[i], x-46,y,92);
+                p.setPen(i == 9 ? Qt::white : ink);
+                p.drawText(QRect(x-84,y+99,168,28), Qt::AlignCenter, names[i]);
+            }
         }
         p.fillRect(178,h-32,w-178,32,chrome);
         p.fillRect(178,h-33,w-178,1,line);
@@ -386,12 +439,14 @@ int main(int argc, char **argv)
     if (translator.load("qtbase_es", QLibraryInfo::path(QLibraryInfo::TranslationsPath))
         || translator.load("qtbase_es", "/usr/share/qt6/translations"))
         app.installTranslator(&translator);
-    const bool settings = argc == 3;
-    if ((!settings && (argc != 4 || QString::fromLocal8Bit(argv[3]) != "--apps")) || !QDir(argv[1]).exists())
-        qFatal("Arguments: <preview directory with panels> <plugin build root> [--apps]");
+    const bool settings = argc == 4 && QString::fromLocal8Bit(argv[3]) == "--settings";
+    const bool apps = argc == 4 && QString::fromLocal8Bit(argv[3]) == "--apps";
+    if ((argc != 3 && !settings && !apps) || !QDir(argv[1]).exists())
+        qFatal("Arguments: <preview directory with panels> <plugin build root> [--apps | --settings]");
     QCoreApplication::addLibraryPath(QDir(argv[2]).absolutePath());
     if (!QApplication::setStyle("Beryllium")) qFatal("Build the Qt widget style first");
     const QDir output(argv[1]);
+    QImage sheet(1512,786,QImage::Format_RGB32);
     QIcon::setThemeSearchPaths({QDir("icons").absolutePath()});
     for (const auto &mode : {QStringLiteral("Light"), QStringLiteral("Dark")}) {
         const bool dark = mode == "Dark";
@@ -400,22 +455,24 @@ int main(int argc, char **argv)
         const QSettings scheme(theme + ".colors", QSettings::IniFormat);
         QImage desktop = load("wallpapers/" + theme + "/contents/images/3840x2160.jpg")
                              .scaled(1536,864,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+        if (!settings && !apps) office(sheet,output,mode,dark,desktop);
         QPainter p(&desktop);
         if (settings)
             preferences(p,scheme,dark);
         else
-            applications(p,scheme,dark);
+            dolphin(p,scheme,dark,apps);
         panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"),settings);
         overlay(p,load(output.filePath("notification-"+mode+".png")),1108,61);
         if (settings) {
             overlay(p,load(output.filePath("tray-"+mode+".png")),1108,412);
             QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{1127,834,28,28});
         } else {
-            overlay(p,contextMenu(scheme),780,514);
+            if (apps) overlay(p,contextMenu(scheme),780,514);
             overlay(p,load(output.filePath("mixer-"+mode+".png")),1108,438);
-            QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{896,625,28,28});
+            QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,apps ? QRect(896,625,28,28) : QRect(506,402,28,28));
         }
         p.end();
-        if (!desktop.save(output.filePath((settings ? "beryl-desktop-" : "beryl-apps-")+mode+".png"))) qFatal("Cannot write desktop preview");
+        if (!desktop.save(output.filePath((settings ? "beryl-settings-" : apps ? "beryl-apps-" : "beryl-desktop-")+mode+".png"))) qFatal("Cannot write desktop preview");
     }
+    if (!settings && !apps && !sheet.save(output.filePath("beryl-office.png"))) qFatal("Cannot write office preview");
 }

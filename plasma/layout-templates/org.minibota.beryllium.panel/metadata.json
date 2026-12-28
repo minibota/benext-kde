@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/LayoutTemplate",
+  "KPlugin": {
+    "Id": "org.minibota.beryllium.panel",
+    "Name": "Beryllium Panel",
+    "Name[es]": "Panel Beryllium",
+    "Description": "Application menu, labelled tasks, system tray and 24-hour clock",
+    "Description[es]": "Menú de aplicaciones, tareas con etiquetas, bandeja del sistema y reloj de 24 horas",
+    "EnabledByDefault": true,
+    "Icon": "start-here-kde",
+    "Version": "0.7.0"
+  },
+  "X-Plasma-ContainmentCategories": ["panel"],
+  "X-Plasma-Shell": "plasmashell"
+}

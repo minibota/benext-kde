@@ -1,4 +1,4 @@
-# Beryllium KDE · 0.6.0
+# Beryllium KDE · 0.7.0
 
 Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
@@ -8,7 +8,18 @@ Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestañ
 | ![SDDM claro](docs/sddm-Light.png) | ![SDDM oscuro](docs/sddm-Dark.png) |
 | ![Inicio claro](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/splash.png) | ![Inicio oscuro](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/splash.png) |
 
-La primera fila muestra los recursos de Beryllium en composiciones de Qt 6 y Plasma con datos de ejemplo. La distribución de Preferencias y de la bandeja es ilustrativa. El instalador conserva los widgets, el orden del panel y el diseño de las aplicaciones. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
+La primera fila muestra los recursos de Beryllium en composiciones de Qt 6 y Plasma con datos de ejemplo. La vista de Dolphin, las notificaciones y el mezclador son ilustrativos. La plantilla de panel se incluye en ambas variantes. Para activarla desde el instalador usa `--layout`. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
+
+## Actualización rápida desde 0.6.0
+
+En una sesión de Plasma, con LibreOffice cerrado, ejecuta desde la carpeta descomprimida lo siguiente. El primer comando solo simula la operación.
+
+```bash
+python3 install.py --dry-run --replace-plugins --apply --layout --office --login auto
+python3 install.py --replace-plugins --apply --layout --office --login auto
+```
+
+La instalación deja Light activa y Dark disponible. Actualiza los módulos nativos de Beryllium, añade un panel inferior e intenta registrar la extensión de LibreOffice. Si ya hay un panel inferior y el borde superior está libre, el anterior pasa arriba con ocultación automática. Para conservar la distribución actual omite `--layout`. Para dejar el registro de la extensión para más tarde omite `--office`. Los archivos de ambas opciones se instalan de todos modos.
 
 ## Instalar en Fedora KDE
 
@@ -30,6 +41,9 @@ El comando activa Light en el escritorio. Conserva la organización del panel, l
 
 | Operación | Orden |
 | --- | --- |
+| Instalar y activar solo la plantilla de panel | `python3 install.py --layout` |
+| Recuperar solo el panel anterior | `python3 install.py --restore-layout` |
+| Instalar solo los recursos de ofimática e intentar el registro en LibreOffice | `python3 install.py --office` |
 | Comprobar qué lanzadores tienen icono propio sin instalar | `python3 install.py --audit-icons` |
 | Instalar o actualizar solo los iconos de Light y Dark | `python3 install.py --icons-only` |
 | Ver las acciones sin instalar | `python3 install.py --dry-run --apply --login auto` |
@@ -58,7 +72,27 @@ Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar 
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
 ```
 
-## Novedades de la versión 0.6.0
+## Novedades de la versión 0.7.0
+
+### Dolphin
+
+El estilo Qt 6 dibuja una franja amarilla lateral sobre la selección azul y un contorno suave al pasar el puntero. Los botones de icono de la barra tienen estados de pulsación, paso del puntero y opción activa. Los botones con menús y el foco de teclado mantienen el dibujo del estilo base. El diseño de las barras y la vista de archivos siguen bajo el control de Dolphin. Las acciones nuevas incluyen vista dividida, agrupación y navegación.
+
+Hay 28 carpetas nuevas y 25 emblemas. Para cambiar el icono de una carpeta concreta, abre **Propiedades**, pulsa el icono de la carpeta y busca, por ejemplo, `folder-database`, `folder-git`, `folder-nextcloud` o `folder-docker`. Los dibujos de los directorios de ejemplo no se asignan por nombre ni modifican tus archivos.
+
+Los emblemas de archivos compartidos, enlaces y permisos dependen de KIO. Para los estados de Git instala el complemento Git de Dolphin de tu distribución y actívalo en **Configurar Dolphin → Menú contextual** si aún no está habilitado. Un proveedor de sincronización debe comunicar sus estados y solicitar nombres del tema para que aparezcan los emblemas. Los complementos que usan dibujos privados pueden mantener su aspecto. El instalador no activa servicios externos.
+
+### Panel de Plasma
+
+La [plantilla de 54 px](docs/PANELS.md) usa Kickoff, tareas con etiquetas y control de audio, bandeja y reloj. Para probarla sin perder los elementos que ya tenías, usa `--layout`. Si están ocupados los dos bordes horizontales, el instalador deja los paneles en su sitio. Los dos temas globales incluyen la distribución para perfiles nuevos. **La casilla de distribución del escritorio en el diálogo nativo de KDE puede reinicializar tu escritorio.** Déjala desmarcada si ya utilizas tu propia distribución.
+
+### LibreOffice y Apache OpenOffice
+
+![Iconos, barras de herramientas y paletas de ofimática en ambas variantes](docs/office-preview.png)
+
+La [guía de ofimática](office/README.md) explica cómo elegir los colores y los iconos en cada aplicación. LibreOffice 25.2 o posterior recibe una extensión de usuario con dos temas de iconos y dos esquemas de apariencia. Comprueba los selectores de apariencia e iconos después de reiniciar la aplicación. En Apache OpenOffice importa manualmente los botones PNG y la paleta SOC. Las 40 muestras de cada paleta están disponibles en los dos formatos de instalación. Se conservan el contenido y los estilos de los documentos.
+
+### Bandeja del sistema
 
 ![Bandeja, conectividad, batería y Preferencias en Light y Dark](docs/tray-preview.png)
 
@@ -72,20 +106,21 @@ Los 67 dibujos de Preferencias completan los 72 nombres observados en una muestr
 
 ![Iconos grandes y compactos en Light y Dark](docs/apps-preview.png)
 
-Cada variante incluye 849 diseños, incluidos los diferentes estados de un mismo indicador. Los nombres adicionales permiten encontrar un mismo dibujo en distintas distribuciones, lanzadores, paquetes Flatpak y contextos de Qt. La galería distingue las versiones direccionales. Los tamaños y las variantes de color se cuentan una sola vez.
+Cada variante incluye 945 diseños, incluidos los diferentes estados de un mismo indicador. Los nombres adicionales permiten encontrar un mismo dibujo en distintas distribuciones, lanzadores, paquetes Flatpak y contextos de Qt. La galería distingue las versiones direccionales. Los tamaños y las variantes de color se cuentan una sola vez.
 
 | Familia | Diseños | Nombres por variante |
 | --- | ---: | ---: |
-| Aplicaciones | 140 | 459 |
-| Acciones | 192 | 832 |
+| Aplicaciones | 147 | 477 |
+| Acciones | 224 | 906 |
 | Dispositivos | 27 | 86 |
-| Tipos de archivo | 64 | 271 |
-| Carpetas y lugares | 19 | 48 |
+| Tipos de archivo | 68 | 281 |
+| Carpetas y lugares | 47 | 100 |
+| Emblemas | 25 | 36 |
 | Preferencias | 67 | 154 |
 | Bandeja y estados | 79 | 226 |
 | Conectividad | 153 | 440 |
 | Energía y pantalla | 108 | 303 |
-| **Total** | **849** | **2.819** |
+| **Total** | **945** | **3.009** |
 
 Las aplicaciones incluyen Edge, ChatGPT, Vivaldi, Opera, Brave, Obsidian, Google Chat y 19 productos de JetBrains. La colección incluye también navegadores, editores, asistentes de IA, bases de datos, terminales y herramientas de KDE. Para aplicaciones, preferencias, dispositivos y tipos de archivo hay dibujos compactos hasta 24 px y detallados a partir de 25 px. Las acciones usan símbolos adaptables al color del texto. Breeze y hicolor siguen disponibles para nombres que falten.
 
@@ -108,8 +143,8 @@ python3 tools/icons/catalog.py iconos.html
 ## Otros componentes
 
 - **Ventanas.** Un solo módulo C++20 y Qt 6 adapta la pestaña a la paleta de la ventana. Cerrar a la izquierda y maximizar o restaurar a la derecha. Si la aplicación no admite una acción se oculta su botón. El menú de KWin conserva las demás acciones. Los títulos largos se abrevian en el centro. Al maximizar o sin transparencia la pestaña se extiende a todo el ancho. La zona transparente sigue formando parte del marco rectangular y puede interceptar el ratón. Las aplicaciones que dibujan su propia cabecera pueden conservarla.
-- **Panel y tareas.** Fondos para paneles, diálogos, ayudas y nueve estados del gestor de tareas. En Dark una línea amarilla identifica el foco y mantiene legible el texto claro. Los avisos de atención y el progreso tienen estilos propios. Las insignias, el indicador de audio y los controles de entrada y salida dependen de los widgets nativos y de las señales de cada aplicación. Para ver texto junto al icono usa el gestor de tareas con etiquetas. No se modifica la distribución del escritorio.
-- **Carpetas.** 19 diseños SVG con 48 nombres por variante. Las barras laterales usan símbolos pequeños y las vistas grandes muestran las carpetas azules. Para personalizar la carpeta de proyectos puedes seleccionar el icono `folder-development` en Dolphin.
+- **Panel y tareas.** Fondos para paneles, diálogos, ayudas y nueve estados del gestor de tareas. En Dark una línea amarilla identifica el foco y mantiene legible el texto claro. Los avisos de atención y el progreso tienen estilos propios. Las insignias, el indicador de audio y los controles de entrada y salida dependen de los widgets nativos y de las señales de cada aplicación. La plantilla opcional incluye el gestor de tareas con etiquetas.
+- **Carpetas.** 47 diseños SVG con 100 nombres por variante. Las barras laterales usan símbolos pequeños y las vistas grandes muestran las carpetas azules. Para personalizar la carpeta de proyectos puedes seleccionar el icono `folder-development` en Dolphin.
 - **Cursores.** 34 formas, 95 alias, 11 tamaños Xcursor entre 16 y 96 px y fuentes SVG escalables. Espera y progreso incluyen animación. Se crea un enlace en `~/.icons/BerylliumCursors` para las aplicaciones que consultan esa ruta.
 - **Fondos y arranque.** Dos imágenes originales de pliegues azules, ampliadas desde 1672 × 941 a 3840 × 2160. La pantalla de carga de Plasma muestra las etapas de inicio de la sesión. El cambio de fondo solo afecta a escritorios de imagen fija que Plasma expone a través de D-Bus. Puede abarcar varias pantallas y actividades. Las presentaciones y otros complementos de fondo se conservan.
 - **Konsole, Firefox y Chrome.** Se instalan las dos paletas de terminal y los recursos de navegadores. La elección de cada perfil sigue siendo manual. Consulta [cómo activarlos y las limitaciones de firma](LEEME.md).
@@ -125,13 +160,13 @@ MaxTabWidth=380
 
 ## Actualizar y volver atrás
 
-Para actualizar los iconos desde 0.3.0, 0.4.0 o 0.5.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
+Para actualizar los iconos desde 0.3.0, 0.4.0, 0.5.0 o 0.6.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
 
-Para actualizar el tema completo ejecuta el comando de instalación habitual. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. Se conservan los dos módulos nativos de 0.4.0. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
+Para actualizar el tema completo ejecuta el comando de instalación habitual. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. El estilo Qt se actualiza en esta versión para incluir las mejoras de Dolphin. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
 
 Antes de la primera activación se guardan las preferencias que se van a modificar en `$XDG_STATE_HOME/beryllium/appearance.json` y, cuando se cambia el fondo, en `wallpapers.json`. La ruta por defecto es `~/.local/state/beryllium/`. Se guarda el nombre del esquema de color, sin copiar cada ajuste de color individual. Si faltaba un esquema explícito, se recupera Breeze Light.
 
-`--restore` repone las claves guardadas y conserva los archivos instalados. Si faltan pantallas, la copia de los fondos pendientes se mantiene para repetir la operación cuando vuelvan a estar disponibles. Los cambios manuales del acceso, del bloqueo y de los perfiles de las aplicaciones se revierten desde sus respectivas preferencias.
+`--restore` restaura los paneles si existe `panels.json`, repone las claves guardadas y conserva los archivos instalados. Si faltan pantallas, la copia de los fondos pendientes se mantiene para repetir la operación cuando vuelvan a estar disponibles. Los cambios manuales del acceso, del bloqueo y de los perfiles de las aplicaciones se revierten desde sus respectivas preferencias.
 
 Para volver a seleccionar Breeze desde una consola de texto de tu cuenta antes de iniciar una nueva sesión, puedes usar estas órdenes.
 
@@ -141,6 +176,10 @@ kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
 ```
 
 Antes de retirar los módulos, deja de usarlos, comprueba si otros usuarios los utilizan y cierra sesión. Retira únicamente `org.minibota.beryllium.so` y `berylliumstyle.so` de las rutas que imprimió el instalador. Antes de quitar recursos de acceso selecciona otro tema o fondo.
+
+## Próximos complementos
+
+[Propuestas para Plasma](docs/WIDGETS.md) describe cuatro ideas opcionales que conservan Kickoff. Empezaría por las carpetas desplegables para trabajar con proyectos desde el panel.
 
 ## Desarrollo
 

@@ -56,6 +56,16 @@ def mark(i, glyph, label, colour):
         i.path("M4 8H44V32C44 42 4 42 4 32Z", colour, ink)
         i.line("M4 15C4 25 44 25 44 15M4 24C4 34 44 34 44 24", "#fff", 2.6)
         i.path("M4 8C4-1 44-1 44 8S4 17 4 8", "page", ink)
+    elif glyph == "drawing":
+        i.dot(17, 16, 15, colour, ink)
+        i.rect(20, 15, 25, 23, 2, "page", ink, 3.5)
+        i.path("M25 33L33 21L41 33Z", "#ca6805")
+    elif glyph == "formula":
+        i.line("M1 18H8L15 37L24 3H46", ink, 5)
+        i.line("M29 15L43 31M43 15L29 31", ink, 4)
+    elif glyph == "extension":
+        i.path("M4 10H15C9-2 33-2 27 10H37V20C49 14 49 36 37 30V39H26"
+               "C32 27 10 27 16 39H4V29C16 35 16 13 4 19Z", colour, ink)
     elif glyph == "data":
         i.line("M17 2H13Q9 2 9 10V13L3 20L9 27V30Q9 38 13 38H17"
                "M31 2H35Q39 2 39 10V13L45 20L39 27V30Q39 38 35 38H31", ink, 4.6)
@@ -203,16 +213,20 @@ MIMETYPES = {
     "application-msword application-msword-template application-vnd.ms-word application-vnd.openxmlformats-officedocument.wordprocessingml.document application-vnd.openxmlformats-officedocument.wordprocessingml.template application-vnd.ms-word.document.macroenabled.12": filetype("DOC", "word", "blue"),
     "application-vnd.ms-excel application-vnd.openxmlformats-officedocument.spreadsheetml.sheet application-vnd.openxmlformats-officedocument.spreadsheetml.template application-vnd.ms-excel.sheet.macroenabled.12 application-vnd.ms-excel.sheet.binary.macroenabled.12": filetype("XLS", "table", "green"),
     "application-vnd.ms-powerpoint application-vnd.openxmlformats-officedocument.presentationml.presentation application-vnd.openxmlformats-officedocument.presentationml.slide application-vnd.openxmlformats-officedocument.presentationml.slideshow application-vnd.openxmlformats-officedocument.presentationml.template application-vnd.ms-powerpoint.presentation.macroenabled.12": filetype("PPT", "slides", "orange"),
-    "application-vnd.oasis.opendocument.text application-vnd.oasis.opendocument.text-template application-vnd.oasis.opendocument.text-master x-office-document application-x-abiword application-sxw": filetype("ODT", "word", "aqua"),
-    "application-vnd.oasis.opendocument.spreadsheet application-vnd.oasis.opendocument.spreadsheet-template x-office-spreadsheet application-x-gnumeric": filetype("ODS", "table", "mint"),
-    "application-vnd.oasis.opendocument.presentation application-vnd.oasis.opendocument.presentation-template x-office-presentation": filetype("ODP", "slides", "amber"),
+    "application-vnd.oasis.opendocument.text application-vnd.oasis.opendocument.text-template application-vnd.oasis.opendocument.text-master application-vnd.oasis.opendocument.text-flat-xml x-office-document application-x-abiword application-sxw": filetype("ODT", "word", "aqua"),
+    "application-vnd.oasis.opendocument.spreadsheet application-vnd.oasis.opendocument.spreadsheet-template application-vnd.oasis.opendocument.spreadsheet-flat-xml x-office-spreadsheet application-x-gnumeric": filetype("ODS", "table", "mint"),
+    "application-vnd.oasis.opendocument.presentation application-vnd.oasis.opendocument.presentation-template application-vnd.oasis.opendocument.presentation-flat-xml x-office-presentation": filetype("ODP", "slides", "amber"),
+    "application-vnd.oasis.opendocument.graphics application-vnd.oasis.opendocument.graphics-template application-vnd.oasis.opendocument.graphics-flat-xml x-office-drawing": filetype("ODG", "drawing", "sun"),
+    "application-vnd.oasis.opendocument.database application-vnd.sun.xml.base x-office-database": filetype("ODB", "database", "purple"),
+    "application-vnd.oasis.opendocument.formula application-vnd.oasis.opendocument.formula-template x-office-formula": filetype("ODF", "formula", "navy"),
+    "application-vnd.openofficeorg.extension": filetype("OXT", "extension", "ocean"),
     "application-rtf text-rtf": filetype("RTF", "lines", "indigo"),
     "text-csv text-x-csv text-tab-separated-values": filetype("CSV", "table", "aqua"),
     "text-markdown text-x-markdown text-x-rst": filetype("MD", "md", "navy"),
     "application-json text-json application-json5 application-schema+json application-ld+json application-json-patch+json": filetype("JSON", "data", "amber"),
     "application-geo+json application-geopackage+sqlite3 application-vnd.google-earth.kml+xml application-vnd.google-earth.kmz application-gpx+xml": filetype("GEO", "map", "green"),
     "application-sql text-x-sql text-sql": filetype("SQL", "database", "blue"),
-    "application-vnd.sqlite3 application-x-sqlite2 application-x-sqlite3 application-x-sqlite application-vnd.oasis.opendocument.database x-office-database application-vnd.ms-access": filetype("DB", "database", "indigo"),
+    "application-vnd.sqlite3 application-x-sqlite2 application-x-sqlite3 application-x-sqlite application-vnd.ms-access": filetype("DB", "database", "indigo"),
     "application-yaml application-x-yaml text-yaml text-x-yaml": filetype("YML", "lines", "purple"),
     "application-xml text-xml application-xhtml+xml text-x-opml+xml text-x-maven+xml": filetype("XML", "markup", "indigo"),
     "text-html application-x-mimearchive": filetype("HTML", "markup", "orange"),
@@ -250,7 +264,7 @@ MIMETYPES = {
     "image-jpeg image-jpg image-jp2": filetype("JPG", "photo", "orange"),
     "image-gif": filetype("GIF", "movie", "purple"),
     "image-webp": filetype("WEBP", "photo", "green"),
-    "image-svg+xml image-svg+xml-compressed image-svg x-office-drawing application-vnd.oasis.opendocument.graphics": filetype("SVG", "vector", "amber"),
+    "image-svg+xml image-svg+xml-compressed image-svg": filetype("SVG", "vector", "amber"),
     "image-x-generic image-bmp image-tiff image-x-icon image-heif image-avif image-x-xpixmap image-x-eps image-x-xcf application-x-krita image-vnd.adobe.photoshop": filetype("IMG", "photo", "mint"),
     "audio-mpeg audio-mp3": filetype("MP3", "music", "purple"),
     "audio-x-generic audio-ogg audio-flac audio-x-wav audio-wav audio-x-vorbis+ogg audio-x-opus+ogg audio-aac audio-mp4 audio-x-m4a audio-midi application-ogg": filetype("AUD", "music", "indigo"),

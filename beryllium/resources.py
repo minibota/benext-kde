@@ -31,7 +31,17 @@ def icon_assets(data):
         yield from tree(SOURCE / directory, data / directory, {".theme", ".svg"})
 
 
+def extras(data, *, layout=True, office=True):
+    if layout:
+        directory = Path("plasma/layout-templates/org.minibota.beryllium.panel")
+        yield from tree(SOURCE / directory, data / directory, {".json", ".js"})
+    if office:
+        yield from tree(SOURCE / "office", data / "beryllium/office",
+                        {".soc", ".png", ".oxt", ".md", ".json"})
+
+
 def assets(data):
+    yield from extras(data)
     yield from icon_assets(data)
     for mode in MODES:
         scheme = f"Beryllium{mode}.colors"
@@ -55,7 +65,7 @@ def assets(data):
             Path("wallpapers") / theme,
         ):
             yield from tree(SOURCE / directory, data / directory,
-                            {".theme", ".svg", ".qml", ".json", ".png", ".jpg"})
+                            {".theme", ".svg", ".qml", ".js", ".json", ".png", ".jpg"})
 
     src = SOURCE / "cursors" / CURSOR
     dest = data / "icons" / CURSOR

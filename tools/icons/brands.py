@@ -243,6 +243,47 @@ def office(i, kind):
             i.dot(57, 71, 2, ink)
 
 
+def openoffice(i, kind):
+    # Keep the round silhouette and gull distinct from LibreOffice's pages
+    # when both suites are pinned to a panel. Simplify the marks below 25 px.
+    material = {
+        "main": "ocean", "writer": "blue", "calc": "mint", "impress": "orange",
+        "base": "purple", "draw": "sun", "math": "navy",
+    }[kind]
+    i.dot(48, 47, 42, material, i.rim)
+    i.glint("M11 33A40 40 0 0 1 77 20")
+    gull = "M0 0Q15-9 29 1Q39-13 62-8Q41-7 30 10Q18-2 0 0Z"
+    if kind == "main":
+        with i.group("translate(36 32) scale(.66)"):
+            i.path(gull, "#e1fbff")
+        with i.group("translate(13 56) scale(1.09 1.28)"):
+            i.path(gull, "#ffffff")
+        return
+    with i.group("translate(18 27) scale(.96)"):
+        i.path(gull, "#ffffff")
+    ink = "#694100" if kind == "draw" else "#ffffff"
+    width = 6 if i.compact else 4.5
+    if kind == "writer":
+        i.line("M28 46H68M28 57H68M28 68H54", ink, width)
+    elif kind == "calc":
+        i.rect(28, 44, 40, 26, 2, "none", ink, width)
+        i.line("M29 56H67M44 45V69", ink, width-1)
+    elif kind == "impress":
+        i.rect(27, 43, 42, 23, 2, ink)
+        i.path("M43 47L56 54.5L43 62Z", "#d6510b")
+        i.line("M48 66V73M40 73H56", ink, width-1)
+    elif kind == "base":
+        i.path("M30 48C30 39 66 39 66 48S30 57 30 48Z"
+               "M30 54Q48 62 66 54V60Q48 68 30 60Z"
+               "M30 64Q48 72 66 64V70Q48 78 30 70Z", ink)
+    elif kind == "draw":
+        i.dot(42, 55, 13, "#ffffff", ink, 3.5)
+        i.rect(46, 53, 21, 18, 1, ink)
+    elif kind == "math":
+        i.line("M26 56H32L39 71L48 44H70", ink, width)
+        i.line("M53 55L65 67M65 55L53 67", ink, width-1)
+
+
 def youtube(i):
     i.rect(4, 17, 88, 61, 17, "red", "#af0820")
     i.path("M39 31L67 47L39 64Z", "#ffffff")
@@ -318,6 +359,13 @@ APPLICATIONS = {
     "libreoffice-draw org.libreoffice.LibreOffice.draw": lambda i: office(i, "draw"),
     "libreoffice-math org.libreoffice.LibreOffice.math": lambda i: office(i, "math"),
     "libreoffice-startcenter libreoffice-main libreoffice org.libreoffice.LibreOffice org.libreoffice.LibreOffice.startcenter": lambda i: office(i, "main"),
+    "openoffice4-writer openoffice-writer": lambda i: openoffice(i, "writer"),
+    "openoffice4-calc openoffice-calc": lambda i: openoffice(i, "calc"),
+    "openoffice4-impress openoffice-impress": lambda i: openoffice(i, "impress"),
+    "openoffice4-base openoffice-base": lambda i: openoffice(i, "base"),
+    "openoffice4-draw openoffice-draw": lambda i: openoffice(i, "draw"),
+    "openoffice4-math openoffice-math": lambda i: openoffice(i, "math"),
+    "openoffice4-startcenter openoffice-startcenter openoffice4-main openoffice-main openoffice4 openoffice": lambda i: openoffice(i, "main"),
     "youtube youtube.com www.youtube.com": youtube,
     "google-drive googledrive drive.google.com": drive,
     "gmail google-mail mail.google.com": gmail,

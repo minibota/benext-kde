@@ -22,3 +22,4 @@ for mode in Light Dark; do
     cp "$repo/Beryllium$mode.colors" "$XDG_CONFIG_HOME/kdeglobals"
     "${QMLTESTRUNNER:-qmltestrunner}" -input "$scratch/tst_panels.qml"
 done
+python3 -B "$source_dir/../office.py" "$PWD"

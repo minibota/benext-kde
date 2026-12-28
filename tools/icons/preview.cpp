@@ -58,7 +58,7 @@ QSet<QString> checkTheme(const QString &theme)
 {
     const auto root = QDir(QIcon::themeSearchPaths().first() + "/" + theme);
     QSet<QString> names;
-    for (const auto *family : {"apps", "actions", "devices", "mimetypes", "places", "status"}) {
+    for (const auto *family : {"apps", "actions", "devices", "mimetypes", "places", "status", "emblems"}) {
         const auto path = root.filePath(family);
         QDirIterator entries(path, {"*.svg"}, QDir::Files, QDirIterator::Subdirectories);
         QSet<QString> aliases;

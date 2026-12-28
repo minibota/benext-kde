@@ -55,6 +55,10 @@ class IconTest(unittest.TestCase):
                     "jetbrains-idea", "jetbrains-clion", "jetbrains-datagrip", "jetbrains-toolbox",
                     "systemsettings", "org.kde.plasma-systemmonitor", "org.telegram.desktop"}
         self.assertTrue(required <= names)
+        launchers = {name: draw for aliases, draw in apps.items() for name in aliases.split()}
+        for component in ("writer", "calc", "impress", "base", "draw", "math", "startcenter"):
+            self.assertIs(launchers["openoffice4-" + component], launchers["openoffice-" + component])
+            self.assertIsNot(launchers["openoffice4-" + component], launchers["libreoffice-" + component])
         for theme in ("Beryllium", "BerylliumDark"):
             root = ICONS / theme
             index = configparser.ConfigParser()

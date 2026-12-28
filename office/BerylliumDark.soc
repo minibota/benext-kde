@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ooo:color-table xmlns:ooo="http://openoffice.org/2004/office"
+ xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+ xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="http://www.w3.org/2000/svg">
+  <draw:color draw:name="Fondo" draw:color="#272c34"/>
+  <draw:color draw:name="Superficie" draw:color="#191f28"/>
+  <draw:color draw:name="Texto" draw:color="#e7ecf2"/>
+  <draw:color draw:name="Secundario" draw:color="#b8c3d0"/>
+  <draw:color draw:name="Borde" draw:color="#47505d"/>
+  <draw:color draw:name="Pestaña" draw:color="#ffcd36"/>
+  <draw:color draw:name="Grafito" draw:color="#181b20"/>
+  <draw:color draw:name="Azul" draw:color="#85bcff"/>
+  <draw:color draw:name="Verde" draw:color="#62deac"/>
+  <draw:color draw:name="Rojo" draw:color="#ff8b89"/>
+  <draw:color draw:name="Trigo claro" draw:color="#fff1bd"/>
+  <draw:color draw:name="Naranja claro" draw:color="#ffe2cb"/>
+  <draw:color draw:name="Coral claro" draw:color="#ffdad6"/>
+  <draw:color draw:name="Rosa claro" draw:color="#ffdaeb"/>
+  <draw:color draw:name="Violeta claro" draw:color="#ebdeff"/>
+  <draw:color draw:name="Índigo claro" draw:color="#dfe4ff"/>
+  <draw:color draw:name="Cielo claro" draw:color="#daecff"/>
+  <draw:color draw:name="Turquesa claro" draw:color="#c1f3f0"/>
+  <draw:color draw:name="Menta claro" draw:color="#ccf4de"/>
+  <draw:color draw:name="Oliva claro" draw:color="#e6efc8"/>
+  <draw:color draw:name="Trigo medio" draw:color="#ffdc67"/>
+  <draw:color draw:name="Naranja medio" draw:color="#f49545"/>
+  <draw:color draw:name="Coral medio" draw:color="#ec7468"/>
+  <draw:color draw:name="Rosa medio" draw:color="#de72a7"/>
+  <draw:color draw:name="Violeta medio" draw:color="#a57ade"/>
+  <draw:color draw:name="Índigo medio" draw:color="#7a88e9"/>
+  <draw:color draw:name="Cielo medio" draw:color="#589beb"/>
+  <draw:color draw:name="Turquesa medio" draw:color="#31bcb6"/>
+  <draw:color draw:name="Menta medio" draw:color="#46bd81"/>
+  <draw:color draw:name="Oliva medio" draw:color="#9db756"/>
+  <draw:color draw:name="Trigo oscuro" draw:color="#a47908"/>
+  <draw:color draw:name="Naranja oscuro" draw:color="#a5480b"/>
+  <draw:color draw:name="Coral oscuro" draw:color="#9e372f"/>
+  <draw:color draw:name="Rosa oscuro" draw:color="#97295f"/>
+  <draw:color draw:name="Violeta oscuro" draw:color="#654397"/>
+  <draw:color draw:name="Índigo oscuro" draw:color="#39499e"/>
+  <draw:color draw:name="Cielo oscuro" draw:color="#145ab3"/>
+  <draw:color draw:name="Turquesa oscuro" draw:color="#006863"/>
+  <draw:color draw:name="Menta oscuro" draw:color="#126446"/>
+  <draw:color draw:name="Oliva oscuro" draw:color="#506621"/>
+</ooo:color-table>

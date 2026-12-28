@@ -52,6 +52,11 @@ dialog h2{margin:0;font-size:18px}#close{font-size:28px;line-height:1}
 .strip{display:flex;gap:clamp(10px,2.4vw,30px);justify-content:center;align-items:center;padding:12px 10px;background:var(--chrome);border-bottom:1px solid var(--border)}
 .strip button{display:flex;align-items:center;border-radius:4px;padding:4px}.strip button:hover{background:var(--hover)}
 .strip b{padding-left:16px;border-left:1px solid var(--border);font-weight:600}
+@media (max-width:1340px){nav small{display:none}nav{justify-content:space-between}}
+@media (max-width:1080px){nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0 6px}nav button{padding:10px 0 7px}}
+@media (max-width:850px){nav{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:540px){nav{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:370px){nav{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.strip{gap:4px;justify-content:space-evenly}.strip b{padding-left:8px}.strip button:nth-child(2),.strip button:nth-child(3){display:none}}
 @media (max-width:395px){.pair#sizes button{font-size:12px;padding-inline:5px}.controls{gap:4px}}
 .info{padding:20px;max-height:34vh;overflow:auto;border-top:1px solid var(--border);font-size:14px}
@@ -79,7 +84,7 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 <div class="summary"><span id="count" role="status"></span><span>Selecciona un icono para comparar sus variantes y consultar sus alias.</span></div>
 <div id="grid"></div>
 <div id="empty" hidden>No hay coincidencias. Prueba otro nombre o formato.</div>
-<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.6.0</span></footer>
+<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.7.0</span></footer>
 </div>
 </main>
 <dialog aria-labelledby="selected">
@@ -93,12 +98,12 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 "use strict";
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const icons=JSON.parse($("#icons").textContent);
-const groups={tray:"Bandeja",network:"Conectividad",power:"Energía",settings:"Preferencias",apps:"Aplicaciones",jetbrains:"JetBrains",actions:"Acciones",devices:"Dispositivos",mimetypes:"Archivos",places:"Carpetas"};
+const groups={emblems:"Emblemas",office:"Ofimática",tray:"Bandeja",network:"Conectividad",power:"Energía",settings:"Preferencias",apps:"Aplicaciones",jetbrains:"JetBrains",actions:"Acciones",devices:"Dispositivos",mimetypes:"Archivos",places:"Carpetas"};
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ ._-]/g,"");
 for(const i of icons) i.query=normalize([i.label,groups[i.family],...i.names].join("|"));
-let mode="Light", size=22, family="tray";
+let mode="Light", size=24, family="emblems";
 const search=$("input"), grid=$("#grid"), details=$("dialog");
-const inFamily=(i,f)=> f==="jetbrains"?i.names[0].startsWith("jetbrains-"):i.family===f;
+const inFamily=(i,f)=> f==="office"?i.group==="apps" && i.names.some(n=>/^(libreoffice|openoffice)(-|$)/.test(n)):f==="jetbrains"?i.names[0].startsWith("jetbrains-"):i.family===f;
 const compact=(i,s=size)=>s<=(i.group==="status"?18:24) && i.Light.length>1;
 const url=(i,m,s=size)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(i[m][compact(i,s) ? 1:0]);
 function inspect(i){

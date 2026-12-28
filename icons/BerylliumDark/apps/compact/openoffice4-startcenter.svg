@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="ocean" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#3ceaf7"/><stop offset=".54" stop-color="#0575e4"/><stop offset="1" stop-color="#302796"/></linearGradient>
+  </defs>
+  <circle cx="48" cy="47" r="42" fill="url(#ocean)" stroke="#7592b2" stroke-width="2.8"/>
+  <g transform="translate(36 32) scale(.66)">
+  <path d="M0 0Q15-9 29 1Q39-13 62-8Q41-7 30 10Q18-2 0 0Z" fill="#e1fbff"/>
+  </g>
+  <g transform="translate(13 56) scale(1.09 1.28)">
+  <path d="M0 0Q15-9 29 1Q39-13 62-8Q41-7 30 10Q18-2 0 0Z" fill="#ffffff"/>
+  </g>
+</svg>

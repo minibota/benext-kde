@@ -123,8 +123,9 @@ def build(mode):
     wall = ROOT/"wallpapers"/ident
     meta(wall, ident, label + " · Folds", version="0.3.0", KPackageStructure="Wallpaper/Images")
     package = ROOT/"plasma/look-and-feel"/key
-    meta(package,key,label,version="0.6.0",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
+    meta(package,key,label,version="0.7.0",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
     content=package/"contents"
+    store(content/"layouts/org.kde.plasma.desktop-layout.js", (HERE/"desktop-layout.js").read_text())
     store(content/"defaults",f"""[kdeglobals][KDE]
 widgetStyle=Beryllium
 

@@ -30,6 +30,8 @@ FEATURED = {
 
 
 def groups():
+    for aliases in SOURCE["DOLPHIN"]["EMBLEMS"]:
+        yield "emblems", "emblems", aliases.split()
     # Keep logical filters separate from the on-disk XDG contexts.
     for family, module in STATUS.items():
         by_artwork = {}
@@ -63,6 +65,7 @@ def groups():
 
 def catalog():
     labels = json.loads((HERE / "catalog-labels.json").read_text(encoding="utf-8"))
+    labels.update(SOURCE["DOLPHIN"]["LABELS"])
     labels.update(SOURCE["SETTINGS"]["LABELS"])
     for module in STATUS.values():
         labels.update(module["LABELS"])
@@ -76,7 +79,7 @@ def catalog():
         main = key.removesuffix("-rtl")
         item = dict(group=category, family=family, names=names, label=labels.get(
             key, labels.get(main, main) + (" · RTL" if key != main else "")))
-        sizes = {"places": ("scalable", "symbolic"), "actions": ("symbolic",),
+        sizes = {"emblems": ("scalable",), "places": ("scalable", "symbolic"), "actions": ("symbolic",),
                  "status": ("symbolic", "compact")}.get(category, ("scalable", "compact"))
         for mode, theme in (("Light", "Beryllium"), ("Dark", "BerylliumDark")):
             item[mode] = [(ICONS / theme / category / size / (key + ".svg")).read_text(

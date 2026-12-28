@@ -1,5 +1,6 @@
 // QMenu keeps ownership of input, actions, submenus, shortcuts and accessibility.
-// Keep Breeze (or Fusion) for non-menu widgets and platform-specific elements.
+// Delegate other widgets to Breeze (or Fusion), including split buttons.
+#include "dolphin.h"
 #include <QMenu>
 #include <QPainter>
 #include <QProxyStyle>
@@ -69,9 +70,26 @@ public:
                 qMax(30, qMax(contents.height(), item->fontMetrics.height()) + 10)};
     }
 
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex *opt, QPainter *p,
+                            const QWidget *widget) const override
+    {
+        if (control == CC_ToolButton && widget && Beryllium::Files::inDolphin()
+            && qobject_cast<const QToolBar *>(widget->parentWidget())) {
+            const auto *button = qstyleoption_cast<const QStyleOptionToolButton *>(opt);
+            if (button && !button->state.testFlag(State_HasFocus) && Beryllium::Files::toolbarButton(*button, p)) {
+                QProxyStyle::drawControl(CE_ToolButtonLabel, button, p, widget);
+                return;
+            }
+        }
+        QProxyStyle::drawComplexControl(control, opt, p, widget);
+    }
+
     void drawPrimitive(PrimitiveElement element, const QStyleOption *opt, QPainter *p,
                        const QWidget *widget) const override
     {
+        if (element == PE_PanelItemViewItem && Beryllium::Files::inDolphin()
+            && Beryllium::Files::itemPanel(opt, p))
+            return;
         if ((element == PE_PanelMenu || element == PE_FrameMenu) && qobject_cast<const QMenu *>(widget)) {
             p->save();
             if (element == PE_PanelMenu)

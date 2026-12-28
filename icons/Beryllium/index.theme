@@ -5,7 +5,7 @@ Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados d
 Inherits=breeze,hicolor
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/compact,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/compact,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable,emblems/scalable
 
 [actions/symbolic]
 Context=Actions
@@ -68,6 +68,13 @@ Context=Status
 Type=Scalable
 Size=22
 MinSize=19
+MaxSize=512
+
+[emblems/scalable]
+Context=Emblems
+Type=Scalable
+Size=22
+MinSize=8
 MaxSize=512
 
 [places/symbolic]

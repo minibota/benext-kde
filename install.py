@@ -15,8 +15,8 @@ import sys
 import tempfile
 import zipfile
 
-from beryllium import audit, wallpaper
-from beryllium.resources import (SOURCE, MODES, CURSOR, assets, icon_assets, cursor_links,
+from beryllium import audit, office, panels, wallpaper
+from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, icon_assets, cursor_links,
                                   detect_login, login_plan, publish_login)
 
 PLUGIN = "org.minibota.beryllium"
@@ -62,11 +62,13 @@ def matches(path, content):
         return False
 
 
-def plan_assets(data, *, icons_only=False):
+def plan_assets(data, *, icons_only=False, subset=None):
     # Only replace known unmodified files from the previous releases.
     previous = json.loads((SOURCE / "beryllium/previous.json").read_text())
     pending = {}
-    for path, content in (icon_assets(data) if icons_only else assets(data)):
+    if subset is None:
+        subset = icon_assets(data) if icons_only else assets(data)
+    for path, content in subset:
         old_hash = None
         if path.is_symlink() or (path.exists() and not path.is_file()):
             raise ValueError(f"Destino de archivo no válido: {path}")
@@ -265,6 +267,13 @@ def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
         print("Apariencia restaurada. Los archivos de ambos temas permanecen instalados.")
 
 
+def activate_extras(args, data):
+    if args.office:
+        office.register(data, dry_run=args.dry_run)
+    if args.layout:
+        panels.apply(backup_path().parent, restore=False, dry_run=args.dry_run)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES,
@@ -273,6 +282,9 @@ def main():
     parser.add_argument("--restore", action="store_true", help="Restaurar la apariencia anterior")
     parser.add_argument("--apply", action="store_true", help="Activar la apariencia del escritorio y la decoración si se instala")
     parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin compilar, copiar ni activar")
+    parser.add_argument("--layout", action="store_true", help="Añadir el panel inferior y guardar la posición del anterior")
+    parser.add_argument("--restore-layout", action="store_true", help="Recuperar solo la distribución de paneles")
+    parser.add_argument("--office", action="store_true", help="Registrar la extensión de LibreOffice y copiar los recursos de OpenOffice")
     parser.add_argument("--keep-wallpaper", action="store_true", help="Conservar el fondo actual")
     parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
                         help="Instalar recursos de acceso globales sin cambiar el gestor ni activarlos")
@@ -285,14 +297,18 @@ def main():
     icons.add_argument("--audit-icons", action="store_true",
                        help="Comprobar la cobertura de los lanzadores locales sin instalar nada")
     args = parser.parse_args()
-    if (args.icons_only or args.audit_icons) and (
+    optional = args.layout or args.office
+    if args.restore_layout and (optional or args.apply or args.restore or args.switch or args.mode
+                                or args.login or args.skip_decoration or args.replace_decoration or args.keep_wallpaper):
+        parser.error("--restore-layout se utiliza por separado.")
+    if (args.icons_only or args.audit_icons) and (optional or args.restore_layout or
             args.mode or args.apply or args.restore or args.switch or args.keep_wallpaper
             or args.login or args.skip_decoration or args.replace_decoration):
         parser.error("--icons-only y --audit-icons se usan por separado, sin opciones de escritorio.")
     if args.restore and args.keep_wallpaper:
         parser.error("--restore también recupera los fondos que se cambiaron.")
     if args.restore or args.switch:
-        if ((args.restore and args.switch) or args.mode or args.apply
+        if ((args.restore and args.switch) or optional or args.mode or args.apply
                 or args.login or args.skip_decoration or args.replace_decoration):
             parser.error("--switch y --restore no admiten opciones de instalación.")
     if os.geteuid() == 0 and not (args.dry_run or args.audit_icons):
@@ -310,12 +326,29 @@ def main():
                 print("Temas de iconos instalados. Las preferencias actuales se conservan.")
                 print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
             return
+        if args.restore_layout:
+            panels.apply(backup_path().parent, restore=True, dry_run=args.dry_run)
+            return
+        if optional and not (args.apply or args.mode or args.login or args.keep_wallpaper
+                             or args.skip_decoration or args.replace_decoration):
+            files = extras(data, layout=args.layout, office=args.office)
+            pending = plan_assets(data, subset=files)
+            print(f"Recursos opcionales en {data} · {len(pending)} archivos por instalar")
+            if not args.dry_run:
+                publish_assets(pending)
+            activate_extras(args, data)
+            return
         detected = detect_login()
         manager = detected if args.login == "auto" else args.login
         print("Gestor de acceso:", detected or "sin detectar", "(sin cambios)")
         if args.login and not manager:
             print("Se omiten los recursos de acceso. Usa --login sddm o --login plasmalogin si procede.")
         if args.restore:
+            state = backup_path().parent
+            if (state / "panels.json").exists():
+                panels.apply(state, restore=True, dry_run=args.dry_run)
+                if not (backup_path().exists() or (state / "wallpapers.json").exists()):
+                    return
             apply_theme(None, False, args.dry_run, restore=True)
             return
         if args.switch:
@@ -346,8 +379,10 @@ def main():
             print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
         for browser in ("chrome", "firefox"):
             print(browser, data / "beryllium" / browser, "(Light y Dark)")
+        print("LibreOffice y OpenOffice", data / "beryllium/office")
         if args.apply:
             apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run, keep_wallpaper=args.keep_wallpaper)
+        activate_extras(args, data)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 

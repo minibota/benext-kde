@@ -10,6 +10,7 @@ def module(name):
 
 BASE = module("apps")
 ACTIONS = module("actions")
+DOLPHIN = module("dolphin")
 MEDIA = module("media")
 APP_GROUPS = {name: module(name)["APPLICATIONS"] for name in ("brands", "jetbrains", "apps", "extras", "linux", "workbench")}
 SETTINGS = module("settings")
@@ -75,6 +76,8 @@ SYMBOLS = {
         "C31 23 13 19 12 27A6 6 0 1 1 8 27Z"),
 }
 
+SYMBOLS.update(DOLPHIN["FOLDERS"])
+
 VARIANTS = {
     "Beryllium": dict(back="#1e95fa", edge="#0854a6", high="#229eff", mid="#0b75dd",
                       low="#0456ad", ink="#202630", inherits="breeze,hicolor"),
@@ -89,7 +92,7 @@ Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados d
 Inherits={inherits}
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/compact,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/compact,status/symbolic,actions/symbolic,devices/compact,devices/scalable,mimetypes/compact,mimetypes/scalable,emblems/scalable
 
 [actions/symbolic]
 Context=Actions
@@ -154,6 +157,13 @@ Size=22
 MinSize=19
 MaxSize=512
 
+[emblems/scalable]
+Context=Emblems
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=512
+
 [places/symbolic]
 Context=Places
 Type=Scalable
@@ -178,6 +188,7 @@ FOLDER_OUTLINE = "M2 5H16L21 10H38V35H2Z M6 9V31H34V14H19L14 9Z"
 
 
 def files():
+    yield from DOLPHIN["files"]()
     yield from ACTIONS["files"]()
     yield from MEDIA["files"]()
     for theme, palette in VARIANTS.items():
