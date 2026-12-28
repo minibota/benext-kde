@@ -42,6 +42,14 @@ class InstallerTest(unittest.TestCase):
             panel.assert_not_called()
             office.assert_not_called()
             self.assertTrue((self.data / "plasma/layout-templates/org.minibota.beryllium.panel/contents/layout.js").is_file())
+            for name in ("workspaces", "pulse"):
+                package = Path("plasma/plasmoids") / f"org.minibota.beryllium.{name}"
+                deployed = self.data / package
+                self.assertTrue((deployed / "contents/ui/main.qml").is_file())
+                self.assertTrue((deployed / "metadata.json").is_file())
+                for source in (install.SOURCE / package).rglob("*"):
+                    if source.is_file() and source.suffix in (".qml", ".xml", ".js", ".json"):
+                        self.assertEqual(source.read_bytes(), (self.data / source.relative_to(install.SOURCE)).read_bytes())
             self.assertTrue((self.data / "beryllium/office/BerylliumIcons.oxt").is_file())
             self.assertTrue((self.data / "beryllium/office/OpenOffice/Light/16/save.png").is_file())
             for theme in ("light", "dark"):
@@ -52,6 +60,22 @@ class InstallerTest(unittest.TestCase):
                 theme.assert_called_once_with("Dark", False, False, keep_wallpaper=False)
                 panel.assert_called_once_with(install.backup_path().parent, restore=False, dry_run=False)
                 office.assert_called_once_with(self.data, dry_run=False)
+
+    def test_layout_only_includes_both_applets_without_legacy_assets(self):
+        with patch.object(install.panels, "apply") as panel, patch.object(sys, "argv", ["install.py", "--layout"]):
+            install.main()
+            self.assertEqual(list(self.data.iterdir()), [self.data / "plasma"])
+            self.assertEqual({d.name for d in (self.data / "plasma/plasmoids").iterdir()},
+                             {"org.minibota.beryllium.workspaces", "org.minibota.beryllium.pulse"})
+            panel.assert_called_once_with(install.backup_path().parent, restore=False, dry_run=False)
+            install.main()
+            self.assertFalse(install.plan_assets(self.data, subset=install.extras(self.data, office=False)))
+            custom = self.data / "plasma/plasmoids/org.minibota.beryllium.pulse/contents/ui/main.qml"
+            custom.write_text("// customized")
+            with self.assertRaises(SystemExit):
+                install.main()
+            self.assertEqual(custom.read_text(), "// customized")
+            self.assertEqual(panel.call_count, 2)
 
     def test_office_only(self):
         with patch.object(sys, "argv", ["install.py", "--office", "--dry-run"]):

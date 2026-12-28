@@ -33,6 +33,12 @@ def icon_assets(data):
 
 def extras(data, *, layout=True, office=True):
     if layout:
+        for name in ("workspaces", "pulse"):
+            package = Path("plasma/plasmoids") / f"org.minibota.beryllium.{name}"
+            if not (SOURCE / package / "contents/ui/main.qml").is_file():
+                raise ValueError(f"Falta el componente de Plasma {name}.")
+            yield from tree(SOURCE / package, data / package,
+                            {".json", ".qml", ".xml", ".js", ".svg"})
         directory = Path("plasma/layout-templates/org.minibota.beryllium.panel")
         yield from tree(SOURCE / directory, data / directory, {".json", ".js"})
     if office:

@@ -16,6 +16,8 @@ cmake -S tools/icons -B build-icons
 cmake --build build-icons
 ctest --test-dir build-icons --output-on-failure
 sh tests/volume/run.sh
+sh tests/pulse/run.sh --sensors
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/workspaces
 ```
 
 El test de decoración genera `build/preview.png`. Comprueba anchos y escalas entre 100 y 200 %. Si está disponible la API privada de KDecoration3, también carga el módulo mediante KPluginFactory con un compositor simulado. La comprobación de KSvg genera `build-frames/preview.png`. Abarca 430 combinaciones de marcos a cinco escalas y 720 comprobaciones de bordes con medidas adicionales. El indicador SVG `hint-stretch-borders` evita que se repita un píxel por fuera del borde en escalas fraccionarias.
@@ -40,7 +42,7 @@ cd "$repo"
 
 La prueba de SDDM usa datos y señales simulados. También se cargaron los dos temas preparados por el instalador en `sddm-greeter-qt6 --test-mode`. La autenticación real, las acciones de energía y el inicio de sesión en Plasma Login quedan pendientes de validación en el equipo de destino. No se proporcionaron credenciales reales.
 
-Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0, 0.4.0, 0.5.0 y 0.6.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
+Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0, 0.4.0, 0.5.0, 0.6.0 y 0.7.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
 
 El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
 
@@ -50,7 +52,9 @@ La prueba de `--icons-only` comprueba que la instalación se limita a los dos te
 
 El test `dolphin` ejercita el módulo real con opciones de selección, botones de barra de herramientas, ambos sentidos de escritura y las dos paletas. Se comprobó por separado el complemento Git de Dolphin 25.04.3 sobre un repositorio temporal con un archivo nuevo preparado, otro modificado sin preparar, uno sin seguimiento y otro limpio. La vista completa de KIO y la sincronización en línea requieren una sesión de escritorio.
 
-Las pruebas de panel usan una API de Plasma simulada. La plantilla se comprobó con los metadatos de los cinco componentes y con `kpackagetool6 -t Plasma/LayoutTemplate -l`. Valida los bordes de la pantalla en una sesión real antes de personalizar el panel nuevo. Consulta [cómo recuperarlo](PANELS.md).
+Las pruebas de panel usan una API simulada de Plasma. Instala Node.js para ejecutar los casos de JavaScript en la batería de Python. La plantilla se comprobó con los metadatos de los ocho componentes, con `kpackagetool6 -t Plasma/LayoutTemplate -l` y con `kpackagetool6 -t Plasma/Applet -l`. Para la prueba `--sensors` instala las [dependencias de Pulse](PULSE.md). Las pruebas de QML utilizan datos de muestra para los escritorios, las ventanas que solicitan atención y las lecturas de sensores.
+
+En una sesión real comprueba ambos bordes, la creación y el cambio de escritorio, el aviso de atención y la lectura de KSystemStats. Prueba también la restauración y comprueba que un panel inferior reutilizado mantiene sus ajustes. Consulta [cómo restaurar la distribución](PANELS.md).
 
 En LibreOffice 25.2.3 se verificaron el registro con `unopkg`, las rutas de iconos y paletas y los dos esquemas de color con UNO. También se compararon los 1.542 iconos recuperados mediante las API de LibreOffice con los PNG de la extensión, píxel a píxel. Las pruebas del paquete verifican los tamaños y los nombres de las órdenes. El registro no se pudo confirmar con una compilación de desarrollo de LibreOffice 26.8 sin interfaz gráfica. La prueba de Apache OpenOffice se limita a los recursos. Queda por comprobar la personalización en las barras reales de ambas suites.
 

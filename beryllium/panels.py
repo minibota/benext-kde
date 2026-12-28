@@ -1,4 +1,4 @@
-"""Install a second, identifiable Plasma panel. Keep all existing applets in place."""
+"""Install the unified Plasma layout, preserving an existing task panel."""
 from contextlib import contextmanager
 import fcntl
 import json
@@ -25,78 +25,55 @@ function visibility(p) {
     return p.hiding
 }
 
-function position(p, edge, hiding) {
-    p.location = edge
-    p.hiding = hiding
-    if (p.location !== edge || visibility(p) !== hiding)
+// Only the legacy single-panel layout ever moved an existing panel.
+function restoreLegacy(all, previous, bar) {
+    if (!previous) return
+    var primary = all.filter(function (p) { return p.screen === 0 })
+    var old = primary.filter(function (p) { return p.id === previous.id })[0]
+    if (!old || old.locked || old.type !== "org.kde.panel" ||
+        (old.location !== "top" && old.location !== "bottom") ||
+        (visibility(old) !== "autohide" && visibility(old) !== previous.hiding) ||
+        primary.some(function (p) { return p.location === "bottom" && p !== bar && p !== old }))
+        throw new Error("El panel original o su espacio han cambiado. Revisa los paneles.")
+    old.location = "bottom"
+    old.hiding = previous.hiding
+    if (old.location !== "bottom" || visibility(old) !== previous.hiding)
         throw new Error("Plasma no confirmó la posición del panel.")
 }
 
-function widgetIds(p) {
-    return p.widgets().map(function (w) { return w.id }).sort()
+function restore(state) {
+    var all = panels()
+    var owned = all.filter(function (p) { return berylliumOwner(p) === state.owner })
+    var saved = state.created || []
+    if (!state.version && state.created) {
+        saved = [{id: state.created.id, edge: "bottom", widgets: state.created.widgets}]
+    }
+    // Validate the entire set before changing anything. A manually deleted panel
+    // may be absent, but its ID must not belong to an unmarked panel.
+    if (owned.length > saved.length || owned.some(function (p) {
+        return !saved.some(function (record) { return record.id === p.id })
+    })) throw new Error("Panel Beryllium duplicado o sin confirmar. Revisa los paneles antes de continuar.")
+    saved.forEach(function (record) {
+        var p = all.filter(function (candidate) { return candidate.id === record.id })[0]
+        if (!p) return
+        if (p.locked || p.type !== "org.kde.panel" || p.screen !== 0 ||
+            p.location !== record.edge || berylliumOwner(p) !== state.owner ||
+            JSON.stringify(berylliumWidgetIds(p)) !== JSON.stringify(record.widgets))
+            throw new Error("El panel Beryllium ha cambiado. Revisa su posición, bloqueo y elementos.")
+    })
+    if (!state.version) restoreLegacy(all, state.old, owned[0])
+    owned.forEach(function (p) { p.remove() })
+    return {restored: true}
 }
 
 function manage(op, state) {
     if (locked) throw new Error("Plasma tiene los elementos gráficos bloqueados.")
-    var all = panels()
-    var primary = all.filter(function (p) { return p.screen === 0 })
-    var bottom = primary.filter(function (p) { return p.location === "bottom" })
-    var previous = state.old
-    var bar, old
-
-    if (op === "restore") {
-        var owned = all.filter(function (p) { return berylliumOwner(p) === state.owner })
-        bar = owned[0]
-        if (owned.length > 1 || (bar && (bar.locked || bar.screen !== 0 ||
-            bar.location !== "bottom" || bar.type !== "org.kde.panel")))
-            throw new Error("Se ha movido, bloqueado o duplicado el panel Beryllium.")
-        if (bar && (!state.created || bar.id !== state.created.id ||
-            JSON.stringify(widgetIds(bar)) !== JSON.stringify(state.created.widgets)))
-            throw new Error("Revisa el panel Beryllium modificado o sin confirmar. Retíralo manualmente para continuar.")
-        if (!bar && state.created && all.some(function (p) { return p.id === state.created.id }))
-            throw new Error("No se pudo identificar con seguridad el panel Beryllium.")
-        if (previous) {
-            old = primary.filter(function (p) { return p.id === previous.id })[0]
-            if (!old || old.locked || old.type !== "org.kde.panel" ||
-                (old.location !== "top" && old.location !== "bottom") ||
-                (visibility(old) !== "autohide" && visibility(old) !== previous.hiding) ||
-                bottom.some(function (p) { return p !== bar && p !== old }))
-                throw new Error("El panel original o su espacio han cambiado. Revisa los paneles.")
-            position(old, "bottom", previous.hiding)
-        }
-        if (bar) bar.remove()
-        return {restored: true}
-    }
-
-    berylliumCheck()
-    if (all.some(berylliumOwner)) throw new Error("Ya existe un panel Beryllium.")
-    old = bottom[0]
-    if (old && (old.locked || old.type !== "org.kde.panel" || bottom.length > 1 ||
-        primary.some(function (p) { return p.location === "top" })))
-        throw new Error("Se necesita un borde horizontal libre y como máximo un panel inferior desbloqueado.")
-
-    var plan = old ? {id: old.id, hiding: visibility(old)} : null
-    if (op === "plan") return {old: plan}
-    if (op !== "install" || JSON.stringify(previous) !== JSON.stringify(plan))
+    if (op === "restore") return restore(state)
+    var reuse = berylliumPlan()
+    if (op === "plan") return {reuse: reuse}
+    if (op !== "install" || state.reuse !== reuse)
         throw new Error("La distribución cambió durante la preparación.")
-    bar = new Panel()
-    if (!bar || !bar.id) throw new Error("No se pudo crear el panel.")
-    var movingOld = false
-    try {
-        berylliumBuild(bar, "bottom", state.owner)
-        var ids = widgetIds(bar)
-        if (bar.screen !== 0 || bar.location !== "bottom" || ids.length !== berylliumWidgets.length)
-            throw new Error("Plasma no confirmó el panel Beryllium.")
-        if (old) {
-            movingOld = true
-            position(old, "top", "autohide")
-        }
-        return {created: {id: bar.id, widgets: ids}}
-    } catch (e) {
-        bar.remove()
-        if (movingOld) position(old, "bottom", previous.hiding)
-        throw e
-    }
+    return {created: berylliumCreate(reuse, state.owner)}
 }
 try {
     print(JSON.stringify(manage(operation, snapshot)))
@@ -110,25 +87,47 @@ def _valid_id(value):
     return type(value) is int and value > 0
 
 
+def _valid_panel(panel):
+    if not isinstance(panel, dict) or not _valid_id(panel.get("id")):
+        return False
+    ids = panel.get("widgets")
+    return (isinstance(ids, list) and bool(ids) and all(map(_valid_id, ids))
+            and len(set(ids)) == len(ids))
+
+
 def _validate(state):
     invalid = ValueError("Copia de paneles no válida.")
-    if not isinstance(state, dict) or set(state) != {"owner", "old", "created"}:
+    if not isinstance(state, dict) or not isinstance(state.get("owner"), str) or not re.fullmatch(
+            "[0-9a-f]{32}", state["owner"]):
         raise invalid
-    owner, old, created = state["owner"], state["old"], state["created"]
-    if not isinstance(owner, str) or not re.fullmatch("[0-9a-f]{32}", owner):
+    if set(state) == {"owner", "old", "created"}:  # 0.7.0
+        old, created = state["old"], state["created"]
+        if old is not None and not (
+            isinstance(old, dict) and set(old) == {"id", "hiding"}
+            and _valid_id(old["id"]) and old["hiding"] in VISIBILITY
+        ):
+            raise invalid
+        if created is not None and not (
+            _valid_panel(created) and set(created) == {"id", "widgets"}
+            and (old is None or old["id"] != created["id"])
+        ):
+            raise invalid
+        return state
+    if set(state) != {"version", "owner", "reuse", "created"} or state["version"] != 2:
         raise invalid
-    if old is not None and not (
-        isinstance(old, dict) and set(old) == {"id", "hiding"}
-        and _valid_id(old["id"]) and old["hiding"] in VISIBILITY
-    ):
+    reuse, created = state["reuse"], state["created"]
+    if reuse is not None and not _valid_id(reuse):
         raise invalid
-    if created is not None and not (
-        isinstance(created, dict) and set(created) == {"id", "widgets"}
-        and _valid_id(created["id"]) and isinstance(created["widgets"], list)
-        and created["widgets"] and all(map(_valid_id, created["widgets"]))
-        and (old is None or old["id"] != created["id"])
-    ):
-        raise invalid
+    if created is not None:
+        edges = ["top"] if reuse else ["bottom", "top"]
+        if not isinstance(created, list) or len(created) != len(edges):
+            raise invalid
+        ids = {reuse}
+        for entry, edge in zip(created, edges):
+            if (not _valid_panel(entry) or set(entry) != {"id", "widgets", "edge"}
+                    or entry["edge"] != edge or entry["id"] in ids):
+                raise invalid
+            ids.add(entry["id"])
     return state
 
 
@@ -161,7 +160,9 @@ def _locked(directory):
 def apply(state, restore=False, dry_run=False):
     path = state / "panels.json"
     if dry_run:
-        print("Restauraría los paneles." if restore else "Añadiría el panel inferior Beryllium de 54 px.")
+        print("Restauraría los paneles." if restore else
+              "Añadiría Workspaces y Pulse arriba (40 px) y conservaría un panel inferior compatible "
+              "o crearía uno de 54 px.")
         return
     with _locked(state):
         if path.is_symlink():
@@ -169,6 +170,10 @@ def apply(state, restore=False, dry_run=False):
         if path.exists():
             snapshot = _validate(json.loads(path.read_text(encoding="utf-8")))
             if not restore:
+                if "version" not in snapshot:
+                    raise ValueError("Hay una distribución de 0.7.0. Ejecuta primero --restore-layout y luego --layout.")
+                if not snapshot["created"]:
+                    raise ValueError("Hay una instalación sin confirmar. Revisa los paneles y usa --restore-layout.")
                 print("Ya hay una copia de los paneles. Usa --restore-layout antes de volver a instalarlos.")
                 return
             if _call("restore", snapshot).get("restored") is not True:
@@ -179,16 +184,16 @@ def apply(state, restore=False, dry_run=False):
             print("No hay paneles de Beryllium pendientes de restaurar.")
         else:
             plan = _call("plan", {})
-            if "old" not in plan:
+            if "reuse" not in plan:
                 raise ValueError("Plasma no confirmó la distribución actual.")
-            snapshot = _validate(dict(owner=secrets.token_hex(16), old=plan["old"], created=None))
-            # Persist the original visibility and unique owner before modifying Plasma.
+            snapshot = _validate(dict(version=2, owner=secrets.token_hex(16), reuse=plan["reuse"], created=None))
+            # Persist the planned layout and a unique owner before modifying Plasma.
             write_backup(path, snapshot)
             result = _call("install", snapshot)
             if not result.get("created"):
-                raise ValueError("Plasma no confirmó el panel nuevo. Se conserva la copia.")
+                raise ValueError("Plasma no confirmó la distribución. Se conserva la copia.")
             snapshot["created"] = result["created"]
             write_backup(path, _validate(snapshot))
-            print("Panel Beryllium instalado. Copia en", path)
-            if snapshot["old"]:
-                print("El panel anterior sigue disponible al acercar el puntero al borde superior.")
+            print("Distribución Beryllium instalada. Copia en", path)
+            if snapshot["reuse"]:
+                print("Se conserva el panel inferior existente con sus preferencias.")

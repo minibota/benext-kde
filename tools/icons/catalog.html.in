@@ -84,7 +84,7 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 <div class="summary"><span id="count" role="status"></span><span>Selecciona un icono para comparar sus variantes y consultar sus alias.</span></div>
 <div id="grid"></div>
 <div id="empty" hidden>No hay coincidencias. Prueba otro nombre o formato.</div>
-<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.7.0</span></footer>
+<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.8.0</span></footer>
 </div>
 </main>
 <dialog aria-labelledby="selected">

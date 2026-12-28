@@ -5,3 +5,9 @@ __pycache__/
 *.user
 /.cache/
 /compile_commands.json
+
+# Keep local customizations and personal mockups out of distributable files.
+/private/
+*.local.html
+*.local.json
+*.local.png

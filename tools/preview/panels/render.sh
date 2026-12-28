@@ -16,10 +16,10 @@ unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
 mkdir -m 700 "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 ln -s "$repo/plasma" "$XDG_DATA_HOME/plasma"
 ln -s "$repo/icons" "$XDG_DATA_HOME/icons"
-cp "$source_dir/tst_panels.qml" "$scratch/"
+cp "$source_dir/tst_panels.qml" "$source_dir/tst_layout.qml" "$scratch/"
 for mode in Light Dark; do
     printf '[Theme]\nname=Beryllium%s\n' "$mode" > "$XDG_CONFIG_HOME/plasmarc"
     cp "$repo/Beryllium$mode.colors" "$XDG_CONFIG_HOME/kdeglobals"
-    "${QMLTESTRUNNER:-qmltestrunner}" -input "$scratch/tst_panels.qml"
+    "${QMLTESTRUNNER:-qmltestrunner}" -input "$scratch"
 done
 python3 -B "$source_dir/../office.py" "$PWD"

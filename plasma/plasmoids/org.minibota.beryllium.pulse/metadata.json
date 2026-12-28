@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.minibota.beryllium.pulse",
+        "Name": "Beryllium Pulse",
+        "Description": "CPU, temperature, memory, free disk space and I/O",
+        "Description[es]": "CPU, temperatura, memoria, espacio libre y actividad de disco",
+        "Icon": "utilities-system-monitor",
+        "Category": "System Information",
+        "Version": "0.8.0",
+        "EnabledByDefault": true
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

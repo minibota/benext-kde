@@ -1,4 +1,4 @@
-# Beryllium KDE · 0.7.0
+# Beryllium KDE · 0.8.0
 
 Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
@@ -8,18 +8,31 @@ Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestañ
 | ![SDDM claro](docs/sddm-Light.png) | ![SDDM oscuro](docs/sddm-Dark.png) |
 | ![Inicio claro](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/splash.png) | ![Inicio oscuro](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/splash.png) |
 
-La primera fila muestra los recursos de Beryllium en composiciones de Qt 6 y Plasma con datos de ejemplo. La vista de Dolphin, las notificaciones y el mezclador son ilustrativos. La plantilla de panel se incluye en ambas variantes. Para activarla desde el instalador usa `--layout`. Las otras filas muestran el QML de SDDM con datos ficticios y la pantalla de carga de Plasma.
+Light y Dark comparten [una distribución de dos paneles](docs/PANELS.md). Arriba están los escritorios virtuales y el monitor de recursos. Abajo están las ventanas abiertas, la bandeja del sistema, el menú y el reloj. Las imágenes son composiciones de Qt 6 y Plasma con datos ficticios. El mosaico de ventanas es ilustrativo. KWin sigue controlando la posición de las ventanas.
 
-## Actualización rápida desde 0.6.0
+## Actualización desde 0.7.0
 
-En una sesión de Plasma, con LibreOffice cerrado, ejecuta desde la carpeta descomprimida lo siguiente. El primer comando solo simula la operación.
+Si activaste el panel de 0.7.0 con el instalador, ejecuta primero `python3 install.py --restore-layout` desde la carpeta nueva. Omite este paso si nunca activaste la plantilla anterior.
+
+Para instalar los dos widgets y activar la distribución sin recompilar, abre una terminal en esa misma carpeta dentro de tu sesión de Plasma 6 y ejecuta
+
+```bash
+python3 install.py --dry-run --layout
+python3 install.py --layout
+```
+
+El instalador conserva un panel inferior que ya tenga gestor de tareas y bandeja del sistema. Si el borde superior está ocupado o el panel inferior es incompatible, se detiene antes de crear paneles. Consulta [qué se conserva y cómo deshacer el cambio](docs/PANELS.md).
+
+## Instalación completa
+
+Con las dependencias de compilación instaladas y LibreOffice cerrado, ejecuta
 
 ```bash
 python3 install.py --dry-run --replace-plugins --apply --layout --office --login auto
 python3 install.py --replace-plugins --apply --layout --office --login auto
 ```
 
-La instalación deja Light activa y Dark disponible. Actualiza los módulos nativos de Beryllium, añade un panel inferior e intenta registrar la extensión de LibreOffice. Si ya hay un panel inferior y el borde superior está libre, el anterior pasa arriba con ocultación automática. Para conservar la distribución actual omite `--layout`. Para dejar el registro de la extensión para más tarde omite `--office`. Los archivos de ambas opciones se instalan de todos modos.
+El segundo comando activa Light, deja Dark disponible, actualiza los módulos nativos de Beryllium, aplica la distribución e intenta registrar la extensión de LibreOffice. Omite `--layout` para conservar tus paneles u omite `--office` para aplazar el registro de la extensión. En ambos casos se instalan los recursos.
 
 ## Instalar en Fedora KDE
 
@@ -72,7 +85,19 @@ Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar 
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
 ```
 
-## Novedades de la versión 0.7.0
+## Novedades de la versión 0.8.0
+
+### Panel superior de 40 px
+
+[Workspaces](docs/WORKSPACES.md) muestra los números y nombres de los escritorios de KWin. La pestaña amarilla indica el escritorio activo y el punto rojo señala una ventana que pide atención. El menú contextual permite mostrar solo los números. Cada usuario elige los nombres en su sesión. La plantilla no incluye listas personales.
+
+[Pulse](docs/PULSE.md) muestra la carga de CPU, la memoria y el espacio disponible en el volumen con menor porcentaje libre. Avisa cuando queda menos del 10 %. Al desplegarlo se ven los demás volúmenes, el tráfico de disco y la temperatura si están disponibles. Necesita KSystemStats y el módulo QML de sensores de KSysGuard. Workspaces utiliza los componentes de Plasma y KWin. Para aplicar la distribución desde el instalador hace falta `gdbus`.
+
+### Panel inferior de 54 px
+
+En un panel nuevo, Kickoff y las tareas con título ocupan el lado izquierdo. La bandeja y el reloj quedan a la derecha. Las tareas se filtran por escritorio. Un panel inferior reutilizado conserva su aspecto y sus filtros. **La casilla de distribución del escritorio en el diálogo nativo de KDE puede reinicializar tu escritorio.** Para conservar tus paneles durante un cambio de tema déjala desmarcada.
+
+## Aplicaciones
 
 ### Dolphin
 
@@ -81,10 +106,6 @@ El estilo Qt 6 dibuja una franja amarilla lateral sobre la selección azul y un 
 Hay 28 carpetas nuevas y 25 emblemas. Para cambiar el icono de una carpeta concreta, abre **Propiedades**, pulsa el icono de la carpeta y busca, por ejemplo, `folder-database`, `folder-git`, `folder-nextcloud` o `folder-docker`. Los dibujos de los directorios de ejemplo no se asignan por nombre ni modifican tus archivos.
 
 Los emblemas de archivos compartidos, enlaces y permisos dependen de KIO. Para los estados de Git instala el complemento Git de Dolphin de tu distribución y actívalo en **Configurar Dolphin → Menú contextual** si aún no está habilitado. Un proveedor de sincronización debe comunicar sus estados y solicitar nombres del tema para que aparezcan los emblemas. Los complementos que usan dibujos privados pueden mantener su aspecto. El instalador no activa servicios externos.
-
-### Panel de Plasma
-
-La [plantilla de 54 px](docs/PANELS.md) usa Kickoff, tareas con etiquetas y control de audio, bandeja y reloj. Para probarla sin perder los elementos que ya tenías, usa `--layout`. Si están ocupados los dos bordes horizontales, el instalador deja los paneles en su sitio. Los dos temas globales incluyen la distribución para perfiles nuevos. **La casilla de distribución del escritorio en el diálogo nativo de KDE puede reinicializar tu escritorio.** Déjala desmarcada si ya utilizas tu propia distribución.
 
 ### LibreOffice y Apache OpenOffice
 
@@ -177,9 +198,9 @@ kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
 
 Antes de retirar los módulos, deja de usarlos, comprueba si otros usuarios los utilizan y cierra sesión. Retira únicamente `org.minibota.beryllium.so` y `berylliumstyle.so` de las rutas que imprimió el instalador. Antes de quitar recursos de acceso selecciona otro tema o fondo.
 
-## Próximos complementos
+## Complementos
 
-[Propuestas para Plasma](docs/WIDGETS.md) describe cuatro ideas opcionales que conservan Kickoff. Empezaría por las carpetas desplegables para trabajar con proyectos desde el panel.
+[Los widgets de Plasma](docs/WIDGETS.md) se pueden usar también por separado. Ambos se instalan con las dos variantes y conservan el lanzador de KDE.
 
 ## Desarrollo
 

@@ -282,8 +282,8 @@ def main():
     parser.add_argument("--restore", action="store_true", help="Restaurar la apariencia anterior")
     parser.add_argument("--apply", action="store_true", help="Activar la apariencia del escritorio y la decoración si se instala")
     parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin compilar, copiar ni activar")
-    parser.add_argument("--layout", action="store_true", help="Añadir el panel inferior y guardar la posición del anterior")
-    parser.add_argument("--restore-layout", action="store_true", help="Recuperar solo la distribución de paneles")
+    parser.add_argument("--layout", action="store_true", help="Activar la distribución Beryllium con escritorios y sensores arriba, tareas y bandeja abajo")
+    parser.add_argument("--restore-layout", action="store_true", help="Restaurar solo la distribución de paneles anterior")
     parser.add_argument("--office", action="store_true", help="Registrar la extensión de LibreOffice y copiar los recursos de OpenOffice")
     parser.add_argument("--keep-wallpaper", action="store_true", help="Conservar el fondo actual")
     parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
@@ -380,6 +380,9 @@ def main():
         for browser in ("chrome", "firefox"):
             print(browser, data / "beryllium" / browser, "(Light y Dark)")
         print("LibreOffice y OpenOffice", data / "beryllium/office")
+        print("Workspaces y Pulse", data / "plasma/plasmoids")
+        if not args.layout:
+            print("Usa --layout para activar la distribución de dos paneles.")
         if args.apply:
             apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run, keep_wallpaper=args.keep_wallpaper)
         activate_extras(args, data)

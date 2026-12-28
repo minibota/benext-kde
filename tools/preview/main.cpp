@@ -95,7 +95,7 @@ void window(QPainter &desktop, const QRect &box, const QString &caption, const S
 
 #include "office.h"
 
-void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
+void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps, bool tiled)
 {
     const auto base = color(scheme, "Colors:View/BackgroundNormal");
     const auto chrome = color(scheme, "Colors:Window/BackgroundNormal");
@@ -103,7 +103,7 @@ void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
     const auto muted = color(scheme, "Colors:View/ForegroundInactive");
     const auto accent = color(scheme, "Colors:Selection/BackgroundNormal");
     const auto line = dark ? QColor("#465261") : QColor("#bdc6d3");
-    window(desktop, apps ? QRect(50,90,904,635) : QRect(44,68,1024,674),
+    window(desktop, apps ? QRect(50,90,904,635) : tiled ? QRect(32,68,1050,424) : QRect(44,68,1024,674),
            apps ? "Aplicaciones — Dolphin" : "Proyectos — Dolphin", {true, dark}, [&](QPainter &p, QSize size) {
         const int w = size.width(), h = size.height();
         p.fillRect(QRect(QPoint(), size), base);
@@ -155,18 +155,20 @@ void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
             p.drawText(47, y+23, places[i]);
         }
 
-        p.setPen(muted);
-        p.setFont(font(14, true));
-        p.drawText(17, 403, "Dispositivos");
-        p.setPen(ink);
-        p.setFont(font(15));
-        icon(p, "drive-harddisk-solidstate", 15, 422, 24);
-        p.drawText(47, 440, "Sistema");
-        icon(p, "drive-removable-media-usb", 15, 461, 24);
-        p.drawText(47, 479, "USB");
-        icon(p, "smartphone", 15, 500, 24);
-        p.drawText(47, 518, "Teléfono");
+        if (!tiled) {
+            p.setPen(muted);
+            p.setFont(font(14, true));
+            p.drawText(17, 403, "Dispositivos");
+            p.setPen(ink);
+            p.setFont(font(15));
+            icon(p, "drive-harddisk-solidstate", 15, 422, 24);
+            p.drawText(47, 440, "Sistema");
+            icon(p, "drive-removable-media-usb", 15, 461, 24);
+            p.drawText(47, 479, "USB");
+            icon(p, "smartphone", 15, 500, 24);
+            p.drawText(47, 518, "Teléfono");
 
+        }
         if (!apps) {
             struct File { const char *name; const char *icon; const char *emblem = ""; };
             const File files[] = {
@@ -183,9 +185,9 @@ void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
                 {"main.cpp", "text-x-c++src", "vcs-locally-modified-unstaged"},
             };
             p.setFont(font(16));
-            for (int i = 0; i < 15; ++i) {
+            for (int i = 0; i < (tiled ? 10 : 15); ++i) {
                 const int x = 178 + (2*(i%5)+1)*(w-178)/10;
-                const int y = 80 + (i/5)*175;
+                const int y = tiled ? 66 + (i/5)*150 : 80 + (i/5)*175;
                 const bool selected = i == 1, hover = i == 6;
                 if (selected || hover) {
                     QStyleOptionViewItem item;
@@ -231,7 +233,30 @@ void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps)
         p.fillRect(178,h-33,w-178,1,line);
         p.setFont(font(13));
         p.setPen(muted);
-        p.drawText(196,h-11,"1 elemento seleccionado de 15");
+        p.drawText(196,h-11,tiled ? "1 elemento seleccionado de 10" : "1 elemento seleccionado de 15");
+    });
+}
+
+void terminal(QPainter &desktop, const QString &mode, bool dark)
+{
+    const QSettings palette("konsole/Beryllium"+mode+".colorscheme", QSettings::IniFormat);
+    const auto text = color(palette, "Foreground/Color");
+    const auto prompt = color(palette, "Color6/Color");
+    window(desktop, {32,516,1050,263}, "Konsole", {true,dark}, [&](QPainter &p, QSize size) {
+        p.fillRect(QRect(QPoint(),size), color(palette, "Background/Color"));
+        p.setFont(font(18,true,true));
+        p.setPen(prompt);
+        p.drawText(24,38,"~/Proyectos/Código");
+        p.setFont(font(18,false,true));
+        p.setPen(text);
+        p.drawText(24,71,"$ git status");
+        p.drawText(24,98,"En la rama main");
+        p.drawText(24,139,"$ make test");
+        p.setPen(color(palette, "Color2/Color"));
+        p.drawText(24,166,"24 pruebas superadas");
+        p.setPen(text);
+        p.drawText(24,202,"$");
+        p.fillRect(46,185,10,20,QColor("#ffcc2d"));
     });
 }
 
@@ -441,8 +466,10 @@ int main(int argc, char **argv)
         app.installTranslator(&translator);
     const bool settings = argc == 4 && QString::fromLocal8Bit(argv[3]) == "--settings";
     const bool apps = argc == 4 && QString::fromLocal8Bit(argv[3]) == "--apps";
-    if ((argc != 3 && !settings && !apps) || !QDir(argv[1]).exists())
-        qFatal("Arguments: <preview directory with panels> <plugin build root> [--apps | --settings]");
+    const bool files = argc == 4 && QString::fromLocal8Bit(argv[3]) == "--files";
+    const bool tiled = argc == 3;
+    if ((!tiled && !settings && !apps && !files) || !QDir(argv[1]).exists())
+        qFatal("Arguments: <preview directory with panels> <plugin build root> [--apps | --settings | --files]");
     QCoreApplication::addLibraryPath(QDir(argv[2]).absolutePath());
     if (!QApplication::setStyle("Beryllium")) qFatal("Build the Qt widget style first");
     const QDir output(argv[1]);
@@ -455,15 +482,20 @@ int main(int argc, char **argv)
         const QSettings scheme(theme + ".colors", QSettings::IniFormat);
         QImage desktop = load("wallpapers/" + theme + "/contents/images/3840x2160.jpg")
                              .scaled(1536,864,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
-        if (!settings && !apps) office(sheet,output,mode,dark,desktop);
+        if (tiled) office(sheet,output,mode,dark,desktop);
         QPainter p(&desktop);
         if (settings)
             preferences(p,scheme,dark);
         else
-            dolphin(p,scheme,dark,apps);
+            dolphin(p,scheme,dark,apps,tiled);
+        if (tiled) terminal(p,mode,dark);
+        p.drawImage(0,0,load(output.filePath("workspaces-"+mode+".png")));
         panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"),settings);
-        overlay(p,load(output.filePath("notification-"+mode+".png")),1108,61);
-        if (settings) {
+        overlay(p,load(output.filePath("notification-"+mode+".png")),1108,tiled ? 600 : 61);
+        if (tiled) {
+            overlay(p,load(output.filePath("pulse-"+mode+".png")),1108,63);
+            QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{506,371,28,28});
+        } else if (settings) {
             overlay(p,load(output.filePath("tray-"+mode+".png")),1108,412);
             QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{1127,834,28,28});
         } else {
@@ -472,7 +504,7 @@ int main(int argc, char **argv)
             QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,apps ? QRect(896,625,28,28) : QRect(506,402,28,28));
         }
         p.end();
-        if (!desktop.save(output.filePath((settings ? "beryl-settings-" : apps ? "beryl-apps-" : "beryl-desktop-")+mode+".png"))) qFatal("Cannot write desktop preview");
+        if (!desktop.save(output.filePath((settings ? "beryl-settings-" : apps ? "beryl-apps-" : files ? "beryl-files-" : "beryl-desktop-")+mode+".png"))) qFatal("Cannot write desktop preview");
     }
-    if (!settings && !apps && !sheet.save(output.filePath("beryl-office.png"))) qFatal("Cannot write office preview");
+    if (tiled && !sheet.save(output.filePath("beryl-office.png"))) qFatal("Cannot write office preview");
 }

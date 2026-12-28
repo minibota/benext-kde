@@ -1,42 +1,82 @@
-// Shared by Plasma's Add Panel action, both global themes and the installer.
-var berylliumWidgets = [
-    ["org.kde.plasma.kickoff", {menuLabel: "Menú", icon: "start-here-kde-symbolic"}],
-    ["org.kde.plasma.taskmanager", {
-        maxStripes: 1, maxTextLines: 1, fill: true, interactiveMute: true,
-        onlyGroupWhenFull: true, launchers: []
-    }],
-    ["org.kde.plasma.marginsseparator", {}],
-    ["org.kde.plasma.systemtray", {}],
-    ["org.kde.plasma.digitalclock", {showDate: false, use24hFormat: 2, showSeconds: 0}]
-]
+// Both variants, the manual template and the installer share one layout.
+var berylliumBars = {
+    bottom: {
+        height: 54,
+        widgets: [
+            ["org.kde.plasma.kickoff", {menuLabel: "Menú", icon: "start-here-kde-symbolic"}],
+            ["org.kde.plasma.taskmanager", {
+                maxStripes: 1, maxTextLines: 1, fill: true, interactiveMute: true,
+                onlyGroupWhenFull: true, showOnlyCurrentDesktop: true, launchers: []
+            }],
+            ["org.kde.plasma.marginsseparator", {}],
+            ["org.kde.plasma.systemtray", {}],
+            ["org.kde.plasma.digitalclock", {showDate: false, use24hFormat: 2, showSeconds: 0}]
+        ]
+    },
+    top: {
+        height: 40,
+        widgets: [
+            ["org.minibota.beryllium.workspaces", {}],
+            ["org.kde.plasma.panelspacer", {expanding: true}],
+            ["org.minibota.beryllium.pulse", {}]
+        ]
+    }
+}
 
 function berylliumOwner(panel) {
     panel.currentConfigGroup = ["Beryllium"]
     return panel.readConfig("Owner", "")
 }
 
-function berylliumCheck() {
+function berylliumWidgetIds(panel) {
+    return panel.widgets().map(function (w) { return w.id }).sort()
+}
+
+function berylliumCheck(reuse) {
     if (locked) throw new Error("Plasma tiene los elementos gráficos bloqueados.")
     var available = knownWidgetTypes
-    berylliumWidgets.forEach(function (item) {
+    var required = berylliumBars.top.widgets
+    if (!reuse) required = required.concat(berylliumBars.bottom.widgets)
+    required.forEach(function (item) {
         if (Array.prototype.indexOf.call(available, item[0]) === -1)
-            throw new Error("Falta el componente " + item[0])
+            throw new Error("Plasma no encuentra " + item[0] +
+                ". Si acabas de instalar los componentes, cierra la sesión, vuelve a entrar y repite --layout.")
     })
 }
 
+// Return the ID of an existing task panel to preserve, or null if both edges are free.
+function berylliumPlan() {
+    var primary = panels().filter(function (p) { return p.screen === 0 })
+    if (primary.some(berylliumOwner)) throw new Error("Ya existe un panel Beryllium en la pantalla principal.")
+    if (primary.some(function (p) { return p.location === "top" }))
+        throw new Error("El borde superior está ocupado. No se han cambiado los paneles.")
+    var bottom = primary.filter(function (p) { return p.location === "bottom" })
+    if (bottom.length) {
+        var items = bottom[0].widgets().map(function (w) { return w.type })
+        if (bottom.length > 1 || bottom[0].type !== "org.kde.panel" ||
+            (items.indexOf("org.kde.plasma.taskmanager") < 0 && items.indexOf("org.kde.plasma.icontasks") < 0) ||
+            items.indexOf("org.kde.plasma.systemtray") < 0)
+            throw new Error("Se necesita un borde inferior libre o un panel con tareas y bandeja del sistema.")
+    }
+    var reuse = bottom.length ? bottom[0].id : null
+    berylliumCheck(reuse)
+    return reuse
+}
+
 function berylliumBuild(panel, edge, owner) {
+    var spec = berylliumBars[edge]
     panel.currentConfigGroup = ["Beryllium"]
     panel.writeConfig("Owner", owner)
     if (berylliumOwner(panel) !== owner) throw new Error("No se pudo identificar el panel.")
     if (panel.screen !== 0) panel.screen = 0
     panel.location = edge
-    panel.height = 54
+    panel.height = spec.height
     panel.floating = false
     panel.opacity = "opaque"
     panel.hiding = "none"
     panel.lengthMode = "fill"
 
-    berylliumWidgets.forEach(function (item) {
+    spec.widgets.forEach(function (item) {
         var widget = panel.addWidget(item[0])
         if (!widget || !widget.id || widget.type !== item[0])
             throw new Error("No se pudo añadir " + item[0])
@@ -45,15 +85,36 @@ function berylliumBuild(panel, edge, owner) {
             widget.writeConfig(key, item[1][key])
         })
     })
+    var ids = berylliumWidgetIds(panel)
+    if (panel.screen !== 0 || panel.location !== edge || ids.length !== spec.widgets.length)
+        throw new Error("Plasma no confirmó el panel Beryllium.")
+    return {id: panel.id, edge: edge, widgets: ids}
 }
 
-// When invoked from Plasma, only use a free horizontal edge. Never move a panel.
+function berylliumCreate(reuse, owner) {
+    var added = []
+    var edges = reuse ? ["top"] : ["bottom", "top"]
+    try {
+        return edges.map(function (edge) {
+            var panel = new Panel()
+            if (!panel || !panel.id) throw new Error("No se pudo crear el panel.")
+            added.push(panel)
+            return berylliumBuild(panel, edge, owner)
+        })
+    } catch (e) {
+        // Only roll back temporary objects constructed by this invocation.
+        added.reverse().forEach(function (fresh) { fresh.remove() })
+        throw e
+    }
+}
+
 if (typeof berylliumInstaller === "undefined") {
-    var primary = panels().filter(function (p) { return p.screen === 0 })
-    var edges = primary.map(function (p) { return p.location })
-    var edge = edges.indexOf("bottom") < 0 ? "bottom" : "top"
-    if (edges.indexOf(edge) < 0 && !primary.some(berylliumOwner)) {
-        berylliumCheck()
-        berylliumBuild(new Panel(), edge, "manual")
+    try {
+        berylliumCreate(berylliumPlan(), "manual")
+    } catch (error) {
+        // A global theme reset may leave no panel if only part of the theme was copied.
+        if (!locked && !panels().some(function (p) { return p.screen === 0 }))
+            loadTemplate("org.kde.plasma.desktop.defaultPanel")
+        print(String(error))
     }
 }
