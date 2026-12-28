@@ -9,3 +9,7 @@ enable_testing()
 add_test(NAME plasma-frames COMMAND frames "${CMAKE_CURRENT_SOURCE_DIR}/../../plasma/desktoptheme"
          "${CMAKE_CURRENT_BINARY_DIR}/preview.png")
 set_tests_properties(plasma-frames PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_executable(controls controls.cpp)
+target_link_libraries(controls PRIVATE Qt6::Gui KF6::Svg)
+add_test(NAME plasma-controls COMMAND controls "${CMAKE_CURRENT_SOURCE_DIR}/../../plasma/desktoptheme")
+set_tests_properties(plasma-controls PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

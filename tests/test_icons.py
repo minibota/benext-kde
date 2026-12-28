@@ -37,7 +37,8 @@ class IconTest(unittest.TestCase):
             sizes = set()
             for subdir in metadata["Directories"].split(","):
                 entry = index[subdir]
-                self.assertEqual(entry["Context"], "Places")
+                if entry["Context"] != "Places":
+                    continue
                 self.assertEqual(entry["Type"], "Scalable")
                 sizes.update(range(int(entry["MinSize"]), int(entry["MaxSize"]) + 1))
                 names = {p.stem for p in (theme / subdir).glob("*.svg")}
@@ -45,8 +46,40 @@ class IconTest(unittest.TestCase):
                 self.assertIn(metadata["Example"], names)
             self.assertTrue(set(range(16, 257)) <= sizes)
 
+    def test_application_aliases_and_size_ranges(self):
+        apps = runpy.run_path(str(ROOT / "tools/icons/apps.py"))["APPLICATIONS"]
+        names = {name for aliases in apps for name in aliases.split()}
+        required = {"org.kde.dolphin", "konsole", "org.kde.kate", "org.kde.discover",
+                    "org.mozilla.firefox", "com.google.Chrome", "google-chat", "org.videolan.VLC",
+                    "systemsettings", "org.kde.plasma-systemmonitor", "org.telegram.desktop"}
+        self.assertTrue(required <= names)
+        for theme in ("Beryllium", "BerylliumDark"):
+            root = ICONS / theme
+            index = configparser.ConfigParser()
+            index.read(root / "index.theme", encoding="utf-8")
+            sizes = set()
+            for subdir in index["Icon Theme"]["Directories"].split(","):
+                entry = index[subdir]
+                if entry["Context"] != "Applications":
+                    continue
+                self.assertEqual(entry["Type"], "Scalable")
+                self.assertEqual(names, {p.stem for p in (root / subdir).glob("*.svg")})
+                covered = set(range(int(entry["MinSize"]), int(entry["MaxSize"]) + 1))
+                self.assertFalse(sizes.intersection(covered))
+                sizes.update(covered)
+                unique = set()
+                for aliases in apps:
+                    icons = {(root / subdir / (name + ".svg")).read_bytes()
+                             for name in aliases.split()}
+                    self.assertEqual(len(icons), 1)
+                    unique.update(icons)
+                self.assertEqual(len(unique), len(apps))
+            self.assertTrue(set(range(8, 513)) <= sizes)
+
     def test_svg_is_standalone(self):
-        for path in ICONS.glob("Beryllium*/places/*/*.svg"):
+        paths = (list(ICONS.glob("Beryllium*/places/*/*.svg"))
+                 + list(ICONS.glob("Beryllium*/apps/*/*.svg")))
+        for path in paths:
             with self.subTest(path=path):
                 data = path.read_text(encoding="utf-8")
                 svg = ElementTree.fromstring(data)
@@ -57,7 +90,11 @@ class IconTest(unittest.TestCase):
                 ids = {e.attrib["id"] for e in svg.iter() if "id" in e.attrib}
                 refs = set(re.findall(r"url\(#([^)]+)\)", data))
                 self.assertTrue(refs <= ids)
-                if path.parent.name == "symbolic":
+                if path.parent.parent.name == "apps":
+                    self.assertEqual(svg.get("viewBox"), "0 0 96 96")
+                    self.assertEqual(svg.get("width"), "24" if path.parent.name == "compact" else "96")
+                    self.assertTrue(refs)
+                elif path.parent.name == "symbolic":
                     self.assertIn("current-color-scheme", ids)
                     self.assertIn("currentColor", data)
                 else:

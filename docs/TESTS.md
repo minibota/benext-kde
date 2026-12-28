@@ -12,11 +12,17 @@ ctest --test-dir build --output-on-failure
 cmake -S tests/frames -B build-frames
 cmake --build build-frames
 ctest --test-dir build-frames --output-on-failure
+cmake -S tools/icons -B build-icons
+cmake --build build-icons
+ctest --test-dir build-icons --output-on-failure
+sh tests/volume/run.sh
 ```
 
 El test de decoración genera `build/preview.png`. Comprueba anchos y escalas entre 100 y 200 %. Si está disponible la API privada de KDecoration3, también carga el módulo mediante KPluginFactory con un compositor simulado. La comprobación de KSvg genera `build-frames/preview.png`. Abarca 430 combinaciones de marcos a cinco escalas y 720 comprobaciones de bordes con medidas adicionales. El indicador SVG `hint-stretch-borders` evita que se repita un píxel por fuera del borde en escalas fraccionarias.
 
-Para los dos componentes QML se necesitan Qt Quick, Controls Basic, Layouts y QtTest de Qt 6. Usa el ejecutable de Qt 6 correspondiente a tu distribución. Ejecuta las pruebas desde una carpeta de salida para guardar allí los PNG de prueba.
+La prueba de menús carga el complemento a través de QStyleFactory y comprueba la selección y la navegación con teclado en ambos sentidos de escritura. La prueba de iconos carga los 66 nombres a diez tamaños por variante. La prueba de controles valida 330 marcos y 80 elementos de deslizadores. La prueba de volumen utiliza dos instancias de Plasma Components 3 con niveles simulados. Comprueba los extremos, la interacción con ratón y teclado, los estados desactivados y la independencia de los dos controles. Requiere qmltestrunner de Qt 6, los módulos QML de Plasma, Kirigami y KSvg. Para elegir el ejecutable, define la variable `QMLTESTRUNNER`.
+
+Para los componentes QML de SDDM y del arranque se necesitan Qt Quick, Controls Basic, Layouts y QtTest de Qt 6. Usa el ejecutable de Qt 6 correspondiente a tu distribución. Ejecuta las pruebas desde una carpeta de salida para guardar allí los PNG de prueba.
 
 ```bash
 repo="$PWD"
@@ -30,11 +36,14 @@ cd "$repo"
 
 La prueba de SDDM usa datos y señales simulados. También se cargaron los dos temas preparados por el instalador en `sddm-greeter-qt6 --test-mode`. La autenticación real, las acciones de energía y el inicio de sesión en Plasma Login quedan pendientes de validación en el equipo de destino. No se proporcionaron credenciales reales.
 
-Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
+Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
+
+El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
 
 ## Generar los recursos desde sus fuentes
 
-- `python3 tools/icons/generate.py` vuelve a crear los SVG de carpetas.
+- `python3 tools/icons/generate.py` vuelve a crear los SVG de carpetas y aplicaciones.
+- `python3 tools/status/generate.py` genera los iconos de audio y notificaciones.
 - `python3 tools/cursors/build.py --preview docs/cursors-preview.png` requiere `rsvg-convert` y `xcursorgen`.
 - `python3 tools/plasma/generate.py` usa `convert` de ImageMagick para las imágenes de carga y escribe el estilo de Plasma, la configuración de los temas globales y los metadatos de los fondos.
 - Sigue [las instrucciones de la vista previa](../tools/preview/README.md) para generar las composiciones de escritorio. Los PNG se distribuyen en `contents/previews/preview.png` de cada tema global junto a una versión JPEG `fullscreenpreview.jpg` y la vista previa del inicio `splash.png`.

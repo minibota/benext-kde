@@ -2,6 +2,7 @@
 """Instala Beryllium en Plasma 6. Ejecutar como usuario normal, sin sudo."""
 import argparse
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,9 @@ from beryllium.resources import (SOURCE, MODES, CURSOR, assets, cursor_links,
 
 PLUGIN = "org.minibota.beryllium"
 PLUGIN_FILE = PLUGIN + ".so"
+STYLE_FILE = "berylliumstyle.so"
+DESTINATIONS = {PLUGIN_FILE: "org.kde.kdecoration3", STYLE_FILE: "styles"}
+
 # KWin uses the previous group name even for KDecoration3 plugins.
 SETTINGS = {
     "ColorScheme": ("kdeglobals", "General", "ColorScheme"),
@@ -29,6 +33,7 @@ SETTINGS = {
     "Cursor": ("kcminputrc", "Mouse", "cursorTheme"),
     "Desktop": ("plasmarc", "Theme", "name"),
     "Splash": ("ksplashrc", "KSplash", "Theme"),
+    "WidgetStyle": ("kdeglobals", "KDE", "widgetStyle"),
 }
 
 
@@ -58,13 +63,41 @@ def matches(path, content):
 
 
 def plan_assets(data):
+    # Only replace known unmodified files from the previous release.
+    previous = json.loads((SOURCE / "beryllium/previous.json").read_text())
     pending = {}
     for path, content in assets(data):
-        if path.is_symlink() or (path.exists() and not matches(path, content)):
-            raise ValueError(f"Archivo distinto o enlace. Conserva tu copia antes de continuar: {path}")
-        if not path.exists():
-            pending[path] = content
+        old_hash = None
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"Destino de archivo no válido: {path}")
+        if path.exists():
+            if matches(path, content):
+                continue
+            old_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+            if old_hash != previous.get(path.relative_to(data).as_posix()):
+                raise ValueError(f"Archivo personalizado. Conserva tu copia antes de continuar: {path}")
+        pending[path] = (content, old_hash)
     return pending
+
+
+def publish_assets(pending):
+    for path, (content, old_hash) in pending.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if old_hash is None:
+            with path.open("xb") as file:
+                file.write(content)
+            continue
+        # Same-directory rename keeps an already running application on the old file.
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+            tmp = Path(out.name)
+            out.write(content)
+        try:
+            if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != old_hash:
+                raise ValueError(f"El archivo ha cambiado durante la instalación: {path}")
+            tmp.chmod(path.stat().st_mode & 0o777)
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def run(cmd, **kwargs):
@@ -72,13 +105,15 @@ def run(cmd, **kwargs):
     subprocess.run(cmd, check=True, **kwargs)
 
 
-def staged_plugin(stage):
-    plugins = list(stage.rglob(PLUGIN_FILE))
+def staged_plugin(stage, filename=PLUGIN_FILE):
+    if filename not in DESTINATIONS:
+        raise ValueError("Módulo desconocido.")
+    plugins = list(stage.rglob(filename))
     if len(plugins) != 1:
-        raise ValueError(f"Se esperaba una única copia de {PLUGIN_FILE} en {stage}")
+        raise ValueError(f"Se esperaba una única copia de {filename} en {stage}")
     source = plugins[0]
     target = Path("/") / source.relative_to(stage)
-    directory = r"/usr/lib(?:64)?/(?:[A-Za-z0-9_-]+/)?qt6/plugins/org\.kde\.kdecoration3"
+    directory = r"/usr/lib(?:64)?/(?:[A-Za-z0-9_-]+/)?qt6/plugins/" + re.escape(DESTINATIONS[filename])
     if not re.fullmatch(directory, str(target.parent)) or source.resolve() != source:
         raise ValueError(f"Ruta de instalación no admitida: {target}")
     if not source.is_file() or source.read_bytes()[:4] != b"\x7fELF":
@@ -86,15 +121,21 @@ def staged_plugin(stage):
     return source, target
 
 
-def deploy_plugin(source, target, replace):
+def check_plugin(source, target, replace):
     if target.is_symlink() or (target.exists() and not target.is_file()):
-        raise ValueError(f"Destino de la decoración no válido: {target}")
+        raise ValueError(f"Destino del módulo no válido: {target}")
     if target.exists():
         if target.read_bytes() == source.read_bytes():
-            print("Decoración ya instalada:", target)
-            return
+            print("Módulo ya instalado:", target)
+            return False
         if not replace:
-            raise ValueError(f"Ya existe otra versión de {target}. Usa --replace-decoration para actualizar.")
+            raise ValueError(f"Ya existe otra versión de {target}. Usa --replace-plugins para actualizar.")
+    return True
+
+
+def deploy_plugin(source, target, replace):
+    if not check_plugin(source, target, replace):
+        return
     # Keep KWin's existing mapping intact. Only install and rename a single file as root.
     if not shutil.which("sudo"):
         raise ValueError("Se necesita sudo para instalar el módulo. Usa --skip-decoration para omitirlo.")
@@ -105,23 +146,26 @@ def deploy_plugin(source, target, replace):
     except (OSError, subprocess.CalledProcessError):
         print("Si quedó un archivo temporal, retíralo:", temporary, file=sys.stderr)
         raise
-    print("Decoración instalada:", target)
-    print("Si KWin tenía cargada una versión anterior, vuelve a iniciar sesión.")
+    print("Módulo instalado:", target)
 
 
-def build_decoration(replace, dry_run):
+def build_plugins(replace, dry_run):
     if dry_run:
         print("Simulación: CMake compilará beryllium sin privilegios.")
-        print("Módulo del sistema (sudo): <Qt6>/plugins/org.kde.kdecoration3/" + PLUGIN_FILE)
+        for name, folder in DESTINATIONS.items():
+            print(f"Módulo del sistema (sudo): <Qt6>/plugins/{folder}/{name}")
         return
     with tempfile.TemporaryDirectory(prefix="beryllium-") as tmp:
         build = Path(tmp).resolve() / "build"
         stage = build.parent / "stage"
         run(["cmake", "-S", SOURCE, "-B", build, "-DCMAKE_BUILD_TYPE=Release",
              "-DCMAKE_INSTALL_PREFIX=/usr", "-DBUILD_TESTING=OFF"])
-        run(["cmake", "--build", build, "--target", "beryllium", "--parallel", "2"])
+        run(["cmake", "--build", build, "--target", "beryllium", "berylliumstyle", "--parallel", "2"])
         run(["cmake", "--install", build], env={**os.environ, "DESTDIR": str(stage)})
-        deploy_plugin(*staged_plugin(stage), replace)
+        plugins = [staged_plugin(stage, name) for name in DESTINATIONS]
+        todo = [(src, dst) for src, dst in plugins if check_plugin(src, dst, replace)]
+        for src, dst in todo:
+            deploy_plugin(src, dst, replace)
 
 
 def reconfigure():
@@ -187,7 +231,7 @@ def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
                   "Cursor": CURSOR, "Desktop": "Beryllium" + mode,
                   "Splash": "org.minibota.beryllium." + mode.lower()}
         if decoration:
-            values.update(library=PLUGIN, NoPlugin="false")
+            values.update(library=PLUGIN, NoPlugin="false", WidgetStyle="Beryllium")
     # If no scheme had been set explicitly, use the standard light fallback.
     commands = [["plasma-apply-colorscheme", values["ColorScheme"] or "BreezeLight"]]
     for key in SETTINGS:
@@ -215,7 +259,7 @@ def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
         reconfigure()
     if not keep_wallpaper:
         wallpaper.apply(data_home(), backup_path().parent, mode, restore)
-    print("Los iconos y cursores pueden requerir volver a iniciar sesión.")
+    print("Reabre las aplicaciones para actualizar los menús. Los iconos y cursores pueden requerir cerrar sesión.")
     if restore:
         backup_path().unlink()
         print("Apariencia restaurada. Los archivos de ambos temas permanecen instalados.")
@@ -233,8 +277,8 @@ def main():
     parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
                         help="Instalar recursos de acceso globales sin cambiar el gestor ni activarlos")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--skip-decoration", action="store_true", help="Omitir el módulo de KWin. Con --login aún se requiere sudo.")
-    group.add_argument("--replace-decoration", action="store_true", help="Sustituir una versión anterior del módulo")
+    group.add_argument("--skip-decoration", "--skip-plugins", action="store_true", help="Omitir ambos módulos, KWin y menús Qt. Con --login aún se requiere sudo.")
+    group.add_argument("--replace-decoration", "--replace-plugins", action="store_true", help="Sustituir versiones anteriores de los módulos nativos")
     args = parser.parse_args()
     if args.restore and args.keep_wallpaper:
         parser.error("--restore también recupera los fondos que se cambiaron.")
@@ -268,14 +312,11 @@ def main():
         managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])
         greeters = {name: login_plan(name) for name in managers}
         if not args.skip_decoration:
-            build_decoration(args.replace_decoration, args.dry_run)
-        print(f"Recursos de usuario: {len(pending)} archivos y {len(links)} alias nuevos en {data}")
-        for path, content in pending.items():
-            if not args.dry_run:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as file:
-                    file.write(content)
+            build_plugins(args.replace_decoration, args.dry_run)
+        updates = sum(old is not None for _, old in pending.values())
+        print(f"Recursos en {data}: {len(pending)-updates} nuevos, {updates} actualizados y {len(links)} alias nuevos")
         if not args.dry_run:
+            publish_assets(pending)
             for path, target in links:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.symlink_to(target)

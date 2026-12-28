@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build standalone SVG files for KDE and freedesktop icon loaders. No dependencies."""
 from pathlib import Path
+from runpy import run_path
 from string import Template
 
+application_files = run_path(str(Path(__file__).with_name("apps.py")))["files"]
 ROOT = Path(__file__).resolve().parents[2] / "icons"
 FOLDER = Template(Path(__file__).with_name("folder.svg.in").read_text(encoding="utf-8"))
 
@@ -71,12 +73,33 @@ VARIANTS = {
 
 INDEX = """[Icon Theme]
 Name=Beryllium {name}
-Comment=Blue folders and compact sidebar symbols for Beryllium
-Comment[es]=Carpetas azules y símbolos compactos para Beryllium
+Comment=Beryllium applications, folders and status icons
+Comment[es]=Iconos para aplicaciones, carpetas y estados de Beryllium
 Inherits={inherits}
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic
+
+[apps/compact]
+Context=Applications
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[apps/scalable]
+Context=Applications
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
+
+[status/symbolic]
+Context=Status
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=512
 
 [places/symbolic]
 Context=Places
@@ -106,6 +129,7 @@ def files():
         dest = Path(theme)
         name = "Dark" if theme == "BerylliumDark" else "Light"
         yield dest / "index.theme", INDEX.format(name=name, **palette)
+        yield from application_files(dest, name == "Dark")
         for aliases, (accent, path) in SYMBOLS.items():
             symbol = f'    <path d="{path}"/>' if path else ""
             large = FOLDER.substitute(accent=accent, symbol=symbol, **palette)

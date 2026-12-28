@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="aqua" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#5eeefc"/><stop offset=".54" stop-color="#0bbbe7"/><stop offset="1" stop-color="#0273b8"/></linearGradient>
+    <linearGradient id="page" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffffff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#c5e1fc"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <circle cx="48" cy="47" r="42" fill="url(#aqua)" stroke="#0753ab" stroke-width="1.5"/>
+  <path d="M12 32A40 40 0 0 1 77 20" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <path d="M17 44L74 21Q79 19 78 24L67 73Q66 78 61 74L47 64L38 71L32 54L17 49Q12 47 17 44Z" fill="url(#page)" stroke="#0a73b5" stroke-width="1.5"/>
+  <path d="M32 54L67 31L40 59L38 71Z" fill="#72bbe9"/>
+  <path d="M40 59L38 71L47 64Z" fill="#4589c6"/>
+</svg>

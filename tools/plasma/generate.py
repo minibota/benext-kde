@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import subprocess
 
+import controls
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 EDGES = ("top", "bottom", "left", "right")
@@ -13,32 +15,38 @@ def store(path, body):
     path.write_text(body, encoding="utf-8")
 
 
-def meta(folder, key, name, **more):
-    content = {"KPlugin": {"Id": key, "Name": name, "Version": "0.3.0"}, **more}
+def meta(folder, key, name, version="0.4.0", **more):
+    content = {"KPlugin": {"Id": key, "Name": name, "Version": version}, **more}
     store(folder/"metadata.json", json.dumps(content, indent=2) + "\n")
 
 
-def frame(prefix, x, y, fill, edge, accent=None, margin=5):
+def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="bottom", opacity=None):
     """Assemble independently addressable Plasma FrameSvg edge and corner elements."""
     result = []
+    alpha = f' opacity="{opacity}"' if opacity else ""
     def element(kind, key, attrs):
         result.append(f'  <{kind} id="{prefix}{key}" {attrs}/>')
     def rect(key, left, top, width, height, c):
-        element("rect", key, f'x="{x+left}" y="{y+top}" width="{width}" height="{height}" fill="{c}"')
+        attr = alpha if key == "center" else ""
+        element("rect", key, f'x="{x+left}" y="{y+top}" width="{width}" height="{height}" fill="{c}"{attr}')
     rect("center", 4, 4, 24, 24, fill)
     # A one-pixel outer line is baked into each four-pixel slice.
     for name, shift, angle in [("top",(0,0),0), ("right",(32,0),90),
                                ("bottom",(32,32),180), ("left",(0,32),270)]:
         transform = f'translate({x+shift[0]} {y+shift[1]}) rotate({angle})'
-        color = accent if name == "bottom" and accent else edge
-        band = 3 if name == "bottom" and accent else 1
-        result.append(f'  <g id="{prefix}{name}" transform="{transform}">'
+        color = accent if name == accent_side and accent else edge
+        band = 3 if name == accent_side and accent else 1
+        result.append(f'  <g id="{prefix}{name}" transform="{transform}"{alpha}>'
                       f'<rect x="4" width="24" height="4" fill="{fill}"/>'
                       f'<rect x="4" width="24" height="{band}" fill="{color}"/></g>')
         corner = {"top":"topleft","right":"topright","bottom":"bottomright","left":"bottomleft"}[name]
-        result.append(f'  <g id="{prefix}{corner}" transform="{transform}">'
-                      f'<path d="M0 4 Q0 0 4 0 V4 Z" fill="{edge}"/>'
-                      f'<path d="M1 4 Q1 1 4 1 V4 Z" fill="{fill}"/></g>')
+        # Hover/focus overlays need genuinely hollow corners above the button.
+        if fill == "none" and edge != "none":
+            corner_art = f'<path d="M0 4 Q0 0 4 0 V1 Q1 1 1 4 Z" fill="{edge}"/>'
+        else:
+            corner_art = (f'<path d="M0 4 Q0 0 4 0 V4 Z" fill="{edge}"/>'
+                          f'<path d="M1 4 Q1 1 4 1 V4 Z" fill="{fill}"/>')
+        result.append(f'  <g id="{prefix}{corner}" transform="{transform}"{alpha}>{corner_art}</g>')
     for side in EDGES:
         rect(f"hint-{side}-margin", 36, 0, margin if side in ("left","right") else 1,
              margin if side in ("top","bottom") else 1, "#fa00fe")
@@ -52,13 +60,10 @@ def svg(parts, columns, rows):
             f'viewBox="0 0 {48*columns} {48*rows}">\n' + "\n".join([hint, *parts]) + "\n</svg>\n")
 
 
-def build(mode):
+def build_style(mode):
     night = mode == "Dark"
     label = f"Beryllium {mode}"
     ident = "Beryllium"+mode
-    key = "org.minibota.beryllium."+mode.lower()
-    wall = ROOT/"wallpapers"/ident
-    meta(wall, ident, label + " · Folds", KPackageStructure="Wallpaper/Images")
     style = ROOT/"plasma/desktoptheme"/ident
     meta(style, ident, label, **{"X-Plasma-API": "5.0"})
     store(style/"plasmarc", f"""[Settings]
@@ -99,12 +104,29 @@ enabled=false
                   frame("mask-",48,0,"#000000","#000000")]
         if panel:
             pieces.append(frame("thick-",96,0,surface,line))
-        store(style/(file+".svg"),svg(pieces,len(pieces),1))
+        else:
+            pieces.append(controls.shadow(96, 0))
+        data = svg(pieces, len(pieces), 1)
+        store(style/(file+".svg"), data)
+        if file == "dialogs/background":
+            store(style/"solid/dialogs/background.svg", data)
+    for name, data in controls.files(night, surface, line, frame, svg):
+        store(style/name, data)
+
+
+def build(mode):
+    build_style(mode)
+    night = mode == "Dark"
+    label = f"Beryllium {mode}"
+    ident = "Beryllium"+mode
+    key = "org.minibota.beryllium."+mode.lower()
+    wall = ROOT/"wallpapers"/ident
+    meta(wall, ident, label + " · Folds", version="0.3.0", KPackageStructure="Wallpaper/Images")
     package = ROOT/"plasma/look-and-feel"/key
     meta(package,key,label,KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
     content=package/"contents"
     store(content/"defaults",f"""[kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Beryllium
 
 [kdeglobals][General]
 ColorScheme={ident}

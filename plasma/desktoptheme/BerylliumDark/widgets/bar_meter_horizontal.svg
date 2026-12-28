@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48" viewBox="0 0 96 48">
+  <rect id="hint-stretch-borders" x="0" y="40" width="1" height="1" fill="#fa00fe"/>
+  <rect id="bar-inactive-center" x="4" y="4" width="24" height="24" fill="#444e5c"/>
+  <g id="bar-inactive-top" transform="translate(0 0) rotate(0)"><rect x="4" width="24" height="4" fill="#444e5c"/><rect x="4" width="24" height="1" fill="#7b889b"/></g>
+  <g id="bar-inactive-topleft" transform="translate(0 0) rotate(0)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#7b889b"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#444e5c"/></g>
+  <g id="bar-inactive-right" transform="translate(32 0) rotate(90)"><rect x="4" width="24" height="4" fill="#444e5c"/><rect x="4" width="24" height="1" fill="#7b889b"/></g>
+  <g id="bar-inactive-topright" transform="translate(32 0) rotate(90)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#7b889b"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#444e5c"/></g>
+  <g id="bar-inactive-bottom" transform="translate(32 32) rotate(180)"><rect x="4" width="24" height="4" fill="#444e5c"/><rect x="4" width="24" height="1" fill="#7b889b"/></g>
+  <g id="bar-inactive-bottomright" transform="translate(32 32) rotate(180)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#7b889b"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#444e5c"/></g>
+  <g id="bar-inactive-left" transform="translate(0 32) rotate(270)"><rect x="4" width="24" height="4" fill="#444e5c"/><rect x="4" width="24" height="1" fill="#7b889b"/></g>
+  <g id="bar-inactive-bottomleft" transform="translate(0 32) rotate(270)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#7b889b"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#444e5c"/></g>
+  <rect id="bar-inactive-hint-top-margin" x="36" y="0" width="1" height="4" fill="#fa00fe"/>
+  <rect id="bar-inactive-hint-bottom-margin" x="36" y="0" width="1" height="4" fill="#fa00fe"/>
+  <rect id="bar-inactive-hint-left-margin" x="36" y="0" width="4" height="1" fill="#fa00fe"/>
+  <rect id="bar-inactive-hint-right-margin" x="36" y="0" width="4" height="1" fill="#fa00fe"/>
+  <rect id="bar-active-center" x="52" y="4" width="24" height="24" fill="#63afff"/>
+  <g id="bar-active-top" transform="translate(48 0) rotate(0)"><rect x="4" width="24" height="4" fill="#63afff"/><rect x="4" width="24" height="1" fill="#85c1ff"/></g>
+  <g id="bar-active-topleft" transform="translate(48 0) rotate(0)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#85c1ff"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#63afff"/></g>
+  <g id="bar-active-right" transform="translate(80 0) rotate(90)"><rect x="4" width="24" height="4" fill="#63afff"/><rect x="4" width="24" height="1" fill="#85c1ff"/></g>
+  <g id="bar-active-topright" transform="translate(80 0) rotate(90)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#85c1ff"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#63afff"/></g>
+  <g id="bar-active-bottom" transform="translate(80 32) rotate(180)"><rect x="4" width="24" height="4" fill="#63afff"/><rect x="4" width="24" height="1" fill="#85c1ff"/></g>
+  <g id="bar-active-bottomright" transform="translate(80 32) rotate(180)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#85c1ff"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#63afff"/></g>
+  <g id="bar-active-left" transform="translate(48 32) rotate(270)"><rect x="4" width="24" height="4" fill="#63afff"/><rect x="4" width="24" height="1" fill="#85c1ff"/></g>
+  <g id="bar-active-bottomleft" transform="translate(48 32) rotate(270)"><path d="M0 4 Q0 0 4 0 V4 Z" fill="#85c1ff"/><path d="M1 4 Q1 1 4 1 V4 Z" fill="#63afff"/></g>
+  <rect id="bar-active-hint-top-margin" x="84" y="0" width="1" height="4" fill="#fa00fe"/>
+  <rect id="bar-active-hint-bottom-margin" x="84" y="0" width="1" height="4" fill="#fa00fe"/>
+  <rect id="bar-active-hint-left-margin" x="84" y="0" width="4" height="1" fill="#fa00fe"/>
+  <rect id="bar-active-hint-right-margin" x="84" y="0" width="4" height="1" fill="#fa00fe"/>
+  <rect id="hint-bar-size" x="0" y="34" width="8" height="8" fill="#fa00fe"/>
+</svg>

@@ -1,6 +1,7 @@
 """Integration boundaries are mocked so these tests never touch KWin or /usr."""
 from contextlib import ExitStack, redirect_stdout, redirect_stderr
 import io
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -107,11 +108,43 @@ class InstallerTest(unittest.TestCase):
                 path = stage / "usr/lib64/qt6/plugins/org.kde.kdecoration3" / install.PLUGIN_FILE
                 path.parent.mkdir(parents=True)
                 path.write_bytes(b"\x7fELF")
+                style = stage / "usr/lib64/qt6/plugins/styles" / install.STYLE_FILE
+                style.parent.mkdir(parents=True)
+                style.write_bytes(b"\x7fELF")
         self.run_cmd.side_effect = fake_cmake
         with patch.object(install, "deploy_plugin") as deploy:
             self.invoke()
         self.assertEqual([c.args[0][0] for c in self.run_cmd.call_args_list], ["cmake"] * 3)
-        self.assertEqual(deploy.call_args.args[1], Path("/usr/lib64/qt6/plugins/org.kde.kdecoration3") / install.PLUGIN_FILE)
+        self.assertEqual([x.args[1] for x in deploy.call_args_list], [
+            Path("/usr/lib64/qt6/plugins/org.kde.kdecoration3") / install.PLUGIN_FILE,
+            Path("/usr/lib64/qt6/plugins/styles") / install.STYLE_FILE,
+        ])
+
+    def test_upgrade_only_known_previous_files(self):
+        path = self.data / "icons/Beryllium/index.theme"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"old")
+        catalog = {"icons/Beryllium/index.theme": hashlib.sha256(b"old").hexdigest()}
+        with patch.object(install, "assets", return_value=[(path,b"new")]), patch.object(install.json, "loads", return_value=catalog):
+            plan = install.plan_assets(self.data)
+            path.write_bytes(b"personal")
+            with self.assertRaises(ValueError):
+                install.publish_assets(plan)
+            self.assertEqual(path.read_bytes(),b"personal")
+            with self.assertRaises(ValueError):
+                install.plan_assets(self.data)
+            path.write_bytes(b"old")
+            install.publish_assets(install.plan_assets(self.data))
+            self.assertEqual(path.read_bytes(),b"new")
+            self.assertFalse(install.plan_assets(self.data))
+
+    def test_style_must_be_in_qt_styles_directory(self):
+        stage = self.root / "bad"
+        path = stage / "usr/lib64/qt6/plugins/org.kde.kdecoration3" / install.STYLE_FILE
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"\x7fELF")
+        with self.assertRaises(ValueError):
+            install.staged_plugin(stage, install.STYLE_FILE)
 
     def test_explicit_update_uses_atomic_rename(self):
         old = self.root / install.PLUGIN_FILE
@@ -131,11 +164,12 @@ class InstallerTest(unittest.TestCase):
     def test_apply_and_rollback(self):
         self.run_cmd.side_effect = None
         self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
-        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "", "old-icons", "arrow", "classic", "old-splash"]):
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "", "old-icons", "arrow", "classic", "old-splash", "Breeze"]):
             install.apply_theme("Light", True, False)
-        palette, plugin, enable, icons, cursor, style, splash, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        palette, plugin, enable, icons, cursor, style, splash, widgets, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
         self.assertEqual(palette, ["plasma-apply-colorscheme", "BerylliumLight"])
         self.assertEqual(plugin[-4:], ["org.kde.kdecoration2", "--key", "library", install.PLUGIN])
+        self.assertEqual(widgets[-2:], ["widgetStyle", "Beryllium"])
         self.assertEqual(enable[-2:], ["NoPlugin", "false"])
         self.assertEqual([icons[-1], cursor[-1], style[-1], splash[-1]],
                          ["Beryllium", "BerylliumCursors", "BerylliumLight", "org.minibota.beryllium.light"])
@@ -144,19 +178,20 @@ class InstallerTest(unittest.TestCase):
         self.run_cmd.reset_mock()
         with patch.object(sys, "argv", ["install.py", "--restore"]):
             install.main()
-        palette, plugin, enable, icons, cursor, style, splash, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
+        palette, plugin, enable, icons, cursor, style, splash, widgets, dbus = [c.args[0] for c in self.run_cmd.call_args_list]
         self.assertEqual(palette[-1], "BreezeDark")
         self.assertEqual(plugin[-1], "org.kde.breeze")
         self.assertEqual([icons[-1], cursor[-1], style[-1], splash[-1]],
                          ["old-icons", "arrow", "classic", "old-splash"])
+        self.assertEqual(widgets[-2:], ["widgetStyle", "Breeze"])
         self.assertEqual(enable[-1], "--delete")
         self.assertFalse(install.backup_path().exists())
 
     def test_both_modes_by_default_and_one_step_switch(self):
         self.run_cmd.side_effect = None
         self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
-        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false", "old-icons", "arrow", "classic", "old-splash"]):
-            with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_decoration") as build:
+        with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false", "old-icons", "arrow", "classic", "old-splash", "Breeze"]):
+            with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_plugins") as build:
                 install.main()
                 build.assert_called_once_with(False, False)
             for mode in ("Light", "Dark"):

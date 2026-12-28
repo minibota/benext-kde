@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <rect id="hint-stretch-borders" x="0" y="40" width="1" height="1" fill="#fa00fe"/>
+  <rect id="horizontal-line" width="16" height="1" fill="#525e70"/>
+  <rect id="vertical-line" x="20" width="1" height="16" fill="#525e70"/>
+</svg>

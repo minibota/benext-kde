@@ -1,11 +1,32 @@
 [Icon Theme]
 Name=Beryllium Light
-Comment=Blue folders and compact sidebar symbols for Beryllium
-Comment[es]=Carpetas azules y símbolos compactos para Beryllium
+Comment=Beryllium applications, folders and status icons
+Comment[es]=Iconos para aplicaciones, carpetas y estados de Beryllium
 Inherits=breeze,hicolor
 FollowsColorScheme=true
 Example=folder-documents
-Directories=places/symbolic,places/scalable
+Directories=places/symbolic,places/scalable,apps/compact,apps/scalable,status/symbolic
+
+[apps/compact]
+Context=Applications
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=24
+
+[apps/scalable]
+Context=Applications
+Type=Scalable
+Size=64
+MinSize=25
+MaxSize=512
+
+[status/symbolic]
+Context=Status
+Type=Scalable
+Size=22
+MinSize=8
+MaxSize=512
 
 [places/symbolic]
 Context=Places

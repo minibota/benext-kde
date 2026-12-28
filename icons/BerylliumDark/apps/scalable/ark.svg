@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="amber" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffc96c"/><stop offset=".54" stop-color="#f79a35"/><stop offset="1" stop-color="#ce5a0e"/></linearGradient>
+    <linearGradient id="sun" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#ffec70"/><stop offset=".54" stop-color="#ffbd1e"/><stop offset="1" stop-color="#f27b09"/></linearGradient>
+    <linearGradient id="navy" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#455a72"/><stop offset=".54" stop-color="#203149"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    <linearGradient id="steel" x1="30%" y1="0%" x2="46%" y2="100%"><stop stop-color="#f0f7ff"/><stop offset=".54" stop-color="#bdcde0"/><stop offset="1" stop-color="#7d95ae"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="85" rx="38" ry="6" fill="#062249" opacity=".055"/>
+  <ellipse cx="48" cy="85" rx="31" ry="4" fill="#062249" opacity=".1"/>
+  <path d="M7 21L59 8L89 21V75L37 89L7 75Z" fill="url(#amber)" stroke="#904917" stroke-width="1.5"/>
+  <path d="M7 21L37 34V89L7 75Z" fill="#b96422" stroke="#804016" stroke-width="1.5"/>
+  <path d="M7 21L59 8L89 21L37 34Z" fill="url(#sun)" stroke="#a5561c" stroke-width="1.5"/>
+  <path d="M12 21L59 10L84 21M39 83V36L86 24" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.67"/>
+  <path d="M25 17L41 13L70 26V70L55 74V30Z" fill="url(#navy)" stroke="#5a3f2a" stroke-width="1.5"/>
+  <path d="M59 35H63M63 40H67M59 45H63M63 50H67" fill="none" stroke="#e4f6ff" stroke-width="3"/>
+  <path d="M16 65L27 70" fill="none" stroke="#ffe8a6" stroke-width="4"/>
+  <rect x="55" y="55" width="15" height="21" rx="4" fill="url(#steel)" stroke="#7592b2" stroke-width="1.5"/>
+  <rect x="59" y="64" width="7" height="7" rx="2" fill="url(#navy)"/>
+</svg>
