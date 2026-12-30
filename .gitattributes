@@ -1,1 +1,3 @@
 *.colorscheme whitespace=-blank-at-eof
+# Preserve the final blank line in the official Creative Commons legal code.
+LICENSES/CC-BY-SA-4.0.txt whitespace=-blank-at-eof

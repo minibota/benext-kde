@@ -1,0 +1,33 @@
+version = 1
+
+# See LICENSE.md for the scope of each license. List covered formats explicitly
+# so a new kind of asset needs a licensing decision before reuse lint passes.
+[[annotations]]
+path = [
+    ".gitattributes", ".gitignore",
+    "**/CMakeLists.txt", "**/*.cpp", "**/*.h", "**/*.py", "**/*.sh",
+    "**/*.js", "**/*.qml", "**/*.qml.in", "**/*.html.in",
+    "**/*.colors", "**/*.colorscheme", "**/*.soc", "**/*.json", "**/*.xml",
+    "**/*.theme", "**/*.desktop", "**/*.conf", "**/*.conf.example",
+    "**/defaults", "**/plasmarc",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 BeNext KDE contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = [
+    "**/*.md", "**/*.svg", "**/*.svg.in", "**/*.png", "**/*.jpg",
+    "cursors/BerylliumCursors/cursors/*",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 BeNext KDE contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The extension bundles GPL configuration and CC BY-SA graphics.
+# The two licenses apply to their respective components.
+[[annotations]]
+path = "office/BerylliumIcons.oxt"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 BeNext KDE contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later AND CC-BY-SA-4.0"

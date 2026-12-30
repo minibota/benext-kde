@@ -9,6 +9,9 @@
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
   <a href="#the-icon-collection"><img alt="945 icon designs" src="https://img.shields.io/badge/icon_designs-945-ffcd36?labelColor=263444"></a>
   <a href="https://github.com/minibota/benext-kde/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/minibota/benext-kde?color=1769bc"></a>
+  <br>
+  <a href="LICENSE.md#software-and-configuration"><img alt="Code and configuration licensed under GPL v3 or later" src="https://img.shields.io/badge/code-GPLv3%2B-1769bc?labelColor=263444"></a>
+  <a href="LICENSE.md#artwork-and-documentation"><img alt="Artwork and documentation licensed under CC BY-SA 4.0" src="https://img.shields.io/badge/art%20%26%20docs-CC%20BY--SA%204.0-ffcd36?labelColor=263444"></a>
 
   <p><a href="#install-on-fedora-kde">Install</a> · <a href="#upgrading-from-081">Upgrade</a> · <a href="#set-up-the-panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
 </div>
@@ -102,6 +105,13 @@ The installer keeps [backups](docs/INSTALL.md#restore-previous-settings) under `
 
 ## Contributing
 
-Run `python3 -B -m unittest discover -s tests -v` before submitting a change. Install Node.js to include the panel scripting tests. See [testing and asset generation](docs/TESTS.md) for native and QML tests and [packaging](tools/release/README.md) for the standalone launcher.
+Read the [contribution guide](CONTRIBUTING.md) to report bugs, request icons or submit a pull request. For visual changes, include Light and Dark examples at the same scale with private details removed.
 
-For visual changes, include Light and Dark examples with the Plasma version, display scale and panel height. Use sample data and remove personal information from screenshots and logs.
+[Testing and asset generation](docs/TESTS.md) · [Standalone launcher](tools/release/README.md) · [Open issues](https://github.com/minibota/benext-kde/issues)
+
+## License
+
+- **Software and configuration** use the [GNU General Public License v3 or later](LICENSES/GPL-3.0-or-later.txt).
+- **Original artwork and documentation** use [Creative Commons Attribution-ShareAlike 4.0 International](LICENSES/CC-BY-SA-4.0.txt).
+
+See the [license guide](LICENSE.md) for mixed packages, [REUSE.toml](REUSE.toml) for file-level terms and [attributions](ATTRIBUTIONS.md) for credits, trademarks and a sample attribution.
