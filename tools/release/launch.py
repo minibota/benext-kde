@@ -16,8 +16,13 @@ VERSION = "0.8.3"
 REV = "__REVISION__"
 DIGEST = "__SOURCE_SHA256__"
 SOURCE = "source.zip"
-PACKAGES = ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
+FEDORA = ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
             "kf6-kcoreaddons-devel", "kdecoration-devel", "libksysguard", "ksystemstats", "glib2"]
+DEBIAN = ["build-essential", "cmake", "extra-cmake-modules", "qt6-base-dev",
+          "libkf6coreaddons-dev", "libkdecorations3-dev", "qml6-module-org-kde-ksysguard",
+          "ksystemstats", "libglib2.0-bin"]
+# Only this exit code from install.py --update permits a first installation.
+NOT_INSTALLED = 3
 
 
 def run(cmd, **kwargs):
@@ -46,28 +51,59 @@ def session():
         require(shutil.which(cmd), "Missing Plasma 6 utility: " + cmd)
 
 
-def packages(pkgs):
-    if not pkgs:
-        return
-    require(platform.freedesktop_os_release().get("ID") == "fedora" and
-            shutil.which("dnf") and shutil.which("rpm") and not Path("/run/ostree-booted").exists(),
-            "Automatic dependency installation requires Fedora with DNF. See the README for dependencies.")
-    missing = [p for p in pkgs if sp.run(["rpm", "-q", "--quiet", p]).returncode != 0]
-    if missing:
-        print("Missing Fedora packages:", ", ".join(missing), flush=True)
-        run(["sudo", "dnf", "install", *missing])
+def package_manager():
+    try:
+        distro = platform.freedesktop_os_release().get("ID", "")
+    except OSError:
+        return None
+    if distro == "fedora" and not Path("/run/ostree-booted").exists():
+        return "dnf"
+    if distro in ("debian", "ubuntu"):
+        return "apt-get"
+    return None
 
 
-def missing_fonts():
+def missing_fonts(manager):
+    families = ("Noto Sans", "Noto Sans Mono")
+    packages = (("fonts-noto-core", "fonts-noto-mono") if manager == "apt-get" else
+                ("google-noto-sans-vf-fonts", "google-noto-sans-mono-vf-fonts"))
     if not shutil.which("fc-match"):
-        return ["fontconfig", "google-noto-sans-vf-fonts", "google-noto-sans-mono-vf-fonts"]
-    missing = []
-    for family, package in (("Noto Sans", "google-noto-sans-vf-fonts"),
-                            ("Noto Sans Mono", "google-noto-sans-mono-vf-fonts")):
-        names = output(["fc-match", "-f", "%{family}", family]).split(",")
-        if family not in names:
-            missing.append(package)
-    return missing
+        return ["fontconfig", *packages]
+    return [pkg for family, pkg in zip(families, packages)
+            if family not in output(["fc-match", "-f", "%{family}", family]).split(",")]
+
+
+def installed(manager, package):
+    if manager == "dnf":
+        return sp.run(["rpm", "-q", "--quiet", package]).returncode == 0
+    status = sp.run(["dpkg-query", "-W", "-f=${db:Status-Status}", package],
+                    text=True, capture_output=True)
+    return status.returncode == 0 and status.stdout.strip() == "installed"
+
+
+def dependencies(*, fonts_only=False, dry_run=False):
+    manager = package_manager()
+    if manager is None:
+        print("Use your distribution's packages for Qt 6, KDecoration3, Plasma and Noto fonts. "
+              "See docs/INSTALL.md. Automatic dependency installation is unavailable.")
+        if not dry_run:
+            require(not missing_fonts(None), "Install Fontconfig, Noto Sans and Noto Sans Mono first.")
+            if not fonts_only:
+                require(shutil.which("cmake"), "Install CMake and the native build dependencies first.")
+        return
+    required = [] if fonts_only else (DEBIAN if manager == "apt-get" else FEDORA)
+    packages = required + missing_fonts(manager)
+    if dry_run:
+        print(f"Packages to check with {manager}:", " ".join(packages))
+        return
+    query = "rpm" if manager == "dnf" else "dpkg-query"
+    require(shutil.which(query), f"Missing package query tool: {query}")
+    missing = [pkg for pkg in packages if not installed(manager, pkg)]
+    if missing:
+        require(shutil.which(manager) and shutil.which("sudo"),
+                "Install these missing packages first: " + " ".join(missing))
+        print("Missing packages:", ", ".join(missing), flush=True)
+        run(["sudo", manager, "install", *missing])
 
 
 def payload():
@@ -108,6 +144,25 @@ def installer(repo, *args):
     run([sys.executable, "-E", "-s", "-B", "install.py", *args], cwd=repo)
 
 
+def install_or_update(repo, *, update_only=False, dry_run=False):
+    preview = ["--dry-run"] if dry_run else []
+    try:
+        installer(repo, "--update", *preview)
+        return
+    except sp.CalledProcessError as error:
+        # Never reset the desktop in response to an update error.
+        if error.returncode != NOT_INSTALLED:
+            raise
+        require(not update_only, "No BeNext desktop installation found. Run without --update to install.")
+    print("First installation of BeNext KDE.", flush=True)
+    dependencies(dry_run=dry_run)
+    if dry_run:
+        installer(repo, "Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")
+    else:
+        appearance(repo)
+        panels(repo)
+
+
 def appearance(repo):
     installer(repo, "Light", "--apply", "--fonts", "--office", "--dry-run")
     installer(repo, "Light", "--apply", "--fonts", "--office")
@@ -131,12 +186,14 @@ def panels(repo, merge=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description=f"BeNext KDE {VERSION} for Fedora KDE. By default, install both variants, "
-                    "activate Light with Noto fonts, match LibreOffice and apply the two-panel layout.", allow_abbrev=False)
+        description=f"BeNext KDE {VERSION} for KDE Plasma 6. Update an existing installation in place. On first install, "
+                    "install both variants, activate Light with Noto fonts, match LibreOffice and set up panels.", allow_abbrev=False)
     parser.add_argument("--version", action="version", version=f"BeNext KDE {VERSION} ({REV})")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview fonts alone or with --refresh-panels")
     group = parser.add_mutually_exclusive_group()
-    parser.add_argument("--dry-run", action="store_true", help="Preview installation, UI, Office or login changes")
+    parser.add_argument("--dry-run", action="store_true", help="Preview installation, updates, UI, Office or login changes")
+    group.add_argument("--update", action="store_true",
+                       help="Only update an existing BeNext desktop. Keep customizations and layout")
     group.add_argument("--office", nargs="?", choices=("Light", "Dark", "auto"), const="auto",
                        help="Apply only the LibreOffice theme and icons. Default: follow BeNext")
     group.add_argument("--restore-office", action="store_true", help="Restore only the previous LibreOffice appearance")
@@ -153,8 +210,8 @@ def main():
     group.add_argument("--restore-panels", action="store_true", help="Restore only the saved panel layout")
     args = parser.parse_args()
     if args.dry_run and any(v for k, v in vars(args).items()
-                            if k not in ("dry_run", "refresh_ui", "office", "restore_office", "login")):
-        parser.error("Use --dry-run alone or with --refresh-ui, --office, --restore-office or --login.")
+                            if k not in ("dry_run", "update", "refresh_ui", "office", "restore_office", "login")):
+        parser.error("Use --dry-run alone or with --update, --refresh-ui, --office, --restore-office or --login.")
     if args.fonts and any(v for k, v in vars(args).items() if k not in ("fonts", "refresh_panels")):
         parser.error("Use --fonts on its own or with --refresh-panels.")
     if not args.dry_run:
@@ -174,9 +231,6 @@ def main():
             installer(repo, "--refresh-ui", *preview)
         elif args.restore_panel_fonts:
             installer(repo, "--restore-panel-fonts")
-        elif args.dry_run:
-            installer(repo, "Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")
-            print("Fedora packages for BeNext:", " ".join(PACKAGES))
         elif args.switch:
             installer(repo, "--switch", args.switch, "--office")
         elif args.restore_fonts:
@@ -184,7 +238,7 @@ def main():
         elif args.refresh_panels or args.fonts:
             flags = ["--refresh-panels"] if args.refresh_panels else []
             if args.fonts:
-                packages(missing_fonts())
+                dependencies(fonts_only=True)
                 flags.append("--fonts")
             installer(repo, *flags)
         elif args.restore or args.restore_panels:
@@ -192,9 +246,7 @@ def main():
         elif args.panels or args.merge_panels:
             panels(repo, args.merge_panels)
         else:
-            packages(PACKAGES + missing_fonts())
-            appearance(repo)
-            panels(repo)
+            install_or_update(repo, update_only=args.update, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":

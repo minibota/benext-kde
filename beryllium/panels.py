@@ -70,10 +70,12 @@ function restore(state) {
 
 // Upgrade the original 0.8.1 launcher in place. Never replace a custom
 // launcher or touch its favorites, shortcuts, panel ID or neighboring widgets.
-function refreshLauncher() {
+function refreshLauncher(state) {
     var lower = panels().filter(function (p) { return p.screen === 0 && p.location === "bottom" })
     if (lower.length !== 1 || lower[0].type !== "org.kde.panel" || lower[0].locked)
         return {launcher: "No single unlocked bottom panel found. Launcher unchanged."}
+    if (state.owner && berylliumOwner(lower[0]) !== state.owner)
+        return {launcher: "Keeping the existing panel's launcher."}
     var items = lower[0].widgets().filter(function (w) { return w.type === "org.kde.plasma.kickoff" })
     if (items.length !== 1) return {launcher: "No unique Kickoff widget found. Launcher unchanged."}
     var item = items[0], config = berylliumBars.bottom.widgets[0][1]
@@ -101,7 +103,7 @@ function refreshLauncher() {
 
 function manage(op, state) {
     if (locked) throw new Error("Plasma widgets are locked.")
-    if (op === "refresh") return refreshLauncher()
+    if (op === "refresh") return refreshLauncher(state)
     if (op === "plan-merge") return mergePlan().plan
     if (op === "merge") return mergePanels(state)
     if (op === "restore" && state.version === 3) return restoreMerge(state)
@@ -229,12 +231,25 @@ def _locked(directory):
         os.close(fd)
 
 
-def refresh(state, dry_run=False):
+def owned_bottom(state):
+    """Only migrate settings on a bottom panel that BeNext actually created."""
+    path = state / "panels.json"
+    if path.is_symlink() or not path.is_file():
+        return None
+    snapshot = _validate(json.loads(path.read_text(encoding="utf-8")))
+    if snapshot.get("version") == 2 and not snapshot["reuse"] and snapshot["created"]:
+        return {**snapshot["created"][0], "owner": snapshot["owner"]}
+    if "version" not in snapshot and snapshot["created"]:
+        return {**snapshot["created"], "owner": snapshot["owner"]}
+    return None
+
+
+def refresh(state, dry_run=False, *, owner=None):
     if dry_run:
         print("Dry run: update the original BeNext launcher in place. Keep existing panels and custom launchers.")
         return
     with _locked(state):
-        result = _call("refresh", {})
+        result = _call("refresh", {"owner": owner} if owner else {})
         if not isinstance(result.get("launcher"), str):
             raise ValueError("Plasma did not confirm the launcher settings.")
         print(result["launcher"])

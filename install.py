@@ -15,9 +15,9 @@ import sys
 import tempfile
 import zipfile
 
-from beryllium import audit, fonts, office, panels, panel_fonts, wallpaper
+from beryllium import audit, fonts, office, panels, panel_fonts, upgrade, wallpaper
 from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, panel_assets, icon_assets, window_controls, cursor_links,
-                                  detect_login, login_plan, publish_login)
+                                  detect_login, login_plan, publish_login, unsafe_parent)
 
 PLUGIN = "org.minibota.beryllium"
 PLUGIN_FILE = PLUGIN + ".so"
@@ -62,14 +62,21 @@ def matches(path, content):
         return False
 
 
-def plan_assets(data, *, icons_only=False, subset=None):
+def plan_assets(data, *, icons_only=False, subset=None, preserve=None):
     # Only replace known unmodified files from the previous releases.
     previous = json.loads((SOURCE / "beryllium/previous.json").read_text())
     pending = {}
+    unsafe = {}
     if subset is None:
         subset = icon_assets(data) if icons_only else assets(data)
     for path, content in subset:
         old_hash = None
+        if preserve is not None:
+            if path.parent not in unsafe:
+                unsafe[path.parent] = unsafe_parent(data, path)
+            if unsafe[path.parent] or path.is_symlink() or (path.exists() and not path.is_file()):
+                preserve.add(path)
+                continue
         if path.is_symlink() or (path.exists() and not path.is_file()):
             raise ValueError(f"Invalid destination for a file: {path}")
         if path.exists():
@@ -77,6 +84,9 @@ def plan_assets(data, *, icons_only=False, subset=None):
                 continue
             old_hash = hashlib.sha256(path.read_bytes()).hexdigest()
             if old_hash not in previous.get(path.relative_to(data).as_posix(), []):
+                if preserve is not None:
+                    preserve.add(path)
+                    continue
                 raise ValueError(f"Local changes detected in {path}. Back up the file and move it aside before retrying.")
         pending[path] = (content, old_hash)
     return pending
@@ -151,7 +161,7 @@ def deploy_plugin(source, target, replace):
     print("Plugin installed:", target)
 
 
-def build_plugins(replace, dry_run):
+def build_plugins(replace, dry_run, *, managed=None):
     if dry_run:
         print("Dry run: CMake would build the BeNext plugins as your current user.")
         for name, folder in DESTINATIONS.items():
@@ -165,9 +175,19 @@ def build_plugins(replace, dry_run):
         run(["cmake", "--build", build, "--target", "beryllium", "berylliumstyle", "--parallel", "2"])
         run(["cmake", "--install", build], env={**os.environ, "DESTDIR": str(stage)})
         plugins = [staged_plugin(stage, name) for name in DESTINATIONS]
+        if managed is not None:
+            # A user record can identify a previous build, never select a system path.
+            for src, dst in plugins:
+                if (dst.is_symlink() or not dst.is_file()
+                        or hashlib.sha256(dst.read_bytes()).hexdigest() != managed[dst.name]):
+                    raise ValueError(f"Unverified or modified native plugin at {dst}. Keeping both plugins.")
+            replace = True
         todo = [(src, dst) for src, dst in plugins if check_plugin(src, dst, replace)]
         for src, dst in todo:
             deploy_plugin(src, dst, replace)
+        receipt = {src.name: hashlib.sha256(src.read_bytes()).hexdigest() for src, _ in plugins}
+        receipt["source"] = upgrade.native_source()
+        wallpaper.write_backup(backup_path().with_name("native.json"), receipt)
 
 
 def reconfigure():
@@ -298,6 +318,86 @@ def refresh_ui(data, dry_run):
     panel_fonts.apply(backup_path().parent, dry_run=dry_run)
 
 
+def update_plugins(state, dry_run):
+    receipt = upgrade.native_receipt(state, DESTINATIONS)
+    if not receipt:
+        print("No managed native plugin record. Leaving legacy or user-only installations in place.")
+    elif receipt["source"] == upgrade.native_source():
+        print("Native plugin sources unchanged. No rebuild needed.")
+    else:
+        build_plugins(False, dry_run, managed=receipt)
+
+
+def update_panels(state, active, dry_run):
+    bottom = panels.owned_bottom(state)
+    if bottom:
+        panels.refresh(state, dry_run=dry_run, owner=bottom["owner"])
+    if active:
+        panel_fonts.apply(state, dry_run=dry_run, preserve=True, bottom=bottom)
+
+
+def update_login(dry_run):
+    manager = detect_login()
+    if not manager:
+        print("No supported display manager detected. Login assets unchanged.")
+        return
+    files = login_plan(manager, preserve=True)
+    if files:
+        publish_login(manager, files, dry_run)
+    else:
+        print(f"No new login assets needed for {manager}.")
+
+
+def update(data, dry_run):
+    """Refresh a desktop in place without reapplying a global theme or a layout."""
+    state = backup_path().parent
+    if not upgrade.installed(data, state):
+        # Reserved for the launcher. Every other failure must stop automatic setup.
+        print("No installed BeNext desktop detected.")
+        raise SystemExit(3)
+    kept = set()
+    pending = plan_assets(data, preserve=kept)
+    links = list(cursor_links(data, preserve=kept))
+    print("Dry run." if dry_run else "Update.", len(pending), "asset changes,", len(links),
+          "new cursor aliases,", len(kept), "custom or linked paths preserved.")
+    for path in sorted(kept)[:12]:
+        print("Keeping", path)
+    if not dry_run:
+        publish_assets(pending)
+        for path, target in links:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(target)
+        for theme in ("Beryllium", "BerylliumDark"):
+            directory = data / "icons" / theme
+            if any(path.is_relative_to(directory) for path in pending):
+                os.utime(directory, follow_symlinks=False)
+
+    try:
+        active = office.desktop_variant(fallback=False)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Could not read the active color scheme: {error}", file=sys.stderr)
+        active = None
+    print("Current BeNext variant:", active or "inactive", "(unchanged)")
+    extension = data / "beryllium/office/BerylliumIcons.oxt"
+    if extension in kept:
+        print("Keeping the local Office extension. Skipping automatic registration.")
+    else:
+        office.register(SOURCE / "office/BerylliumIcons.oxt", state, active,
+                        dry_run=dry_run, optional=True, preserve=True)
+
+    # Optional integrations have independent prerequisites. A locked panel, for
+    # example, must not prevent the remaining components from being updated.
+    for name, action, args in (("Plasma panels", update_panels, (state, active)),
+                               ("Native plugins", update_plugins, (state,)),
+                               ("Login assets", update_login, ())):
+        try:
+            action(*args, dry_run=dry_run)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"{name} update incomplete: {error}", file=sys.stderr)
+    if not dry_run:
+        print("Desktop assets updated. Reopen applications and sign out and back in to reload Plasma.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES,
@@ -306,6 +406,8 @@ def main():
     parser.add_argument("--restore", action="store_true", help="Restore the previous appearance and any saved panel layout")
     parser.add_argument("--apply", action="store_true", help="Apply the desktop theme and, if installed, the window decoration")
     parser.add_argument("--dry-run", action="store_true", help="Show planned actions without building, copying or applying anything")
+    parser.add_argument("--update", action="store_true",
+                        help="Update an installed desktop in place and preserve local customizations")
     parser.add_argument("--layout", action="store_true", help="Set up Workspaces and Pulse at the top, tasks and the system tray at the bottom")
     parser.add_argument("--merge-panels", action="store_true",
                         help="With --layout, add missing widgets to an existing top panel and preserve the bottom panel")
@@ -335,7 +437,7 @@ def main():
     icons.add_argument("--audit-icons", action="store_true",
                        help="Check icon coverage for local launchers without installing anything")
     args = parser.parse_args()
-    for option in ("refresh_ui", "restore_panel_fonts", "restore_office", "login_only"):
+    for option in ("update", "refresh_ui", "restore_panel_fonts", "restore_office", "login_only"):
         if getattr(args, option) and any(v for k, v in vars(args).items() if k not in (option, "dry_run")):
             parser.error("Use --" + option.replace("_", "-") + " on its own or with --dry-run.")
     if args.merge_panels and not args.layout:
@@ -365,6 +467,9 @@ def main():
         parser.error("Run the installer as your regular user without sudo.")
     try:
         data = data_home()
+        if args.update:
+            update(data, args.dry_run)
+            return
         if args.restore_office:
             office.restore(backup_path().parent, dry_run=args.dry_run)
             return

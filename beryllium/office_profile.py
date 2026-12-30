@@ -80,7 +80,7 @@ def preflight(kind):
     profile = profile_for(kind)
     check_closed(profile)
     # Even unopkg list can update a profile. Check its structure before calling it.
-    _parse(_read(profile / "user/registrymodifications.xcu"))
+    return _parse(_read(profile / "user/registrymodifications.xcu"))[2]
 
 
 def _parse(raw):

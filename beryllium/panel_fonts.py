@@ -16,11 +16,12 @@ DEFAULT = {"fontFamily": "", "fontStyleName": "", "fontWeight": 50, "fontSize": 
 CLOCK = {"fontFamily": "Noto Sans", "fontStyleName": "Condensed Medium", "fontWeight": 500,
          "fontSize": 48, "italicText": False, "autoFontAndSize": False}
 BACKUP = "panel-fonts.json"
+RESTORED = "panel-fonts-restored"
 
 # Only Plasma writes its running applet configuration. Limit both the widget
 # identity and keys, including on restore. Ignore other panels and displays.
 _SCRIPT = """
-(function (defaults, target) {
+(function (defaults, target, owner) {
     var values = {}, widgets = {}
     function read(w) {
         var config = {}
@@ -32,6 +33,10 @@ _SCRIPT = """
     try {
         panels().forEach(function (p) {
             if (p.screen !== 0 || p.location !== "bottom" || p.type !== "org.kde.panel") return
+            if (owner) {
+                p.currentConfigGroup = ["Beryllium"]
+                if (p.readConfig("Owner", "") !== owner) return
+            }
             p.widgets().forEach(function (w) {
                 if (w.type !== "org.kde.plasma.digitalclock") return
                 var id = p.id + ":" + w.id
@@ -58,7 +63,7 @@ _SCRIPT = """
     } catch (e) {
         print(JSON.stringify({error: e.message || String(e)}))
     }
-})(%s, %s)
+})(%s, %s, %s)
 """
 
 
@@ -74,9 +79,9 @@ def _valid_clocks(clocks, *, backup=False):
         and 0 <= config["fontWeight"] <= 1000 for key, config in clocks.items())
 
 
-def _clocks(target=None):
+def _clocks(target=None, *, owner=None):
     try:
-        result = panels.evaluate(_SCRIPT % (json.dumps(DEFAULT), json.dumps(target)))
+        result = panels.evaluate(_SCRIPT % (json.dumps(DEFAULT), json.dumps(target), json.dumps(owner)))
     except (OSError, ValueError, SyntaxError, TypeError, subprocess.SubprocessError) as err:
         raise ValueError("Could not reach Plasma Shell. Run this in the Plasma desktop session.") from err
     if isinstance(result, dict) and "error" in result:
@@ -98,11 +103,17 @@ def _validate(data):
     return data
 
 
-def apply(state, *, restore=False, dry_run=False):
+def apply(state, *, restore=False, dry_run=False, preserve=False, bottom=None):
     path = state / BACKUP
+    if preserve and (state / RESTORED).exists() and not path.exists():
+        print("Keeping the restored Plasma and clock fonts.")
+        return
     if restore and not path.exists() and not path.is_symlink():
         return
     if dry_run:
+        if preserve:
+            print("Dry run: migrate default BeNext task and clock fonts. Keep manual font choices.")
+            return
         print("Dry run: restore the Plasma and clock fonts." if restore else
               "Dry run: Noto Sans Semibold 11 pt for Plasma and Noto Sans Condensed Medium "
               f"up to {CLOCK['fontSize']} pt for the primary bottom clock.")
@@ -117,7 +128,14 @@ def apply(state, *, restore=False, dry_run=False):
             fonts._check_families(("Noto Sans",))
         local = dict(os.environ, XDG_CONFIG_DIRS=empty)
         before = fonts._read(local, ["shell"])["shell"]
-        clocks = _clocks()
+        owner = bottom["owner"] if preserve and bottom else None
+        clocks = _clocks(owner=owner)
+        shell = saved["shell"] if restore else SHELL
+        if preserve:
+            # Do not replace an explicit shell override or a customized inherited font.
+            if (saved or before is not None or not (state / "fonts.json").is_file()
+                    or fonts._read(local, ["font"])["font"] != fonts.FONTS["font"]):
+                shell = before
         if not saved:
             saved = {"version": 1, "shell": before, "clocks": {}}
         snapshots = saved["clocks"]
@@ -131,15 +149,24 @@ def apply(state, *, restore=False, dry_run=False):
                 # Upgrade the old BeNext preset, but respect manual edits on subsequent runs.
                 old_preset = (current["fontFamily"] == "Noto Sans" and current["fontSize"] == 13
                               and current["fontWeight"] == 600 and not current["italicText"])
+                if preserve:
+                    bar, widget = map(int, key.split(":"))
+                    original = (bottom and bar == bottom["id"] and widget in bottom["widgets"]
+                                and key not in snapshots and current == DEFAULT)
+                    legacy = old_preset and key in snapshots and "fontStyleName" not in snapshots[key]
+                    if not (original or legacy):
+                        continue
                 if key in snapshots and not current["autoFontAndSize"] and not old_preset:
                     continue
                 target[key] = preset
                 if key not in snapshots or "fontStyleName" not in snapshots[key]:
                     snapshots[key] = {**current, **snapshots.get(key, {})}
                     save_backup = True
+            if preserve and shell == before and not target:
+                print("Plasma and clock fonts unchanged.")
+                return
             if save_backup:
                 write_backup(path, _validate(saved))
-        shell = saved["shell"] if restore else SHELL
         original = {key: clocks[key] for key in target}
         updating_clocks = False
         try:
@@ -149,24 +176,25 @@ def apply(state, *, restore=False, dry_run=False):
                     raise ValueError("Plasma could not confirm its font setting.")
             if target != original:
                 updating_clocks = True
-                _clocks(target)
+                _clocks(target, owner=owner)
         except (OSError, ValueError, subprocess.SubprocessError):
             if shell != before:
                 fonts._write("shell", before, local)
             if updating_clocks:
-                _clocks(original)
+                _clocks(original, owner=owner)
             raise
         if restore:
             missing = saved["clocks"].keys() - clocks.keys()
             if missing:
                 print("Some saved clocks are no longer on the primary bottom panel. Backup retained at", path)
             else:
+                write_backup(state / RESTORED, True)
                 path.unlink()
         fonts._refresh()
         if restore:
             print("Previous Plasma font restored. Digital clocks restored:", len(target))
         else:
-            print("Plasma: Noto Sans Semibold 11 pt.")
+            print("Plasma: Noto Sans Semibold 11 pt." if shell == SHELL else "Kept the current Plasma font.")
             if target:
                 print(f"Bottom clocks set to Noto Sans Condensed Medium, up to {CLOCK['fontSize']} pt:", len(target))
             if clocks.keys() - target.keys():

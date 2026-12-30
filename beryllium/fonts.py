@@ -44,8 +44,7 @@ def _check_families(families=("Noto Sans", "Noto Sans Mono")):
         if family.casefold() not in {name.strip().casefold() for name in names.split(",")}:
             missing.append(family)
     if missing:
-        raise ValueError("Missing fonts: " + ", ".join(missing) + ". On Fedora, run "
-                         "sudo dnf install google-noto-sans-vf-fonts google-noto-sans-mono-vf-fonts")
+        raise ValueError("Missing fonts: " + ", ".join(missing) + ". See docs/INSTALL.md for Noto packages.")
 
 
 def _args(key):

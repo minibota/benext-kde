@@ -80,6 +80,10 @@ class Desktop(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "different login asset"):
                         r.login_plan(manager)
                     self.assertEqual(metadata.read_bytes(), changed)
+                    missing, data = next((p, d) for p, d in files if p.suffix == ".jpg")
+                    missing.unlink()
+                    self.assertEqual(r.login_plan(manager, preserve=True), [(missing, data)])
+                    self.assertEqual(metadata.read_bytes(), changed)
 
     def test_backups_survive_switch_and_partial_restore(self):
         with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="test"), \

@@ -31,25 +31,32 @@ class Launcher(unittest.TestCase):
         self.enterContext(redirect_stdout(io.StringIO()))
         self.enterContext(redirect_stderr(io.StringIO()))
 
-    def check_mode(self, argv, expected, *, full=False):
+    def check_mode(self, argv, expected, *, fresh=False):
         with patch.object(sys, "argv", ["BeNext.pyz", *argv]), patch.object(os, "geteuid", return_value=1000), \
              patch.object(launch, "payload", return_value=b"data"), \
              patch.object(launch, "unpack", return_value=self.root), \
-             patch.object(launch, "session") as session, patch.object(launch, "packages") as packages, \
-             patch.object(launch, "missing_fonts", return_value=["test-fonts"]), \
+             patch.object(launch, "session") as session, patch.object(launch, "dependencies") as deps, \
              patch.object(launch, "installer") as installer, \
              patch.object(launch, "output", side_effect=["BerylliumLight", "org.minibota.beryllium"]):
+            if fresh:
+                installer.side_effect = [sp.CalledProcessError(3, "install.py")] + [None] * (len(expected) - 1)
             launch.main()
             self.assertEqual(installer.call_args_list, [call(self.root, *args) for args in expected])
             self.assertEqual(session.call_count, int(not set(argv).intersection({"--dry-run", "--office", "--restore-office", "--login"})))
-            if full or "--fonts" in argv:
-                packages.assert_called_once_with((launch.PACKAGES if full else []) + ["test-fonts"])
+            if fresh:
+                deps.assert_called_once_with(dry_run="--dry-run" in argv)
+            elif "--fonts" in argv:
+                deps.assert_called_once_with(fonts_only=True)
             else:
-                packages.assert_not_called()
+                deps.assert_not_called()
 
     def test_modes(self):
         default = [("Light", "--apply", "--fonts", "--office", "--dry-run"), ("Light", "--apply", "--fonts", "--office"), ("--layout",)]
-        self.check_mode([], default, full=True)
+        self.check_mode([], [("--update",), *default], fresh=True)
+        self.check_mode([], [("--update",)])
+        self.check_mode(["--update"], [("--update",)])
+        self.check_mode(["--update", "--dry-run"], [("--update", "--dry-run")])
+        self.check_mode(["--dry-run"], [("--update", "--dry-run")])
         for variant in ("Light", "Dark"):
             self.check_mode(["--switch", variant], [("--switch", variant, "--office")])
             self.check_mode(["--office", variant], [("--office", variant)])
@@ -69,10 +76,49 @@ class Launcher(unittest.TestCase):
         self.check_mode(["--panels"], [("--layout",)])
         self.check_mode(["--restore-panels"], [("--restore-layout",)])
         self.check_mode(["--restore"], [("--restore",)])
-        self.check_mode(["--dry-run"], [("Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")])
+        self.check_mode(["--dry-run"], [("--update", "--dry-run"),
+                                         ("Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")],
+                        fresh=True)
+
+    def test_failed_or_explicit_update_never_installs(self):
+        for code, explicit in [(1, False), (2, False), (3, True), (1, True)]:
+            with patch.object(launch, "installer", side_effect=sp.CalledProcessError(code, "update")) as run, \
+                 patch.object(launch, "dependencies") as deps, self.assertRaises((RuntimeError, sp.CalledProcessError)):
+                try:
+                    launch.install_or_update(self.root, update_only=explicit)
+                finally:
+                    run.assert_called_once_with(self.root, "--update")
+                    deps.assert_not_called()
+
+    def test_dependencies_by_distribution(self):
+        for distro, manager, compiler, font in (
+                ("fedora", "dnf", "gcc-c++", "google-noto-sans-mono-vf-fonts"),
+                ("debian", "apt-get", "build-essential", "fonts-noto-mono"),
+                ("ubuntu", "apt-get", "build-essential", "fonts-noto-mono")):
+            with self.subTest(distro=distro), \
+                    patch.object(launch.platform, "freedesktop_os_release", return_value={"ID": distro}), \
+                    patch.object(launch.shutil, "which", return_value="/usr/bin/test"), \
+                    patch.object(launch, "output", return_value="Noto Sans"), \
+                    patch.object(launch, "installed", side_effect=lambda _, p: p not in (compiler, font)), \
+                    patch.object(launch, "run") as run:
+                launch.dependencies(dry_run=True)
+                run.assert_not_called()
+                launch.dependencies()
+                run.assert_called_once_with(["sudo", manager, "install", compiler, font])
+        with patch.object(launch, "package_manager", return_value=None), \
+                patch.object(launch, "missing_fonts", return_value=[]), \
+                patch.object(launch.shutil, "which", return_value="cmake"), patch.object(launch, "run") as run:
+            launch.dependencies()
+            run.assert_not_called()
+
+    def test_debian_query_requires_installed_status(self):
+        for state in ("installed", "unpacked", "config-files", ""):
+            with patch.object(sp, "run", return_value=sp.CompletedProcess([], 0, stdout=state)):
+                self.assertEqual(launch.installed("apt-get", "cmake"), state == "installed")
 
     def test_options_are_exclusive_and_explicit(self):
-        for argv in (["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"], ["--office", "Classic"],
+        for argv in (["--update", "--switch", "Dark"], ["--update", "--fonts"], ["--update", "--office"],
+                     ["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"], ["--office", "Classic"],
                      ["--login", "--office"], ["--restore-office", "--office"], ["--office", "--fonts"],
                      ["--refresh-ui", "--fonts"], ["--dry-run", "--restore-panel-fonts"],
                      ["--switch", "Dark", "--fonts"], ["--panels", "--restore"]):
@@ -121,7 +167,8 @@ class Launcher(unittest.TestCase):
         for name in ("launch.py", "pack.sh"):
             shutil.copyfile(HERE / name, scripts / name)
         (repo / "CMakeLists.txt").write_text(f"project(BeNext VERSION {launch.VERSION} LANGUAGES CXX)\n")
-        (repo / "install.py").write_text('import sys\nprint("stub", *sys.argv[1:])\n')
+        (repo / "install.py").write_text('import sys\nprint("stub", *sys.argv[1:])\n'
+                                        'if "--update" in sys.argv: sys.exit(3)\n')
         (repo / "file.bin").write_bytes(b"\x00\x01\xff")
         git("add", "-A")
         git("commit", "-qm", "Release")

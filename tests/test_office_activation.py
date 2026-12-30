@@ -72,6 +72,27 @@ class Activation(unittest.TestCase):
         self.assertIn(b'oor:type="xs:string"', self.path.read_bytes())
         self.assertIn(b"&#13;", self.path.read_bytes())
 
+    def test_update_preserves_independent_appearance_and_explicit_restore(self):
+        office.register(self.oxt, self.state, "Dark", preserve=True)
+        dark = self.path.read_bytes()
+        backup = self.backup.read_bytes()
+        office.register(self.oxt, self.state, "Light", preserve=True)
+        self.assertEqual(self.path.read_bytes(), dark)
+        self.assertEqual(self.backup.read_bytes(), backup)
+        office.restore(self.state)
+        original = self.path.read_bytes()
+        office.register(self.oxt, self.state, "Light", preserve=True)
+        self.assertEqual(original, self.path.read_bytes())
+        self.assertFalse(self.backup.exists())
+
+    def test_update_does_not_replace_a_custom_icon_set_on_first_run(self):
+        raw = profile.EMPTY.replace(b"</oor:items>", b'''<item oor:path="/org.openoffice.Office.Common/Misc">
+<prop oor:name="SymbolStyle" oor:op="fuse"><value>custom</value></prop></item></oor:items>''')
+        self.path.write_bytes(raw)
+        office.register(self.oxt, self.state, "Light", preserve=True)
+        self.assertEqual(raw, self.path.read_bytes())
+        self.assertFalse(self.backup.exists())
+
     def test_no_write_on_dry_run_or_missing_unsupported_install(self):
         office.register(self.oxt, self.state, "Light", dry_run=True)
         for app in (None, office.Installation("native", (24, 8), "unopkg"),

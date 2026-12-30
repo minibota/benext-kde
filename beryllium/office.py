@@ -12,6 +12,7 @@ from .panels import _locked
 IDENTIFIER = "org.minibota.beryllium.office"
 VERSION = "0.8.3"
 FLATPAK = "org.libreoffice.LibreOffice"
+RESTORED = "libreoffice-restored"
 
 
 def _run(*cmd):
@@ -83,7 +84,7 @@ def detect(kind=None):
     return None
 
 
-def desktop_variant():
+def desktop_variant(*, fallback=True):
     reader = shutil.which("kreadconfig6")
     if reader:
         scheme = _run(reader, "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme").strip()
@@ -91,6 +92,8 @@ def desktop_variant():
             return "Dark"
         if scheme.replace(" ", "") in ("BerylliumLight", "BeNextLight"):
             return "Light"
+    if not fallback:
+        return None
     print("Could not identify an active BeNext color scheme. Using Light.")
     return "Light"
 
@@ -122,11 +125,12 @@ def _install(app, extension):
         raise ValueError("unopkg did not confirm BeNext registration. Check Tools → Extensions.")
 
 
-def register(extension, state, variant=None, *, dry_run=False, optional=False):
+def register(extension, state, variant=None, *, dry_run=False, optional=False, preserve=False):
     """Skip unavailable Office integrations during a desktop install or switch."""
     app = None
     try:
-        variant = variant or desktop_variant()
+        if variant is None and not preserve:
+            variant = desktop_variant()
         saved = profile.backup(state / profile.BACKUP)
         app = detect(saved["kind"] if saved else None)
         if not app:
@@ -137,13 +141,24 @@ def register(extension, state, variant=None, *, dry_run=False, optional=False):
             raise ValueError("BeNext requires LibreOffice 25.2 or later.")
         if not app.tool:
             raise ValueError("Could not find unopkg for this LibreOffice installation.")
-        settings = profile.preferences(variant, app.version)
+        settings = profile.preferences(variant, app.version) if variant else None
+        if dry_run and preserve:
+            print("Dry run: check the BeNext extension. Keep existing LibreOffice appearance choices.")
+            return
         if dry_run:
             print(f"Dry run: register BeNext and select BeNext {variant} with {settings['SymbolStyle']} icons.")
             return
         with _locked(state):
-            profile.preflight(app.kind)
+            current = profile.preflight(app.kind)
+            if preserve and not settings and not saved and not _package(app):
+                print("LibreOffice unchanged. No active BeNext desktop or registered extension.")
+                return
             _install(app, extension)
+            # Keep independent choices, including a different Light/Dark variant.
+            if preserve and (not settings or saved or (state / RESTORED).exists()
+                             or any(v is not None for v in current.values())):
+                print("LibreOffice extension checked. Kept the existing appearance and icons.")
+                return
             profile.apply(state, app.kind, settings)
         print(f"LibreOffice: BeNext {variant} and {settings['SymbolStyle']} icons selected.")
     except (ValueError, OSError, subprocess.SubprocessError) as error:
@@ -152,7 +167,8 @@ def register(extension, state, variant=None, *, dry_run=False, optional=False):
             raise ValueError(message) from error
         print(message)
         if app and app.version >= (25, 2):
-            print(f"To retry, close LibreOffice and run the installer with --office {variant}.")
+            retry = "--update" if preserve else f"--office {variant}"
+            print(f"To retry, close LibreOffice and run the installer with {retry}.")
 
 
 def restore(state, *, dry_run=False):
@@ -166,4 +182,5 @@ def restore(state, *, dry_run=False):
         return
     with _locked(state):
         profile.apply(state, saved["kind"], saved["values"], restore=True)
+        profile.write_backup(state / RESTORED, True)
     print("Restored previous LibreOffice preferences. The extension remains installed.")

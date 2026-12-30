@@ -4,10 +4,10 @@
   <p><strong>A BeOS-inspired desktop for KDE Plasma 6.</strong><br>
   Yellow window tabs, blue folders and two panels that keep your work in view.</p>
 
-  <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest BeNext.pyz installer for Fedora KDE"></a></p>
+  <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest stable BeNext.pyz installer"></a></p>
 
   <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 0.8.3" src="https://img.shields.io/badge/BeNext-0.8.3-ffcd36?labelColor=263444"></a>
-  <a href="#install-on-fedora-kde"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
+  <a href="#install-on-kde-plasma"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
   <a href="#the-icon-collection"><img alt="945 icon designs" src="https://img.shields.io/badge/icon_designs-945-ffcd36?labelColor=263444"></a>
   <a href="https://github.com/minibota/benext-kde/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/minibota/benext-kde?color=1769bc"></a>
@@ -15,7 +15,7 @@
   <a href="LICENSE.md#software-and-configuration"><img alt="Code and configuration licensed under GPL v3 or later" src="https://img.shields.io/badge/code-GPLv3%2B-1769bc?labelColor=263444"></a>
   <a href="LICENSE.md#artwork-and-documentation"><img alt="Artwork and documentation licensed under CC BY-SA 4.0" src="https://img.shields.io/badge/art%20%26%20docs-CC%20BY--SA%204.0-ffcd36?labelColor=263444"></a>
 
-  <p><a href="#install-on-fedora-kde">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
+  <p><a href="#install-on-kde-plasma">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
 </div>
 
 <picture>
@@ -35,32 +35,28 @@ The active window gets a short yellow title tab. The same yellow marks your curr
 
 The [previews](tools/preview/README.md) are rendered with Qt and Plasma components using sample data. KWin controls window placement. You can arrange windows freely or use your own tiling setup.
 
-## Install on Fedora KDE
+## Install on KDE Plasma
 
-Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and [verify the download](tools/release/README.md#verify-the-download). Close LibreOffice and open Konsole in the download folder. Preview the changes, then run the installer as your regular user.
+BeNext targets Linux desktops running **Plasma 6.3 or later** with Qt 6.7+ and KDecoration3. The current launcher can install missing dependencies with DNF on Fedora and APT on Debian and Ubuntu, including Kubuntu. On other distributions, install the [build dependencies](docs/INSTALL.md#requirements) first. A full installation needs a writable `/usr`. For a user-only setup, see [installing from source](docs/INSTALL.md#user-only-installation).
+
+> **Which installer do I have?** The download button points to the latest [stable release](https://github.com/minibota/benext-kde/releases/latest). The published v0.8.3 launcher uses DNF and predates automatic updates. For APT support and one-command updates, [build the launcher from main](tools/release/README.md#build-from-a-commit). Check that `python3 BeNext.pyz --help` lists `--update`.
+
+Close LibreOffice, open Konsole in the download folder and run as your regular user. The first command previews the changes. The second installs or updates BeNext.
 
 ```sh
 python3 BeNext.pyz --dry-run
 python3 BeNext.pyz
 ```
 
-The installer builds the window decoration and Qt widget style, installs both variants, activates **Light** with Noto fonts and sets up the panels. It asks for `sudo` to install missing packages and native plugins. Sign out and back in to reload Plasma.
-
-The launcher also matches [LibreOffice 25.2 or later](office/README.md) to the selected variant when available. [Login screen assets](docs/INSTALL.md#login-screen) are optional and require a separate installation.
-
-The standalone installer targets Fedora KDE with DNF, a writable `/usr` and Plasma 6.3 or later. For a user-only installation, a custom selection of components or a different distribution, see [installing from source](docs/INSTALL.md).
+On first installation, BeNext builds both native plugins, installs Light and Dark, activates **Light** with Noto fonts and sets up the panels. The launcher can also match [LibreOffice 25.2 or later](office/README.md). It requests `sudo` for missing packages and system files. Sign out and back in to reload Plasma.
 
 ## Update an existing installation
 
-Download the latest installer and run the commands you need. These updates keep your current panel layout and leave the native plugins in place.
+Run **`python3 BeNext.pyz`** with a newer launcher. It detects the installed desktop and refreshes the theme, icons, cursors, application resources, panel widgets and supported integrations in one pass. It keeps the active variant, panel layout, custom fonts, wallpaper and locally edited files. To rule out a first installation, run `python3 BeNext.pyz --update`.
 
-| What to update | Command |
-| --- | --- |
-| GTK window buttons, Plasma task labels and bottom clock | `python3 BeNext.pyz --refresh-ui` |
-| Plasma styles, widgets and launcher defaults | `python3 BeNext.pyz --refresh-panels` |
-| LibreOffice colors and icons, with LibreOffice closed | `python3 BeNext.pyz --office` |
+The updater checks LibreOffice and installs missing [login assets](docs/INSTALL.md#login-screen) for the detected display manager. Choosing a login theme remains a separate step in System Settings. Review any skipped files or integrations in the output, reopen GTK applications and sign back in to reload Plasma.
 
-Reopen Firefox and other GTK applications to refresh the icons. Sign out and back in to reload Plasma. For a full rebuild, follow the [source upgrade guide](docs/INSTALL.md#upgrading).
+[Update behavior and individual commands](tools/release/README.md#update-from-a-previous-release) · [Native plugin upgrades](docs/INSTALL.md#upgrading) · [Verify a release download](tools/release/README.md#verify-the-download)
 
 ## Panels
 

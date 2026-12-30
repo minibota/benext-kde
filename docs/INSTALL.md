@@ -1,18 +1,34 @@
 # Install BeNext KDE from source
 
-The [Fedora KDE launcher](../tools/release/README.md#use-the-launcher) bundles the source and handles the default installation. Use `install.py` from a source checkout to select individual components, choose a variant or customize the layout.
+The [standalone launcher](../tools/release/README.md#use-the-launcher) bundles the source and handles the default installation. Use `install.py` from a source checkout to select individual components, choose a variant or customize the layout.
 
 The source installer includes Light and Dark. Light is the default with `--apply`. Run the commands from the repository root in a Plasma session.
 
 **Run Python as your regular user.** A full installation builds the KWin decoration and Qt widget style in a temporary directory. It calls `sudo` to install those two plugins and any requested system-wide login assets. Your personal themes, widgets and application resources go under `$XDG_DATA_HOME`, usually `~/.local/share`.
 
-## Fedora KDE
+## Requirements
 
-The full build targets Plasma 6.3 or later with KDecoration3, Qt 6.7 or later, KF6 CoreAddons, CMake 3.22 or later, Extra CMake Modules and a C++20 compiler. The commands below assume a conventional RPM installation with a writable `/usr`. Keep Breeze installed for fallback icons and Qt controls. The panel installer needs `gdbus`, and Pulse needs the KSysGuard sensor module and KSystemStats.
+The full build targets Plasma 6.3 or later with KDecoration3, Qt 6.7 or later, KF6 CoreAddons, CMake 3.22 or later, Extra CMake Modules and a C++20 compiler. The full installation requires a writable `/usr`. Keep Breeze installed for fallback icons and Qt controls. The panel installer needs `gdbus`, and Pulse needs the KSysGuard sensor module and KSystemStats.
+
+### Fedora KDE
 
 ```sh
 sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel libksysguard ksystemstats glib2
 ```
+
+### Debian and Ubuntu
+
+Use a release with a compatible Plasma stack, such as Debian 13 or Kubuntu 26.04. On Ubuntu, KDE packages may require the Universe repository. The following command assumes you are already running Plasma.
+
+```sh
+sudo apt-get install build-essential cmake extra-cmake-modules qt6-base-dev libkf6coreaddons-dev libkdecorations3-dev qml6-module-org-kde-ksysguard ksystemstats libglib2.0-bin
+```
+
+### Other distributions
+
+Install equivalent packages with your distribution's package manager. Check the Plasma and Qt versions, KDecoration3 headers and Qt plugin paths. BeNext accepts the standard Qt 6 plugin directories under `/usr/lib`, `/usr/lib64` and Debian-style multiarch directories.
+
+## First installation
 
 Preview the operation, then activate Light.
 
@@ -47,6 +63,12 @@ This keeps the current window decoration and application style. Switch variants 
 sudo dnf install google-noto-sans-vf-fonts google-noto-sans-mono-vf-fonts fontconfig
 ```
 
+On Debian and Ubuntu, install the corresponding font packages.
+
+```sh
+sudo apt-get install fonts-noto-core fonts-noto-mono fontconfig
+```
+
 Choose one command based on what you want to update.
 
 | Goal | Command |
@@ -65,6 +87,7 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 
 | Goal | Command |
 | --- | --- |
+| Update an installed desktop in place | `python3 install.py --update` |
 | Install both variants without activating either | `python3 install.py` |
 | Start in Dark with the current wallpaper | `python3 install.py Dark --apply --keep-wallpaper` |
 | Switch without rebuilding | `python3 install.py --switch Light` or `python3 install.py --switch Dark` |
@@ -93,16 +116,23 @@ The installer applies the appearance before the panels. See [panel compatibility
 
 ## Upgrading
 
-To update the UI or LibreOffice while keeping the current panels and native plugins, see [launcher updates](../tools/release/README.md#update-from-a-previous-release). From source, run `python3 install.py --refresh-ui` and, with LibreOffice closed, `python3 install.py --office` separately.
-
-For a full upgrade, use an updated checkout. Review the plugin paths in a dry run before replacing the native plugins. Substitute `Dark` for `Light` to activate Dark.
+Use an updated checkout and close LibreOffice. The [launcher](../tools/release/README.md#update-from-a-previous-release) detects installed desktops automatically. The source installer requires an explicit update request.
 
 ```sh
-python3 install.py Light --dry-run --apply --replace-plugins
-python3 install.py Light --apply --replace-plugins
+python3 install.py --update --dry-run
+python3 install.py --update
 ```
 
-The installer reuses identical files and updates known versions of user assets using the hashes in [previous.json](../beryllium/previous.json). If it encounters a customized file or an unexpected symbolic link, it stops. Back up your changes and inspect the reported path before retrying. Login assets with only a metadata version change stay in place. The installer refuses to overwrite other differences in system login files.
+The updater uses installed Plasma package IDs and versions. It refuses to downgrade or apply fresh settings when it cannot identify an incomplete installation. It installs missing assets, replaces recognized originals using [previous.json](../beryllium/previous.json) and keeps locally edited or linked files. It leaves the original restore records, active application style, color scheme and wallpaper in place.
+
+New native builds record the plugin source and binary hashes under `$XDG_STATE_HOME/beryllium/native.json`. Updates rebuild the pair when their source changes, then check both installed binaries before replacing either. Keep the build dependencies installed. Older builds without a record, modified plugins and user-only setups retain their existing plugins.
+
+If you installed native plugins before recording was available, inspect their paths and back up any custom builds. To replace them explicitly and establish a record, use the commands below. These also refresh user assets and leave appearance settings in place. The explicit installation stops on a user file conflict.
+
+```sh
+python3 install.py --dry-run --replace-plugins
+python3 install.py --replace-plugins
+```
 
 Sign out and back in to reload Plasma. The global themes appear as **BeNext Light** and **BeNext Dark**. Package IDs, plugin names and backup paths retain `beryllium` for compatibility.
 
@@ -137,7 +167,7 @@ python3 install.py --login-only auto
 
 Both commands accept `sddm`, `plasmalogin` or `both` in place of `auto`. An unrecognized manager skips automatic installation. To include login assets in a full source installation, use `python3 install.py --apply --login auto`.
 
-Only missing assets require `sudo` and a writable `/usr`. The installer leaves the service, authentication settings, default session and automatic login unchanged. Select the theme or background separately and click **Apply**. This affects all accounts. Switching your desktop between Light and Dark leaves the sign-in screen unchanged.
+In-place updates also check for missing assets for the detected manager. Only missing assets require `sudo` and a writable `/usr`. The installer leaves the service, authentication settings, default session and automatic login unchanged. Select the theme or background separately and click **Apply**. This affects all accounts. Switching your desktop between Light and Dark leaves the sign-in screen unchanged.
 
 ### SDDM
 
@@ -170,6 +200,7 @@ Use `--apply` for the first activation so the installer can save your previous s
 | `panels.json` | Identifiers and ownership information for [undoing the panel installation](PANELS.md#restore-the-layout). |
 | `libreoffice.json` | Original LibreOffice appearance settings. Close LibreOffice before using `--restore-office` or `--restore`. |
 | `fonts.json` | Font preferences saved when you opted into [Noto](#optional-fonts). Use `--restore-fonts` to restore them separately. |
+| `native.json` | Fingerprints of managed native builds. This record never specifies a system destination. |
 | `panel-fonts.json` | Plasma Shell and primary bottom clock settings saved by `--refresh-ui`. Use `--restore-panel-fonts` to restore them separately. |
 
 ```sh

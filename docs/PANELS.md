@@ -13,7 +13,7 @@ Workspaces follows KWin's virtual desktops. The installer preserves desktop name
 
 ## Install
 
-The [Fedora launcher](../tools/release/README.md#use-the-launcher) requests the standard layout by default. To install the panels separately from the [source checkout](INSTALL.md), run these commands as a regular user in a Plasma 6 session with `gdbus` available.
+The [standalone launcher](../tools/release/README.md#use-the-launcher) requests the standard layout on first installation. An in-place update preserves the existing layout. To install the panels separately from the [source checkout](INSTALL.md), run these commands as a regular user in a Plasma 6 session with `gdbus` available.
 
 ```sh
 python3 install.py --dry-run --layout
@@ -35,6 +35,8 @@ The installer checks the primary display before changing the layout. Side panels
 | `--refresh-panels` | Updates installed BeNext Plasma styles, widgets and the original launcher defaults without rearranging panels. Preserves customized launchers. Sign out and back in to reload Plasma. |
 
 If Plasma editing is locked, required widgets are missing or a layout fails the compatibility checks, the installer stops before adding panels. Use **Edit Mode** to adjust widget order or [place widgets manually](#manual-installation).
+
+An automatic update refreshes the widget files and Plasma artwork. It only migrates the original launcher on a bottom panel created by BeNext. It preserves custom launcher icons, favorites, panel positions, manual clock settings and explicit Plasma font overrides. The commands below let you request the BeNext typography explicitly.
 
 ## Task labels and clock
 

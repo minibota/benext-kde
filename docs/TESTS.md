@@ -4,7 +4,7 @@ The repository includes the generated assets. Only run the [generators](#regener
 
 ## Dependencies
 
-Start with the [Fedora KDE build packages](INSTALL.md#fedora-kde). On Debian 13, the native plugins require `build-essential cmake extra-cmake-modules qt6-base-dev qt6-qpa-plugins libkf6coreaddons-dev libkdecorations3-dev`.
+Start with the [build packages for your distribution](INSTALL.md#requirements). Debian and Ubuntu also need `qt6-qpa-plugins` for offscreen rendering.
 
 - Add KF6 Config and KSvg development packages for frame tests. Node.js enables the JavaScript panel cases in the Python suite.
 - Install GTK 3 and PyGObject for the symbolic window button rendering tests. The launcher tests require Python 3.11 or later, Git and Bash.
@@ -47,8 +47,8 @@ mkdir -p build-qml
 
 ### Installer and launcher
 
-- **Launcher** tests check option forwarding, invalid combinations, archive integrity and reproducible builds from a detached checkout. Follow [Build from a commit](../tools/release/README.md#build-from-a-commit) to test the release artifact.
-- **Updates** cover previous user assets, customized files, Plasma and clock font backups, repeat runs and restoration. Login checks exercise both display managers without installing system files.
+- **Launcher** tests check first installation and update routing, DNF and APT package selection, invalid combinations, archive integrity and reproducible builds from a detached checkout. Follow [Build from a commit](../tools/release/README.md#build-from-a-commit) to test the release artifact.
+- **Updates** cover installation detection, downgrade refusal, custom files and links, native plugin fingerprints, Plasma and clock font backups, repeat runs and restoration. Login checks exercise both display managers without installing system files.
 - **LibreOffice** tests use temporary profiles and simulated extension registration. They cover version-specific preferences, upgrades, locked profiles, disabled extensions and restoration. Use a disposable account for live application checks.
 
 ### Native plugins and Plasma controls

@@ -1,6 +1,6 @@
 # Render BeNext Light and Dark
 
-Generate desktop compositions without installing the plugins or changing the current Plasma session. In addition to the [build dependencies](../../docs/INSTALL.md#fedora-kde), install the Qt SVG and JPEG plugins, Qt 6 Quick Test tools, Plasma Components 3, KSvg and Noto Sans. Set `QMLTESTRUNNER` to the path of Qt 6's `qmltestrunner` if needed.
+Generate desktop compositions without installing the plugins or changing the current Plasma session. In addition to the [build dependencies](../../docs/INSTALL.md#requirements), install the Qt SVG and JPEG plugins, Qt 6 Quick Test tools, Plasma Components 3, KSvg and Noto Sans. Set `QMLTESTRUNNER` to the path of Qt 6's `qmltestrunner` if needed.
 
 Run from the repository root.
 

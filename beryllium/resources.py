@@ -105,15 +105,35 @@ def assets(data):
         yield dest / "cursors" / f.name, f.read_bytes()
 
 
-def cursor_links(data):
+def unsafe_parent(root, path):
+    """Do not follow links inside the destination tree when importing local changes."""
+    for parent in path.parents:
+        if parent == root:
+            return False
+        if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            return True
+    raise ValueError(f"Destination outside the data directory: {path}")
+
+
+def cursor_links(data, *, preserve=None):
     src = SOURCE / "cursors" / CURSOR
     dest = data / "icons" / CURSOR
     # libXcursor may ignore XDG_DATA_HOME and search ~/.icons instead.
     legacy = Path.home() / ".icons" / CURSOR
-    if legacy.resolve() != dest.resolve():
+    if preserve is not None and (unsafe_parent(data, dest) or dest.is_symlink()
+                                 or (dest.exists() and not dest.is_dir())):
+        preserve.add(dest)
+        return
+    if preserve is not None and (legacy.parent.is_symlink() or
+                                 (legacy.parent.exists() and not legacy.parent.is_dir())):
+        preserve.add(legacy)
+    elif legacy.resolve() != dest.resolve():
         if legacy.is_symlink() or legacy.exists():
-            raise ValueError(f"A different theme already exists at {legacy}. Leaving it unchanged.")
-        yield legacy, dest
+            if preserve is None:
+                raise ValueError(f"A different theme already exists at {legacy}. Leaving it unchanged.")
+            preserve.add(legacy)
+        else:
+            yield legacy, dest
     aliases = json.loads((src / "aliases.json").read_text())
     for name, target in aliases.items():
         if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", key) for key in (name, target)):
@@ -122,9 +142,15 @@ def cursor_links(data):
             if not (src / family / target).exists() or (src / family / name).exists():
                 raise ValueError(f"Invalid alias: {name}")
             path = dest / family / name
+            if preserve is not None and unsafe_parent(data, path):
+                preserve.add(path)
+                continue
             if path.is_symlink() and os.readlink(path) == target:
                 continue
             if path.is_symlink() or path.exists():
+                if preserve is not None:
+                    preserve.add(path)
+                    continue
                 raise ValueError(f"Cursor alias already in use: {path}")
             yield path, target
 
@@ -178,12 +204,19 @@ def _same_login_asset(path, content):
     return re.subn(version, b"<version>", installed, count=1) == re.subn(version, b"<version>", content, count=1)
 
 
-def login_plan(manager):
+def login_plan(manager, *, preserve=False):
     files = []
     for path, content in greeter_files(manager):
-        if any(parent.is_symlink() for parent in path.parents):
-            raise ValueError(f"The login theme path contains a symbolic link. Check the destination: {path}")
-        if path.is_symlink() or (path.exists() and not _same_login_asset(path, content)):
+        unsafe = any(parent.is_symlink() or (parent.exists() and not parent.is_dir()) for parent in path.parents)
+        if unsafe or path.is_symlink() or (path.exists() and not path.is_file()):
+            if preserve:
+                print("Keeping nonstandard login path", path)
+                continue
+            raise ValueError(f"Check the login theme destination: {path}")
+        if path.exists() and not _same_login_asset(path, content):
+            if preserve:
+                print("Keeping customized login asset", path)
+                continue
             raise ValueError(f"A different login asset exists at {path}. Leaving it unchanged.")
         if not path.exists():
             files.append((path, content))

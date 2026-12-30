@@ -12,20 +12,24 @@ Continue when the check reports `BeNext.pyz: OK`. If it fails, discard the downl
 
 ## Use the launcher
 
-Run as a regular user on Fedora KDE with a writable `/usr`. The launcher includes a snapshot of the release source. Installation uses Python 3 and the system package manager. You can run the version check and dry run without a Plasma session.
+Use Python 3.10 or later in a Plasma 6.3+ session. Run as your regular user. A full installation requires a writable `/usr`. The launcher contains a source snapshot and uses local package tools. It never fetches a new version of itself. You can check the version or preview an update outside a Plasma session.
+
+**Build availability.** The v0.8.3 download predates automatic updates and APT support. Use a [build from main](#build-from-a-commit) for these features. Check for `--update` in the help output before using an older download on an existing desktop.
 
 ```sh
 python3 BeNext.pyz --version
+python3 BeNext.pyz --help
 python3 BeNext.pyz --dry-run
 python3 BeNext.pyz
 ```
 
-The default installation offers to install missing RPM dependencies, builds the native plugins, applies Light with Noto fonts and requests the standard [panel layout](../../docs/PANELS.md). Dark is installed alongside Light. Close LibreOffice before setup or switching variants. The launcher automatically selects the matching [LibreOffice theme and icons](../../office/README.md) when a compatible installation is available. Sign out and back in to reload Plasma. The [source installer](../../docs/INSTALL.md) lets you select individual components.
+On first installation, the launcher offers to install missing packages with DNF on Fedora or APT on Debian and Ubuntu. Other distributions need [manual dependency setup](../../docs/INSTALL.md#requirements). It builds the native plugins, applies Light with Noto fonts and requests the standard [panel layout](../../docs/PANELS.md). Dark is installed alongside Light. Close LibreOffice before setup or switching variants. The launcher automatically selects the matching [LibreOffice theme and icons](../../office/README.md) when a compatible installation is available. Sign out and back in to reload Plasma. The [source installer](../../docs/INSTALL.md) lets you select individual components.
 
 Each option below runs independently of the full installation. Use `python3 BeNext.pyz --help` for the complete list.
 
 | Goal | Launcher option |
 | --- | --- |
+| Update an existing installation only | `--update` |
 | Switch the active theme | `--switch Light` or `--switch Dark` |
 | Match LibreOffice to the active BeNext variant | `--office` |
 | Set only LibreOffice to Light or Dark | `--office Light` or `--office Dark` |
@@ -40,11 +44,28 @@ Each option below runs independently of the full installation. Use `python3 BeNe
 | Undo the installed layout or merged widgets | `--restore-panels` |
 | Restore saved desktop settings | `--restore` |
 
-Use `--dry-run` on its own or with `--refresh-ui`, `--office`, `--restore-office` or `--login`. You can combine `--fonts` with `--refresh-panels`. Run the other actions separately.
+Use `--dry-run` on its own or with `--update`, `--refresh-ui`, `--office`, `--restore-office` or `--login`. You can combine `--fonts` with `--refresh-panels`. Run the other actions separately.
 
 ## Update from a previous release
 
-Download the new installer and checksum together. After verification, run `python3 BeNext.pyz --version` to confirm the version and source commit. For the 0.8.3 changes, run `--refresh-ui` in your Plasma session, then close LibreOffice and run `--office` if you use it. These actions preserve the layout. Use the [source upgrade instructions](../../docs/INSTALL.md#upgrading) to replace previously installed native plugins.
+Close LibreOffice and run `python3 BeNext.pyz` with the new installer. The launcher reads the installed Plasma metadata before choosing an operation. It can recognize an existing desktop even when another theme is active. Only an absent desktop triggers first installation. A failed update never falls back to activation.
+
+Use the following commands to preview and run an update while explicitly ruling out first installation.
+
+```sh
+python3 BeNext.pyz --update --dry-run
+python3 BeNext.pyz --update
+```
+
+| Component | In-place update behavior |
+| --- | --- |
+| Desktop and applications | Installs missing files and updates known BeNext originals in both variants. Reports edited files and unexpected links. Leaves active settings and browser profiles alone. |
+| Panels and fonts | Refreshes widgets, task artwork and GTK window controls. Migrates eligible BeNext defaults without rebuilding panels or resetting manual clock, font or launcher choices. |
+| LibreOffice | Checks the extension and applies matching colors and icons to an unconfigured profile when BeNext is active. Preserves existing appearance choices. Close a locked profile and repeat the update. |
+| Login screen | Checks the detected display manager and requests `sudo` for missing system assets. Keeps custom login files, theme selection and authentication settings. |
+| Native plugins | Rebuilds changed [managed plugin sources](../../docs/INSTALL.md#upgrading) and checks installed binary hashes before replacing the pair. Leaves unverified binaries untouched. |
+
+An optional integration can be unavailable or locked. Review the messages, resolve the reported problem and repeat the same command. Reopen applications and sign out and back in to reload Plasma.
 
 ## Build from a commit
 
@@ -56,6 +77,7 @@ bash tools/release/pack.sh . ../benext-dist "$(git rev-parse HEAD)"
 cd ../benext-dist
 sha256sum --check SHA256SUMS
 python3 BeNext.pyz --version
+python3 BeNext.pyz --help
 python3 BeNext.pyz --dry-run
 ```
 

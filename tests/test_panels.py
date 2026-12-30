@@ -228,6 +228,42 @@ class PanelSession(unittest.TestCase):
                                  [f"font={original}"] if original else [])
                 self.assertEqual(global_config.read_text(), "[General]\nfont=Example,10\n")
 
+    def test_update_only_migrates_an_owned_default_clock_and_keeps_shell_override(self):
+        self.bars = []
+        panels.apply(self.state)
+        owned = panels.owned_bottom(self.state)
+        clock = self.bars[0]["items"][-1]
+        clock.update(panel_fonts.DEFAULT, showDate=True, use24hFormat=1)
+        saved = self.path.read_bytes()
+        with patch.object(panel_fonts.fonts, "_read", return_value={"shell": "Custom,14"}), \
+                patch.object(panel_fonts.fonts, "_write") as write, patch.object(panel_fonts.fonts, "_refresh"), \
+                patch.object(panel_fonts.fonts, "_check_families"):
+            panel_fonts.apply(self.state, preserve=True, bottom=dict(owned, owner="other"))
+            self.assertEqual(self.bars[0]["items"][-1], clock)
+            panel_fonts.apply(self.state, preserve=True, bottom=owned)
+            actual = self.bars[0]["items"][-1]
+            self.assertEqual((actual["fontSize"], actual["showDate"], actual["use24hFormat"]), (48, True, 1))
+            actual.update(fontSize=23, fontFamily="Custom")
+            panel_fonts.apply(self.state, preserve=True, bottom=owned)
+            self.assertEqual(self.bars[0]["items"][-1], actual)
+            panel_fonts.apply(self.state, restore=True)
+            panel_fonts.apply(self.state, preserve=True, bottom=owned)
+            self.assertEqual(self.bars[0]["items"][-1], clock)
+            write.assert_not_called()
+        self.assertEqual(saved, self.path.read_bytes())
+
+    def test_update_preserves_manual_clock_even_without_a_previous_backup(self):
+        self.bars = []
+        panels.apply(self.state)
+        self.bars[0]["items"][-1].update(fontFamily="Example", fontSize=20)
+        before = copy.deepcopy(self.bars)
+        with patch.object(panel_fonts.fonts, "_read", return_value={"shell": None}), \
+                patch.object(panel_fonts.fonts, "_write") as write, patch.object(panel_fonts.fonts, "_check_families"):
+            install.update_panels(self.state, "Dark", False)
+            write.assert_not_called()
+        self.assertEqual(self.bars, before)
+        self.assertFalse((self.state / panel_fonts.BACKUP).exists())
+
     def test_upgrade_legacy_clock_preserves_saved_settings_and_manual_edits(self):
         original = dict(panel_fonts.DEFAULT, fontFamily="Example")
         del original["fontStyleName"]
