@@ -1,0 +1,79 @@
+name: Publish BeNext KDE
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/release/notes/*.md']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version without the v prefix
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: benext-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.repository == 'minibota/benext-kde' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       startsWith(github.event.head_commit.message, 'Release BeNext KDE '))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the release commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check release intent and version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's/^project\(BeNext VERSION ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p' CMakeLists.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s "tools/release/notes/$version.md"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$REQUESTED" = "$version"
+          else
+            test "$(git log -1 --format=%s)" = "Release BeNext KDE $version"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build and verify the installer
+        run: |
+          set -euo pipefail
+          python3 -B tools/release/test_launch.py -v
+          bash tools/release/pack.sh . "$RUNNER_TEMP/dist" "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/dist"
+          sha256sum --check SHA256SUMS
+          test "$(python3 BeNext.pyz --version)" = "BeNext KDE $VERSION ($GITHUB_SHA)"
+          python3 BeNext.pyz --dry-run
+
+      - name: Publish and check the download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          dist="$RUNNER_TEMP/dist"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          tags=$(git ls-remote --tags --refs origin "refs/tags/$tag")
+          test -z "$tags" || { echo "Tag $tag already exists" >&2; exit 1; }
+          gh release create "$tag" "$dist/BeNext.pyz" "$dist/SHA256SUMS" \
+            --target "$GITHUB_SHA" --latest --title "BeNext KDE $VERSION" \
+            --notes-file "tools/release/notes/$VERSION.md"
+          test "$(gh release view --json tagName --jq .tagName)" = "$tag"
+          gh release download "$tag" --dir "$RUNNER_TEMP/check" --pattern BeNext.pyz --pattern SHA256SUMS
+          cd "$RUNNER_TEMP/check"
+          cmp "$dist/SHA256SUMS" SHA256SUMS
+          sha256sum --check SHA256SUMS

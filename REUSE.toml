@@ -8,7 +8,7 @@ path = [
     "**/CMakeLists.txt", "**/*.cpp", "**/*.h", "**/*.py", "**/*.sh",
     "**/*.js", "**/*.qml", "**/*.qml.in", "**/*.html.in",
     "**/*.colors", "**/*.colorscheme", "**/*.soc", "**/*.json", "**/*.xml",
-    "**/*.theme", "**/*.desktop", "**/*.conf", "**/*.conf.example",
+    ".github/workflows/*.yml", "**/*.theme", "**/*.desktop", "**/*.conf", "**/*.conf.example",
     "**/defaults", "**/plasmarc",
 ]
 precedence = "closest"
