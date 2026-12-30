@@ -1,8 +1,10 @@
-# Renderizar Light y Dark con Qt 6 y Plasma 6
+# Render BeNext Light and Dark
 
-Desde la raíz del proyecto, con los paquetes de desarrollo descritos en el README, instala también los complementos SVG y JPEG de Qt, las herramientas de pruebas QML de Qt 6, Plasma Components 3, KSvg y la fuente Noto Sans. Estas órdenes generan composiciones de muestra sin instalar los módulos ni modificar la configuración de la sesión.
+Generate desktop compositions without installing the plugins or changing the current Plasma session. In addition to the [build dependencies](../../docs/INSTALL.md#fedora-kde), install the Qt SVG and JPEG plugins, Qt 6 Quick Test tools, Plasma Components 3, KSvg and Noto Sans. Set `QMLTESTRUNNER` to the path of Qt 6's `qmltestrunner` if needed.
 
-```bash
+Run from the repository root.
+
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build --parallel 2 --target berylliumstyle
 cmake -S tools/preview -B build-preview
@@ -14,10 +16,18 @@ QT_QPA_PLATFORM=offscreen ./build-preview/beryllium-preview build-preview build 
 QT_QPA_PLATFORM=offscreen ./build-preview/beryllium-preview build-preview build --files
 ```
 
-El primer paso de renderizado ejecuta Qt Quick Test en un perfil temporal por variante. Las imágenes de los avisos, la bandeja y el mezclador utilizan marcos KSvg y controles reales de Plasma, con posiciones y datos de muestra. El segundo paso compone la ventana de Dolphin con el código de decoración y los controles de selección del estilo Qt. Compone los paneles superior e inferior con Dolphin y una terminal de ejemplo. Las vistas QML de Workspaces y Pulse se alimentan de datos ficticios, sin consultar los escritorios ni los discos del usuario. La muestra de Preferencias sigue disponible con `--settings` y la vista ampliada de Dolphin con `--files`. Las imágenes de 1536 × 864 quedan en `build-preview/beryl-desktop-Light.png` y `build-preview/beryl-desktop-Dark.png`.
+## Outputs
 
-El renderizado también genera `beryl-office.png`. Usa los iconos de aplicaciones, las dos paletas SOC, los PNG de OpenOffice y los botones que `office.py` extrae de la extensión de LibreOffice con Python 3.
+Look in `build-preview/` for the following images. Each desktop view has a `Light` and a `Dark` file.
 
-La opción `--apps` dibuja un QMenu de Qt 6 con el estilo compilado y muestra Dolphin con el mezclador en los archivos `beryl-apps-Light.png` y `beryl-apps-Dark.png`. Ningún comando sustituye los widgets de la sesión. El comparador de tamaños se genera desde [las pruebas de iconos](../../docs/TESTS.md).
+| Option | File | Contents |
+| --- | --- | --- |
+| Default | `beryl-desktop-Light.png` | Both panels, Dolphin and a sample terminal at 1536 × 864 |
+| Default | `beryl-office.png` | Office palettes and toolbar buttons in both variants |
+| `--apps` | `beryl-apps-Light.png` | Dolphin, a Qt 6 context menu and the volume mixer |
+| `--settings` | `beryl-settings-Light.png` | System Settings |
+| `--files` | `beryl-files-Light.png` | A larger file manager view |
 
-Si tu distribución usa otras rutas, define `QMLTESTRUNNER` para el ejecutable de Qt 6. El renderizador obtiene los iconos del propio repositorio. La traducción de los atajos depende del catálogo `qtbase_es`.
+Qt Quick Test renders the panels and popups in temporary profiles with real KSvg frames and Plasma controls. Workspaces and Pulse use sample windows, desktops and sensor data. The compositor uses the decoration code and the compiled Qt style for selections and menus. The office sheet combines both SOC palettes, OpenOffice PNGs and icons extracted from the LibreOffice extension by `office.py`.
+
+The [icon tests](../../docs/TESTS.md#icons) produce the separate tray comparison sheet.

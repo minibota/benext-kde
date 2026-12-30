@@ -55,7 +55,7 @@ Rectangle {
                 Layout.fillWidth: true
                 color: root.muted
                 font.pixelSize: 12
-                text: root.readings.cores.length > 0 ? root.readings.cores.length + " CPU lógicas" : ""
+                text: root.readings.cores.length > 0 ? root.readings.cores.length + (root.readings.cores.length === 1 ? " logical CPU" : " logical CPUs") : ""
             }
             Caption { text: Pulse.percent(root.readings.cpu); font.pixelSize: 23; font.bold: true }
         }
@@ -73,28 +73,28 @@ Rectangle {
             Caption {
                 anchors.centerIn: parent
                 visible: loadBars.levels.length === 0
-                text: "Sin lectura de CPU"
+                text: "CPU data unavailable"
                 color: root.muted
             }
         }
         Rule {}
         Metric {
-            title: "Temperatura máx."
-            value: Pulse.valid(root.readings.temperature) ? Math.round(root.readings.temperature) + " °C" : "s/d"
+            title: "Peak temperature"
+            value: Pulse.valid(root.readings.temperature) ? Math.round(root.readings.temperature) + " °C" : "N/A"
         }
         Rule {}
         Metric {
-            title: "Memoria"
+            title: "Memory"
             value: Pulse.size(root.readings.usedRam,true) + " / " + Pulse.size(root.readings.totalRam,true)
         }
         Rule {}
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: 38
-            Caption { text: "Espacio en disco"; font.bold: true; Layout.fillWidth: true }
+            Caption { text: "Disk space"; font.bold: true; Layout.fillWidth: true }
             Caption {
                 color: root.muted; font.pixelSize: 12
-                text: volumes.count > 2 ? volumes.count + " unidades  ↕" : ""
+                text: volumes.count > 2 ? volumes.count + " volumes  ↕" : ""
             }
         }
         ListView {
@@ -108,7 +108,7 @@ Rectangle {
             Caption {
                 anchors.centerIn: parent
                 visible: volumes.count === 0
-                text: "Sin datos de unidades"
+                text: "No disk data available"
                 color: root.muted
             }
             delegate: ColumnLayout {
@@ -123,7 +123,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Caption { text: volume.entry.name; font.bold: true; Layout.fillWidth: true }
                     Caption {
-                        text: (volume.low ? "⚠  " : "") + Pulse.size(volume.entry.free, false) + " libres"
+                        text: (volume.low ? "⚠  " : "") + Pulse.size(volume.entry.free, false) + " free"
                         color: volume.low ? root.warning : root.ink
                         font.bold: true
                     }
@@ -145,7 +145,7 @@ Rectangle {
                     Layout.bottomMargin: 9
                     Caption {
                         Layout.fillWidth: true
-                        text: Pulse.size(volume.entry.total - volume.entry.free,false) + " usados"
+                        text: Pulse.size(volume.entry.total - volume.entry.free,false) + " used"
                         font.pixelSize: 12
                         color: root.muted
                     }
@@ -165,7 +165,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 145
                     spacing: 2
-                    Caption { color: root.accent; text: parent.index ? "↑  Escritura" : "↓  Lectura"; font.pixelSize: 13 }
+                    Caption { color: root.accent; text: parent.index ? "↑  Write" : "↓  Read"; font.pixelSize: 13 }
                     Caption { text: Pulse.rate(parent.index ? root.readings.write : root.readings.read); font.bold: true; font.pixelSize: 15 }
                 }
             }

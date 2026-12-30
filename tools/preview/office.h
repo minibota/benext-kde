@@ -19,7 +19,7 @@ void office(QImage &sheet, const QDir &output, const QString &mode, bool dark, c
     desk.translate(dark ? 756 : 0,0);
     desk.setClipRect(0,0,756,sheet.height());
     desk.drawImage(-350,0,wall);
-    window(desk,{32,32,692,722},"BeNext " + mode + "  ·  Ofimática",{true,dark},[&](QPainter &p,QSize size){
+    window(desk,{32,32,692,722},"BeNext " + mode + "  ·  Office",{true,dark},[&](QPainter &p,QSize size){
         const int w = size.width();
         p.fillRect(QRect(QPoint(),size),palette[1]);
         const QStringList apps{"Writer","Calc","Impress","Draw","Base","Math"};
@@ -35,7 +35,7 @@ void office(QImage &sheet, const QDir &output, const QString &mode, bool dark, c
             p.setPen(palette[3]);
             p.setFont(font(14));
             p.drawText(QRect(0,y+14,w-24,28), Qt::AlignVCenter|Qt::AlignRight,
-                       k ? "Botones importables   ·   26 px" : "Extensión OXT   ·   24 px");
+                       k ? "Importable icons   ·   26 px" : "OXT extension   ·   24 px");
             for (int i=0; i<apps.size(); ++i) {
                 const int x=(2*i+1)*(w-34)/12+17;
                 icon(p,family+"-"+apps[i].toLower(),x-36,y+53,72);
@@ -61,10 +61,10 @@ void office(QImage &sheet, const QDir &output, const QString &mode, bool dark, c
         }
         p.setPen(palette[2]);
         p.setFont(font(19,true));
-        p.drawText(24,487,"Paleta de documento");
+        p.drawText(24,487,"Document palette");
         p.setPen(palette[3]);
         p.setFont(font(14));
-        p.drawText(QRect(0,467,w-24,28),Qt::AlignRight|Qt::AlignVCenter,"40 colores   ·   SOC");
+        p.drawText(QRect(0,467,w-24,28),Qt::AlignRight|Qt::AlignVCenter,"40 colors   ·   SOC");
         for (int i=0; i<palette.size(); ++i) {
             p.setPen(QPen(QColor(132,139,145,98),1));
             p.setBrush(palette[i]);

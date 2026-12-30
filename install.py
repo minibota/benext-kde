@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instala BeNext KDE en Plasma 6. Ejecutar como usuario normal, sin sudo."""
+"""Install BeNext KDE for Plasma 6. Run as your regular user without sudo."""
 import argparse
 import io
 import hashlib
@@ -15,8 +15,8 @@ import sys
 import tempfile
 import zipfile
 
-from beryllium import audit, office, panels, wallpaper
-from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, icon_assets, cursor_links,
+from beryllium import audit, fonts, office, panels, wallpaper
+from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, panel_assets, icon_assets, cursor_links,
                                   detect_login, login_plan, publish_login)
 
 PLUGIN = "org.minibota.beryllium"
@@ -45,7 +45,7 @@ def key_args(name):
 def data_home():
     data = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
     if not data.is_absolute():
-        raise ValueError("XDG_DATA_HOME debe ser absoluto.")
+        raise ValueError("XDG_DATA_HOME must be an absolute path.")
     return data
 
 
@@ -71,13 +71,13 @@ def plan_assets(data, *, icons_only=False, subset=None):
     for path, content in subset:
         old_hash = None
         if path.is_symlink() or (path.exists() and not path.is_file()):
-            raise ValueError(f"Destino de archivo no válido: {path}")
+            raise ValueError(f"Invalid destination for a file: {path}")
         if path.exists():
             if matches(path, content):
                 continue
             old_hash = hashlib.sha256(path.read_bytes()).hexdigest()
             if old_hash not in previous.get(path.relative_to(data).as_posix(), []):
-                raise ValueError(f"Archivo personalizado. Conserva tu copia antes de continuar: {path}")
+                raise ValueError(f"Local changes detected in {path}. Back up the file and move it aside before retrying.")
         pending[path] = (content, old_hash)
     return pending
 
@@ -95,7 +95,7 @@ def publish_assets(pending):
             out.write(content)
         try:
             if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != old_hash:
-                raise ValueError(f"El archivo ha cambiado durante la instalación: {path}")
+                raise ValueError(f"File changed during installation: {path}")
             tmp.chmod(path.stat().st_mode & 0o777)
             os.replace(tmp, path)
         finally:
@@ -109,29 +109,29 @@ def run(cmd, **kwargs):
 
 def staged_plugin(stage, filename=PLUGIN_FILE):
     if filename not in DESTINATIONS:
-        raise ValueError("Módulo desconocido.")
+        raise ValueError("Unknown plugin.")
     plugins = list(stage.rglob(filename))
     if len(plugins) != 1:
-        raise ValueError(f"Se esperaba una única copia de {filename} en {stage}")
+        raise ValueError(f"Expected exactly one copy of {filename} in {stage}.")
     source = plugins[0]
     target = Path("/") / source.relative_to(stage)
     directory = r"/usr/lib(?:64)?/(?:[A-Za-z0-9_-]+/)?qt6/plugins/" + re.escape(DESTINATIONS[filename])
     if not re.fullmatch(directory, str(target.parent)) or source.resolve() != source:
-        raise ValueError(f"Ruta de instalación no admitida: {target}")
+        raise ValueError(f"Unsupported plugin installation path: {target}")
     if not source.is_file() or source.read_bytes()[:4] != b"\x7fELF":
-        raise ValueError(f"No se generó una biblioteca ELF: {source}")
+        raise ValueError(f"The build did not produce an ELF library at {source}.")
     return source, target
 
 
 def check_plugin(source, target, replace):
     if target.is_symlink() or (target.exists() and not target.is_file()):
-        raise ValueError(f"Destino del módulo no válido: {target}")
+        raise ValueError(f"Invalid plugin destination: {target}")
     if target.exists():
         if target.read_bytes() == source.read_bytes():
-            print("Módulo ya instalado:", target)
+            print("Plugin already installed:", target)
             return False
         if not replace:
-            raise ValueError(f"Ya existe otra versión de {target}. Usa --replace-plugins para actualizar.")
+            raise ValueError(f"A different version of {target} is installed. Use --replace-plugins to update it.")
     return True
 
 
@@ -140,22 +140,22 @@ def deploy_plugin(source, target, replace):
         return
     # Keep KWin's existing mapping intact. Only install and rename a single file as root.
     if not shutil.which("sudo"):
-        raise ValueError("Se necesita sudo para instalar el módulo. Usa --skip-decoration para omitirlo.")
+        raise ValueError("Installing native plugins requires sudo. Use --skip-plugins to skip both plugins.")
     temporary = target.with_name(".beryllium-" + secrets.token_hex(12))
     run(["sudo", "/usr/bin/install", "-D", "-m", "0644", source, temporary])
     try:
         run(["sudo", "/usr/bin/mv", "-fT", temporary, target])
     except (OSError, subprocess.CalledProcessError):
-        print("Si quedó un archivo temporal, retíralo:", temporary, file=sys.stderr)
+        print("If this temporary file remains, remove it:", temporary, file=sys.stderr)
         raise
-    print("Módulo instalado:", target)
+    print("Plugin installed:", target)
 
 
 def build_plugins(replace, dry_run):
     if dry_run:
-        print("Simulación: CMake compilará beryllium sin privilegios.")
+        print("Dry run: CMake would build the BeNext plugins as your current user.")
         for name, folder in DESTINATIONS.items():
-            print(f"Módulo del sistema (sudo): <Qt6>/plugins/{folder}/{name}")
+            print(f"System plugin (requires sudo): <Qt6>/plugins/{folder}/{name}")
         return
     with tempfile.TemporaryDirectory(prefix="beryllium-") as tmp:
         build = Path(tmp).resolve() / "build"
@@ -176,13 +176,13 @@ def reconfigure():
                                  "--object-path", "/KWin", "--method", "org.kde.KWin.reconfigure"])
         if result.returncode == 0:
             return
-    print("Si no se refleja el cambio de decoración, vuelve a iniciar sesión.")
+    print("If the window decoration has not changed, log out and back in.")
 
 
 def backup_path():
     root = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state")
     if not root.is_absolute():
-        raise ValueError("XDG_STATE_HOME debe ser absoluto.")
+        raise ValueError("XDG_STATE_HOME must be an absolute path.")
     return root / "beryllium/appearance.json"
 
 
@@ -195,14 +195,14 @@ def saved_appearance():
         key in SETTINGS and isinstance(value, str)
         for key, value in values.items()
     ):
-        raise ValueError(f"Copia de apariencia no válida: {path}")
+        raise ValueError(f"Invalid appearance backup: {path}")
     return values
 
 
 def remember(controls):
     path = backup_path()
     if path.is_symlink():
-        raise ValueError(f"La copia no puede ser un enlace: {path}")
+        raise ValueError(f"The backup file must not be a symbolic link: {path}")
     saved = saved_appearance()
     missing = controls.keys() - saved.keys()
     if not missing:
@@ -215,7 +215,7 @@ def remember(controls):
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
         json.dump(saved, tmp, indent=2)
     os.replace(tmp.name, path)
-    print("Configuración guardada en", path)
+    print("Saved previous settings to", path)
 
 
 def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
@@ -226,7 +226,7 @@ def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
                 wallpaper.apply(data_home(), backup_path().parent, None, True)
             return
         if not values:
-            raise ValueError("No hay una configuración guardada para restaurar.")
+            raise ValueError("No saved appearance settings to restore.")
     else:
         values = {"ColorScheme": "Beryllium" + mode,
                   "Icons": "BerylliumDark" if mode == "Dark" else "Beryllium",
@@ -245,74 +245,90 @@ def apply_theme(mode, decoration, dry_run, restore=False, keep_wallpaper=False):
             commands.append(["kwriteconfig6", "--notify", *key_args(key), values[key] or "--delete"])
     if dry_run:
         for cmd in commands:
-            print("Simulación:", shlex.join(cmd))
+            print("Dry run:", shlex.join(cmd))
         if not keep_wallpaper:
-            print("Simulación: gestionar los fondos de imagen fija mediante Plasma.")
+            print("Dry run: update static wallpapers through Plasma.")
         return
     for tool in {cmd[0] for cmd in commands} | {"kreadconfig6"}:
         if not shutil.which(tool):
-            raise ValueError(f"Falta {tool}. Usa las Preferencias del sistema para cambiar la apariencia.")
+            raise ValueError(f"Could not find {tool}. You can change the appearance in System Settings.")
     if not restore:
         remember(values)
-        print("Para restaurar la apariencia: python3 install.py --restore")
+        print("To restore your previous appearance, run python3 install.py --restore")
     for cmd in commands:
         run(cmd)
     if "library" in values:
         reconfigure()
     if not keep_wallpaper:
         wallpaper.apply(data_home(), backup_path().parent, mode, restore)
-    print("Reabre las aplicaciones para actualizar los menús. Los iconos y cursores pueden requerir cerrar sesión.")
+    print("Restart applications to refresh menus. You may need to log out and back in to refresh icons and cursors.")
     if restore:
         backup_path().unlink()
-        print("Apariencia restaurada. Los archivos de ambos temas permanecen instalados.")
+        print("Previous appearance restored. Both themes remain installed.")
 
 
 def activate_extras(args, data):
+    if args.fonts:
+        fonts.apply(backup_path().parent, dry_run=args.dry_run)
+    if args.refresh_panels:
+        panels.refresh(backup_path().parent, dry_run=args.dry_run)
     if args.office:
         office.register(data, dry_run=args.dry_run)
     if args.layout:
-        panels.apply(backup_path().parent, restore=False, dry_run=args.dry_run)
+        panels.apply(backup_path().parent, dry_run=args.dry_run, merge=args.merge_panels)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES,
-                        help="Variante activa con --apply (Light por defecto). Siempre se instalan las dos.")
-    parser.add_argument("--switch", choices=MODES, help="Cambiar la apariencia sin reinstalar ni compilar")
-    parser.add_argument("--restore", action="store_true", help="Restaurar la apariencia anterior")
-    parser.add_argument("--apply", action="store_true", help="Activar la apariencia del escritorio y la decoración si se instala")
-    parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin compilar, copiar ni activar")
-    parser.add_argument("--layout", action="store_true", help="Activar la distribución BeNext con escritorios y sensores arriba, tareas y bandeja abajo")
-    parser.add_argument("--restore-layout", action="store_true", help="Restaurar solo la distribución de paneles anterior")
-    parser.add_argument("--office", action="store_true", help="Registrar la extensión de LibreOffice y copiar los recursos de OpenOffice")
-    parser.add_argument("--keep-wallpaper", action="store_true", help="Conservar el fondo actual")
+                        help="Variant to activate with --apply (default: Light). Both variants are installed.")
+    parser.add_argument("--switch", choices=MODES, help="Switch between installed variants without rebuilding")
+    parser.add_argument("--restore", action="store_true", help="Restore the previous appearance and any saved panel layout")
+    parser.add_argument("--apply", action="store_true", help="Apply the desktop theme and, if installed, the window decoration")
+    parser.add_argument("--dry-run", action="store_true", help="Show planned actions without building, copying or applying anything")
+    parser.add_argument("--layout", action="store_true", help="Set up Workspaces and Pulse at the top, tasks and the system tray at the bottom")
+    parser.add_argument("--merge-panels", action="store_true",
+                        help="With --layout, add missing widgets to an existing top panel and preserve the bottom panel")
+    parser.add_argument("--refresh-panels", action="store_true",
+                        help="Update the widgets, task buttons and original Kickoff icon without rebuilding panels")
+    parser.add_argument("--fonts", action="store_true", help="Apply the preview typography with Noto Sans and Noto Sans Mono")
+    parser.add_argument("--restore-fonts", action="store_true", help="Restore only your previous desktop fonts")
+    parser.add_argument("--restore-layout", action="store_true", help="Restore only the previous panel layout")
+    parser.add_argument("--office", action="store_true", help="Register the LibreOffice extension and copy the OpenOffice assets")
+    parser.add_argument("--keep-wallpaper", action="store_true", help="Keep the current wallpaper")
     parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
-                        help="Instalar recursos de acceso globales sin cambiar el gestor ni activarlos")
+                        help="Install system-wide login assets without changing the display manager or activating the assets")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--skip-decoration", "--skip-plugins", action="store_true", help="Omitir ambos módulos, KWin y menús Qt. Con --login aún se requiere sudo.")
-    group.add_argument("--replace-decoration", "--replace-plugins", action="store_true", help="Sustituir versiones anteriores de los módulos nativos")
+    group.add_argument("--skip-decoration", "--skip-plugins", action="store_true", help="Skip the KWin and Qt style plugins. Installing login assets still requires sudo.")
+    group.add_argument("--replace-decoration", "--replace-plugins", action="store_true", help="Replace existing versions of the native plugins")
     icons = parser.add_mutually_exclusive_group()
     icons.add_argument("--icons-only", action="store_true",
-                       help="Instalar solo los iconos Light y Dark sin cambiar las preferencias")
+                       help="Install only the Light and Dark icons, leaving preferences unchanged")
     icons.add_argument("--audit-icons", action="store_true",
-                       help="Comprobar la cobertura de los lanzadores locales sin instalar nada")
+                       help="Check icon coverage for local launchers without installing anything")
     args = parser.parse_args()
-    optional = args.layout or args.office
+    if args.merge_panels and not args.layout:
+        parser.error("Use --layout --merge-panels to keep your existing top and bottom panels.")
+    optional = args.layout or args.office or args.refresh_panels or args.fonts
+    if args.restore_fonts and any(v for k, v in vars(args).items() if k not in ("restore_fonts", "dry_run")):
+        parser.error("Use --restore-fonts on its own.")
+    if args.refresh_panels and any(v for k, v in vars(args).items() if k not in ("refresh_panels", "fonts", "dry_run")):
+        parser.error("Use --refresh-panels on its own or with --fonts.")
     if args.restore_layout and (optional or args.apply or args.restore or args.switch or args.mode
                                 or args.login or args.skip_decoration or args.replace_decoration or args.keep_wallpaper):
-        parser.error("--restore-layout se utiliza por separado.")
+        parser.error("Use --restore-layout on its own.")
     if (args.icons_only or args.audit_icons) and (optional or args.restore_layout or
             args.mode or args.apply or args.restore or args.switch or args.keep_wallpaper
             or args.login or args.skip_decoration or args.replace_decoration):
-        parser.error("--icons-only y --audit-icons se usan por separado, sin opciones de escritorio.")
+        parser.error("Use --icons-only or --audit-icons on its own, without desktop options.")
     if args.restore and args.keep_wallpaper:
-        parser.error("--restore también recupera los fondos que se cambiaron.")
+        parser.error("--restore also restores saved wallpapers. Omit --keep-wallpaper.")
     if args.restore or args.switch:
         if ((args.restore and args.switch) or optional or args.mode or args.apply
                 or args.login or args.skip_decoration or args.replace_decoration):
-            parser.error("--switch y --restore no admiten opciones de instalación.")
+            parser.error("Use --switch or --restore separately, without installation options.")
     if os.geteuid() == 0 and not (args.dry_run or args.audit_icons):
-        parser.error("Ejecuta el instalador como usuario normal, sin sudo.")
+        parser.error("Run the installer as your regular user without sudo.")
     try:
         data = data_home()
         if args.audit_icons:
@@ -320,35 +336,41 @@ def main():
             return
         if args.icons_only:
             pending = plan_assets(data, icons_only=True)
-            print(f"Iconos Light y Dark en {data / 'icons'} · {len(pending)} archivos por instalar")
+            print(f"Light and Dark icons in {data / 'icons'} · {len(pending)} files to install")
             if not args.dry_run:
                 publish_assets(pending)
-                print("Temas de iconos instalados. Las preferencias actuales se conservan.")
-                print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
+                print("Icon themes installed. Your preferences are unchanged.")
+                print("To check local icon coverage, run python3 install.py --audit-icons")
             return
         if args.restore_layout:
             panels.apply(backup_path().parent, restore=True, dry_run=args.dry_run)
             return
+        if args.restore_fonts:
+            fonts.apply(backup_path().parent, restore=True, dry_run=args.dry_run)
+            return
         if optional and not (args.apply or args.mode or args.login or args.keep_wallpaper
                              or args.skip_decoration or args.replace_decoration):
-            files = extras(data, layout=args.layout, office=args.office)
+            files = panel_assets(data) if args.refresh_panels else extras(data, layout=args.layout, office=args.office)
             pending = plan_assets(data, subset=files)
-            print(f"Recursos opcionales en {data} · {len(pending)} archivos por instalar")
+            print(f"Optional assets in {data} · {len(pending)} files to install")
             if not args.dry_run:
                 publish_assets(pending)
             activate_extras(args, data)
             return
         detected = detect_login()
         manager = detected if args.login == "auto" else args.login
-        print("Gestor de acceso:", detected or "sin detectar", "(sin cambios)")
+        print("Display manager:", detected or "not detected", "(unchanged)")
         if args.login and not manager:
-            print("Se omiten los recursos de acceso. Usa --login sddm o --login plasmalogin si procede.")
+            print("Skipping login assets. Specify --login sddm or --login plasmalogin if appropriate.")
         if args.restore:
             state = backup_path().parent
+            extras_saved = (state / "fonts.json").exists() or (state / "panels.json").exists()
+            if (state / "fonts.json").exists():
+                fonts.apply(state, restore=True, dry_run=args.dry_run)
             if (state / "panels.json").exists():
                 panels.apply(state, restore=True, dry_run=args.dry_run)
-                if not (backup_path().exists() or (state / "wallpapers.json").exists()):
-                    return
+            if extras_saved and not (backup_path().exists() or (state / "wallpapers.json").exists()):
+                return
             apply_theme(None, False, args.dry_run, restore=True)
             return
         if args.switch:
@@ -356,10 +378,10 @@ def main():
                         data / "plasma/desktoptheme" / f"Beryllium{args.switch}" / "metadata.json",
                         data / "icons" / CURSOR / "index.theme"]
             if not all(path.is_file() for path in required):
-                raise ValueError("Instala ambas variantes con python3 install.py antes de cambiar.")
+                raise ValueError("Run python3 install.py to install both variants before switching.")
             apply_theme(args.switch, False, args.dry_run, keep_wallpaper=args.keep_wallpaper)
             return
-        print("Variantes incluidas: BeNext Light y BeNext Dark")
+        print("Included variants: BeNext Light and BeNext Dark")
         pending = plan_assets(data)
         links = list(cursor_links(data))
         managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])
@@ -367,7 +389,7 @@ def main():
         if not args.skip_decoration:
             build_plugins(args.replace_decoration, args.dry_run)
         updates = sum(old is not None for _, old in pending.values())
-        print(f"Recursos en {data}: {len(pending)-updates} nuevos, {updates} actualizados y {len(links)} alias nuevos")
+        print(f"Assets in {data}: {len(pending) - updates} new files, {updates} updates and {len(links)} new aliases")
         if not args.dry_run:
             publish_assets(pending)
             for path, target in links:
@@ -376,13 +398,13 @@ def main():
         for name, files in greeters.items():
             publish_login(name, files, args.dry_run)
         if not args.dry_run:
-            print("Para comprobar la cobertura local, ejecuta python3 install.py --audit-icons")
+            print("To check local icon coverage, run python3 install.py --audit-icons")
         for browser in ("chrome", "firefox"):
-            print(browser, data / "beryllium" / browser, "(Light y Dark)")
-        print("LibreOffice y OpenOffice", data / "beryllium/office")
-        print("Workspaces y Pulse", data / "plasma/plasmoids")
+            print(browser, data / "beryllium" / browser, "(Light and Dark)")
+        print("LibreOffice and OpenOffice", data / "beryllium/office")
+        print("Workspaces and Pulse", data / "plasma/plasmoids")
         if not args.layout:
-            print("Usa --layout para activar la distribución de dos paneles.")
+            print("Use --layout to activate the two-panel layout.")
         if args.apply:
             apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run, keep_wallpaper=args.keep_wallpaper)
         activate_extras(args, data)

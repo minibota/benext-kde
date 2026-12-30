@@ -1,29 +1,32 @@
 # BeNext Workspaces
 
-El extremo izquierdo del panel superior muestra los escritorios virtuales de KWin en su orden actual. La pestaña amarilla indica el escritorio activo. Puedes cambiar de escritorio con un clic o con el teclado al enfocar una pestaña. Los atajos de KWin siguen funcionando. El widget no modifica la distribución de ventanas.
+Workspaces shows your KWin virtual desktops in order at the left of the [top panel](PANELS.md). A yellow tab marks the current desktop. Click a tab, focus it and press Enter, or use your regular KWin shortcuts. KWin continues to manage window placement.
 
-## Personalización
+## Desktop names and navigation
 
-- Para elegir los nombres y el orden, abre **Preferencias del sistema → Gestión de ventanas → Escritorios virtuales**. El widget lee los cambios de KWin. La instalación no crea ni renombra escritorios.
-- Con el botón derecho sobre el widget, elige **Mostrar solo números** o **Mostrar números y nombres**. El widget guarda únicamente esta preferencia en la configuración de Plasma.
-- Si falta espacio, las etiquetas se acortan y después pasan a números. Puedes consultar el nombre completo al pasar el puntero. Si tampoco caben los números, desplaza la fila con la rueda o arrástrala. Al cambiar de escritorio se muestra la pestaña activa.
-- El botón **+** pide a KWin un escritorio nuevo al final de la lista, con el nombre predeterminado del sistema. Aparece si hay espacio, la sesión permite gestionar los escritorios y hay menos de veinte.
-- Un punto rojo indica que una ventana de la actividad actual solicita atención en ese escritorio. Una ventana asignada a varios escritorios puede marcar varias pestañas. Se omiten las ventanas visibles en todos los escritorios. Las aplicaciones deciden cuándo solicitar atención, por lo que un mensaje sin leer no siempre genera un punto.
+- Open **System Settings → Window Management → Virtual Desktops** to rename and reorder desktops. The widget follows KWin's list. Installation leaves it unchanged.
+- Right-click the widget to choose **Show numbers only** or **Show numbers and names**. This is the only preference the widget saves in Plasma.
+- When space runs low, labels shorten and then switch to numbers. Hover over a shortened tab to see its full name. If the numbers no longer fit, scroll or drag the row. The current tab scrolls into view when you change desktops.
+- Select **+** to ask KWin to append a desktop with the default system name. This control appears when there is room, the session permits desktop management and there are fewer than 20 desktops.
 
-Los nombres permanecen en la sesión local y pueden aparecer en el panel o en las ayudas emergentes. Para compartir una captura sin esos nombres, usa el modo numérico y retira el puntero de las pestañas. El widget no registra títulos de ventanas ni exporta nombres.
+## Attention indicators
 
-## Integración con Plasma 6
+A red dot marks a desktop containing a window that requests attention in the current activity. A window on multiple desktops can mark several tabs. Workspaces skips windows visible on all desktops. An unread message triggers a dot only if the application requests attention.
 
-Requiere Qt Quick, Qt Quick Controls, Kirigami y los módulos QML de Plasma 6, incluidos `org.kde.taskmanager`, `org.kde.config` y `org.kde.plasma.workspace.dbus`. No necesita servicios externos. La vista usa la paleta del sistema en Light y Dark.
+Desktop names stay local but can appear in the panel and tooltips. Before sharing a screenshot, switch to numbers only and move the pointer off the tabs. The widget does not log window titles or export names.
 
-El estado procede de [VirtualDesktopInfo](https://invent.kde.org/plasma/plasma-workspace/-/blob/Plasma/6.3/libtaskmanager/virtualdesktopinfo.h) y del modelo de tareas de Plasma. El cambio usa [setCurrentDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.xml) con numeración desde uno. El alta usa [createDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.VirtualDesktopManager.xml) con la posición de inserción desde cero. El estado visible sigue siempre la respuesta de Plasma.
+## How it works
 
-## Pruebas
+The widget uses Qt Quick, Qt Quick Controls, Kirigami and Plasma 6's `org.kde.taskmanager`, `org.kde.config` and `org.kde.plasma.workspace.dbus` QML modules. It follows the system palette and needs no external service.
 
-Ejecuta desde la raíz con Qt 6 y Kirigami disponibles.
+[VirtualDesktopInfo](https://invent.kde.org/plasma/plasma-workspace/-/blob/Plasma/6.3/libtaskmanager/virtualdesktopinfo.h) and Plasma's task model supply the displayed state. KWin's [setCurrentDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.xml) accepts a one-based desktop number. Its [createDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.VirtualDesktopManager.xml) accepts a zero-based insertion position. The selected tab follows the state Plasma reports.
+
+## Tests
+
+Run this command from the repository root with Qt 6 and Kirigami installed.
 
 ```sh
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/workspaces
 ```
 
-Las pruebas usan datos ficticios y no llaman a KWin. Para comprobar la integración en una sesión de Plasma, alterna escritorios mediante una pestaña y un atajo del sistema, comprueba los avisos al cambiar de actividad y reduce el espacio del panel. Para probar **+**, usa una sesión de prueba en la que puedas crear un escritorio real.
+The tests use sample data without calling KWin. In a live session, switch desktops using both a tab and a system shortcut, check attention indicators across activities and narrow the panel. Test **+** in a profile where you can create a real desktop.

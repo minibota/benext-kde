@@ -42,7 +42,7 @@ def validate(items):
     if not isinstance(items, dict) or not all(
         key.isdigit() and isinstance(value, str) for key, value in items.items()
     ):
-        raise ValueError("Configuración de fondos no válida")
+        raise ValueError("Invalid wallpaper settings")
     return items
 
 
@@ -58,37 +58,37 @@ def apply(data, state, mode, restore):
     if restore and not path.exists():
         return
     if not os.getenv("DBUS_SESSION_BUS_ADDRESS") or not shutil.which("gdbus"):
-        print("Sin conexión a Plasma. Fondo sin cambiar.")
+        print("Cannot connect to Plasma. Wallpaper unchanged.")
         return
     try:
         if path.is_symlink():
-            raise ValueError("El historial de fondos no debe ser un enlace")
+            raise ValueError("The wallpaper backup must not be a symbolic link.")
         old = validate(json.loads(path.read_text())) if path.exists() else {}
         if restore:
             targets = old
         else:
             current = validate(evaluate(READ))
             if not current:
-                print("Sin escritorios de imagen fija. Se conservan los fondos actuales.")
+                print("No desktops use static images. Wallpapers unchanged.")
                 return
             image = data / "wallpapers" / ("Beryllium" + mode) / WALL
             if not image.is_file():
-                raise ValueError("No se encontró el fondo instalado")
+                raise ValueError("Could not find the installed wallpaper.")
             write_backup(path, {**current, **old})
             targets = dict.fromkeys(current, image.as_uri())
         changed = evaluate(WRITE % json.dumps(targets))
         if not isinstance(changed, list) or not all(k in targets for k in changed):
-            raise ValueError("Respuesta inesperada de Plasma")
+            raise ValueError("Unexpected response from Plasma")
         if restore:
             remaining = {k: v for k, v in old.items() if k not in changed}
             if remaining:
                 write_backup(path, remaining)
-                print("Quedan fondos de otros escritorios en", path)
+                print("Backups for other desktops remain in", path)
             else:
                 path.unlink()
         elif len(changed) != len(targets):
-            print("Algunos escritorios no confirmaron el cambio. Se conserva la copia en", path)
-        print("Fondos actualizados:", len(changed))
+            print("Some desktops did not confirm the change. Backup retained at", path)
+        print("Wallpapers updated:", len(changed))
     except (OSError, ValueError, SyntaxError, TypeError, subprocess.SubprocessError) as err:
-        print("No se pudo completar el cambio de fondo. Revisa las preferencias del escritorio.",
+        print("Could not update the wallpaper. Check your desktop settings.",
               type(err).__name__)

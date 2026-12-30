@@ -51,35 +51,35 @@ class LauncherAudit(unittest.TestCase):
         exported.symlink_to(link)
         self.launcher("snap", "Snap launcher", "/snap/fixed.svg", base=self.snap)
         result = self.run_report()
-        self.assertIn("5 lanzadores", result)
-        self.assertIn("incluido 4 · Por revisar 1", result)
+        self.assertIn("5 launchers", result)
+        self.assertIn("4 matched · 1 to review", result)
         self.assertIn("Snap launcher", result)
         self.assertNotIn("override", result)
 
     def test_browser_generated_identifiers_and_brand_aliases(self):
         self.launcher("chrome-abcdefghijkl-Default", "ChatGPT", "chrome-abcdefghijkl-Default")
-        self.launcher("msedge-abcd-Profile_1", "Chat de trabajo", "/private/fixed.svg",
+        self.launcher("msedge-abcd-Profile_1", "Work chat", "/private/fixed.svg",
                       'Exec=msedge --app="https://chat.google.com/room/example" %U')
         self.launcher("jetbrains-idea-251.12345", "IDE", "/opt/JetBrains/bin/brand.svg")
         self.launcher("strange", "PyCharm Professional Edition", "fixed-path")
-        self.launcher("other", "Otro", "/opt/JetBrains/bin/goland.svg")
+        self.launcher("other", "Other", "/opt/JetBrains/bin/goland.svg")
         self.launcher("browser", "Brave Browser", "/opt/relative.svg")
         self.launcher("browser2", "Vivaldi", "vivaldi-weird")
-        self.launcher("browser3", "Otro navegador", "foreign-launcher-04", "StartupWMClass=msedge")
+        self.launcher("browser3", "Other browser", "foreign-launcher-04", "StartupWMClass=msedge")
         self.launcher("browser4", "Opera Browser", "/snap/bin/op.svg")
-        self.launcher("md.obsidian.Obsidian", "Notas", "")
+        self.launcher("md.obsidian.Obsidian", "Notes", "")
         result = self.run_report()
         for name in ("chatgpt", "google-chat", "jetbrains-idea", "jetbrains-pycharm", "jetbrains-goland",
                      "brave-browser", "vivaldi", "microsoft-edge", "opera", "obsidian"):
-            self.assertIn(f"«{name}»", result)
-        self.assertIn("nombre no incluido «vivaldi-weird»", result)
+            self.assertIn(f"‘{name}’", result)
+        self.assertIn("unknown icon name ‘vivaldi-weird’", result)
         self.assertNotIn("/private", result)
         self.assertNotIn("example", result)
 
     def test_malformed_entries_and_private_text_are_safe(self):
-        self.launcher("noexec", "Control\x1b[31m", "/home/alguien/private/icon.svg",
-                      f"Exec=touch {self.root}/should-not-exist\nName[es]=/private/files")
-        self.launcher("web", "No reconocido", "missing",
+        self.launcher("noexec", "Control\x1b[31m", "/home/test/private/icon.svg",
+                      f"Exec=touch {self.root}/should-not-exist\nName[en]=/private/files")
+        self.launcher("web", "Unknown", "missing",
                       "Exec=browser --app=https://not-chatgpt.com.example/path\n"
                       "[Desktop Action Other]\nName=Google Chat")
         self.launcher("broken", "Unusable").write_bytes(b"\xff")
@@ -88,8 +88,8 @@ class LauncherAudit(unittest.TestCase):
         before = {p: p.read_bytes() for p in self.root.rglob("*.desktop")}
         result = self.run_report()
         self.assertIn("noexec", result)
-        self.assertIn("2 lanzadores", result)
-        self.assertNotIn("sugerencia", result)
+        self.assertIn("2 launchers", result)
+        self.assertNotIn("→ try", result)
         self.assertNotIn("\x1b", result)
         self.assertNotIn("private", result)
         self.assertFalse((self.root / "should-not-exist").exists())

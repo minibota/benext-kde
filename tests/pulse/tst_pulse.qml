@@ -10,7 +10,7 @@ Item {
     property bool night: false
     property var sample: ({cpu:38, cores:[33,46,65,41,18,27,24,50], temperature:58,
         usedRam:12*1073741824, totalRam:32*1073741824, read:24e6, write:8e6,
-        volumes:[{name:"Sistema",free:184e9,total:512e9},{name:"Datos",free:78e9,total:1000e9}]})
+        volumes:[{name:"System",free:184e9,total:512e9},{name:"Data",free:78e9,total:1000e9}]})
     Pulse.Compact { id: compact; readings: screen.sample; night: screen.night; width: 320; height: 34 }
     Pulse.Details { id: details; readings: screen.sample; night: screen.night; y: 36; width: 360; height: 464 }
     TestCase {
@@ -20,7 +20,7 @@ Item {
             for (const mode of ["Light","Dark"]) {
                 screen.night = mode === "Dark"
                 wait(80)
-                compare(compact.volume.name, "Datos")
+                compare(compact.volume.name, "Data")
                 verify(compact.low)
                 const panel = grabImage(compact)
                 const popup = grabImage(details)
@@ -37,7 +37,7 @@ Item {
             const ids = Logic.subscriptions(["disk/.*/free","disk/all/free","disk/A/free","disk/A/name",
                 "disk/A/total","cpu/cpu4/usage","cpu/.*/usage","disk/all/write"])
             compare(ids, ["cpu/cpu4/usage","disk/A/free","disk/A/name","disk/A/total","disk/all/write"])
-            const snapshot = Logic.fromSensors({"disk/A/total":1000,"disk/A/free":0,"disk/A/name":"Datos",
+            const snapshot = Logic.fromSensors({"disk/A/total":1000,"disk/A/free":0,"disk/A/name":"Data",
                 "disk/B/free":7,"disk/C/total":20,"disk/all/free":9,"disk/all/total":100,"cpu/cpu11/usage":4,
                 "cpu/cpu1/usage":81, "cpu/all/maximumTemperature":0})
             compare(snapshot.volumes.length, 1)
@@ -46,7 +46,7 @@ Item {
             compare(Logic.levels(snapshot, 2), [81,4])
             compare(Logic.levels(snapshot, 1), [42.5])
             compare(snapshot.temperature, undefined)
-            compare(Logic.rate(undefined), "s/d")
+            compare(Logic.rate(undefined), "N/A")
             compare(Logic.rate(0), "0 B/s")
         }
     }

@@ -15,12 +15,13 @@ def store(path, body):
     path.write_text(body, encoding="utf-8")
 
 
-def meta(folder, key, name, version="0.8.1", **more):
+def meta(folder, key, name, version="0.8.2", **more):
     content = {"KPlugin": {"Id": key, "Name": name, "Version": version}, **more}
     store(folder/"metadata.json", json.dumps(content, indent=2) + "\n")
 
 
-def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="bottom", opacity=None):
+def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="bottom", opacity=None,
+          inset=0, vertical_margin=None):
     """Assemble independently addressable Plasma FrameSvg edge and corner elements."""
     result = []
     alpha = f' opacity="{opacity}"' if opacity else ""
@@ -29,16 +30,19 @@ def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="botto
     def rect(key, left, top, width, height, c):
         attr = alpha if key == "center" else ""
         element("rect", key, f'x="{x+left}" y="{y+top}" width="{width}" height="{height}" fill="{c}"{attr}')
-    rect("center", 4, 4, 24, 24, fill)
+    if vertical_margin is None:
+        vertical_margin = margin
+    thickness = 4 + inset
+    size = 24 + 2 * thickness
+    rect("center", thickness, thickness, 24, 24, fill)
     # A one-pixel outer line is baked into each four-pixel slice.
-    for name, shift, angle in [("top",(0,0),0), ("right",(32,0),90),
-                               ("bottom",(32,32),180), ("left",(0,32),270)]:
+    for name, shift, angle in [("top",(0,0),0), ("right",(size,0),90),
+                               ("bottom",(size,size),180), ("left",(0,size),270)]:
         transform = f'translate({x+shift[0]} {y+shift[1]}) rotate({angle})'
         color = accent if name == accent_side and accent else edge
         band = 3 if name == accent_side and accent else 1
-        result.append(f'  <g id="{prefix}{name}" transform="{transform}"{alpha}>'
-                      f'<rect x="4" width="24" height="4" fill="{fill}"/>'
-                      f'<rect x="4" width="24" height="{band}" fill="{color}"/></g>')
+        edge_art = (f'<rect x="4" width="24" height="4" fill="{fill}"/>'
+                    f'<rect x="4" width="24" height="{band}" fill="{color}"/>')
         corner = {"top":"topleft","right":"topright","bottom":"bottomright","left":"bottomleft"}[name]
         # Hover/focus overlays need genuinely hollow corners above the button.
         if fill == "none" and edge != "none":
@@ -46,10 +50,19 @@ def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="botto
         else:
             corner_art = (f'<path d="M0 4 Q0 0 4 0 V4 Z" fill="{edge}"/>'
                           f'<path d="M1 4 Q1 1 4 1 V4 Z" fill="{fill}"/>')
+        if inset:
+            # Transparent geometry extends the KSvg slice bounds. The artwork
+            # moves inward, leaving the full delegate available for clicks.
+            shift_art = f'<g transform="translate({inset} {inset})">'
+            edge_art = (f'<rect x="{thickness}" width="24" height="{inset}" fill-opacity="0"/>'
+                        f'{shift_art}{edge_art}</g>')
+            corner_art = (f'<rect width="{inset}" height="{inset}" fill-opacity="0"/>'
+                          f'{shift_art}{corner_art}</g>')
+        result.append(f'  <g id="{prefix}{name}" transform="{transform}"{alpha}>{edge_art}</g>')
         result.append(f'  <g id="{prefix}{corner}" transform="{transform}"{alpha}>{corner_art}</g>')
     for side in EDGES:
         rect(f"hint-{side}-margin", 36, 0, margin if side in ("left","right") else 1,
-             margin if side in ("top","bottom") else 1, "#fa00fe")
+             vertical_margin if side in ("top","bottom") else 1, "#fa00fe")
     return "\n".join(result)
 
 
@@ -94,9 +107,13 @@ enabled=false
         "attention": ("#532e38" if night else "#ffded9", "#d34b49", "#ef5346"),
         "progress": ("#224d45" if night else "#afebd4", "#228b69", "#27a070"),
     }
-    parts = [frame(direction+state+"-", i*48,j*48,*args)
+    # Plasma uses the normal frame's hints for icons, labels and audio in
+    # every state. Insets separate touching delegates by four logical pixels.
+    parts = [frame(direction+state+"-", i*48, j*48, *args, inset=2,
+                   margin=x_margin, vertical_margin=y_margin)
              for i, (state,args) in enumerate(states.items())
-             for j,direction in enumerate(("", "north-", "east-", "west-"))]
+             for j, (direction, x_margin, y_margin) in enumerate((
+                 ("", 10, 7), ("north-", 10, 7), ("east-", 7, 10), ("west-", 7, 10)))]
     store(style/"widgets/tasks.svg",svg(parts,len(states),4))
     for file in ("widgets/panel-background", "widgets/tooltip", "dialogs/background"):
         panel = "panel" in file
@@ -121,9 +138,9 @@ def build(mode):
     ident = "Beryllium"+mode
     key = "org.minibota.beryllium."+mode.lower()
     wall = ROOT/"wallpapers"/ident
-    meta(wall, ident, label + " · Folds", version="0.8.1", KPackageStructure="Wallpaper/Images")
+    meta(wall, ident, label + " · Folds", version="0.8.2", KPackageStructure="Wallpaper/Images")
     package = ROOT/"plasma/look-and-feel"/key
-    meta(package,key,label,version="0.8.1",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
+    meta(package,key,label,version="0.8.2",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
     content=package/"contents"
     store(content/"layouts/org.kde.plasma.desktop-layout.js", (HERE/"desktop-layout.js").read_text())
     store(content/"defaults",f"""[kdeglobals][KDE]

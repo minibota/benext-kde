@@ -83,7 +83,7 @@ Item {
                     rightPadding: 5
                     topPadding: 0
                     bottomPadding: 0
-                    Accessible.name: caption + (attention ? " · Atención pendiente" : "")
+                    Accessible.name: caption + (attention ? " · Needs attention" : "")
                     Accessible.checkable: true
                     Accessible.checked: current
                     QQC.ToolTip.visible: hovered && (label.truncated || strip.numbersOnly || attention)
@@ -153,7 +153,7 @@ Item {
         visible: strip.addEnabled && strip.width >= 2 * width + strip.gap
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
-        Accessible.name: "Añadir escritorio virtual"
+        Accessible.name: "Add virtual desktop"
         QQC.ToolTip.visible: hovered
         QQC.ToolTip.delay: 450
         QQC.ToolTip.text: Accessible.name

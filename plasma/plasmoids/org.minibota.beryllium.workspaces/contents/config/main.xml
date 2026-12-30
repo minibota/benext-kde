@@ -3,7 +3,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="compact" type="Bool">
-      <label>Mostrar solo números</label>
+      <label>Show numbers only</label>
       <default>false</default>
     </entry>
   </group>

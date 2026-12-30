@@ -1,1 +1,1 @@
-"""Instalación de recursos y preferencias de BeNext para Plasma 6."""
+"""Install BeNext assets and configure preferences for Plasma 6."""

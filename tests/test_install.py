@@ -58,16 +58,18 @@ class InstallerTest(unittest.TestCase):
             with patch.object(install, "apply_theme") as theme:
                 self.invoke("--skip-plugins", "--apply", "--layout", "--office")
                 theme.assert_called_once_with("Dark", False, False, keep_wallpaper=False)
-                panel.assert_called_once_with(install.backup_path().parent, restore=False, dry_run=False)
+                panel.assert_called_once_with(install.backup_path().parent, dry_run=False, merge=False)
                 office.assert_called_once_with(self.data, dry_run=False)
 
     def test_layout_only_includes_both_applets_without_legacy_assets(self):
         with patch.object(install.panels, "apply") as panel, patch.object(sys, "argv", ["install.py", "--layout"]):
             install.main()
-            self.assertEqual(list(self.data.iterdir()), [self.data / "plasma"])
+            self.assertEqual(set(self.data.iterdir()), {self.data / "plasma", self.data / "icons"})
+            launcher = self.data / "icons/hicolor/scalable/apps/benext-launcher.svg"
+            self.assertEqual(launcher.read_bytes(), (install.SOURCE / "docs/benext.svg").read_bytes())
             self.assertEqual({d.name for d in (self.data / "plasma/plasmoids").iterdir()},
                              {"org.minibota.beryllium.workspaces", "org.minibota.beryllium.pulse"})
-            panel.assert_called_once_with(install.backup_path().parent, restore=False, dry_run=False)
+            panel.assert_called_once_with(install.backup_path().parent, dry_run=False, merge=False)
             install.main()
             self.assertFalse(install.plan_assets(self.data, subset=install.extras(self.data, office=False)))
             custom = self.data / "plasma/plasmoids/org.minibota.beryllium.pulse/contents/ui/main.qml"
@@ -82,7 +84,7 @@ class InstallerTest(unittest.TestCase):
             install.main()
         self.assertFalse(self.data.exists())
         registered = """Identifier: org.minibota.beryllium.office
-  Version: 0.8.1
+  Version: 0.8.2
   is registered: yes
   Media-Type: application/vnd.sun.star.package-bundle
 """
@@ -95,7 +97,7 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(calls, [("/usr/bin/mock", "add", "--suppress-license",
                                       str(self.data / "beryllium/office/BerylliumIcons.oxt"))])
         self.assertEqual(list(self.data.iterdir()), [self.data / "beryllium"])
-        self.assertIn("Extensión registrada", self.output.getvalue())
+        self.assertIn("Extension registered", self.output.getvalue())
 
     def test_office_fallback(self):
         with patch.object(install.office, "_run", return_value="OpenOffice 4") as external:
@@ -103,17 +105,35 @@ class InstallerTest(unittest.TestCase):
             external.assert_called_once()
         with patch.object(install.office, "_run", side_effect=["LibreOffice 25.8", "", "", ""]):
             install.office.register(self.data)
-        self.assertNotIn("Extensión registrada", self.output.getvalue())
-        self.assertIn("no confirmó", self.output.getvalue())
+        self.assertNotIn("Extension registered", self.output.getvalue())
+        self.assertIn("did not confirm", self.output.getvalue())
         self.assertIn("BerylliumIcons.oxt", self.output.getvalue())
 
     def test_incompatible_extra_options(self):
         for args in (["--office", "--icons-only"], ["--layout", "--audit-icons"],
                      ["--switch", "Dark", "--layout"], ["--restore-layout", "--apply"],
-                     ["--restore", "--office"]):
+                     ["--restore", "--office"], ["--refresh-panels", "--layout"],
+                     ["--refresh-panels", "--apply"], ["--restore-fonts", "--fonts"],
+                     ["--restore-fonts", "--switch", "Dark"]):
             with patch.object(sys, "argv", ["install.py", *args]), self.assertRaises(SystemExit):
                 install.main()
         self.assertFalse(self.data.exists())
+
+    def test_fonts_are_independent_and_restorable(self):
+        state = self.root / "state/beryllium"
+        with patch.object(install.fonts, "apply") as apply, patch.object(install, "build_plugins") as build:
+            for flag in ("--fonts", "--restore-fonts"):
+                with patch.object(sys, "argv", ["install.py", flag]):
+                    install.main()
+            self.assertFalse(self.data.exists())
+            apply.assert_any_call(state, dry_run=False)
+            apply.assert_any_call(state, restore=True, dry_run=False)
+            state.mkdir(parents=True)
+            (state / "fonts.json").touch()
+            with patch.object(sys, "argv", ["install.py", "--restore"]):
+                install.main()
+            self.assertEqual(apply.call_count, 3)
+            build.assert_not_called()
 
     def test_preview_has_no_side_effects(self):
         self.invoke("--dry-run", "--apply")

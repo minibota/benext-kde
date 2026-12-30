@@ -18,13 +18,12 @@ DESCRIPTION = """<?xml version="1.0" encoding="UTF-8"?>
 <description xmlns="http://openoffice.org/extensions/description/2006"
              xmlns:lo="http://libreoffice.org/extensions/description/2011">
   <identifier value="org.minibota.beryllium.office"/>
-  <version value="0.8.1"/>
+  <version value="0.8.2"/>
   <dependencies>
     <lo:LibreOffice-minimal-version value="25.2" lo:name="LibreOffice 25.2"/>
   </dependencies>
   <display-name>
-    <name lang="en">BeNext Light and Dark · Icons and colours</name>
-    <name lang="es">BeNext Light y Dark · Iconos y colores</name>
+    <name lang="en">BeNext Light and Dark · Icons and colors</name>
   </display-name>
 </description>
 """
@@ -60,7 +59,7 @@ UI_TOKENS = {
     "paper": "BaseColor FieldColor",
     "blue": "AccentColor",
     "muted": "DisabledTextColor InactiveTextColor",
-    "line": "ShadowColor SeparatorColor ActiveBorderColor MenuBorderColor InactiveBorderColor",
+    "line": "ShadowColor SeparatorColor ActiveBorderrColor MenuBorderrColor InactiveBorderrColor",
     "gold": "ActiveColor MenuBarHighlightColor MenuHighlightColor",
     "onGold": "ActiveTextColor MenuBarHighlightTextColor MenuHighlightTextColor",
 }
@@ -111,18 +110,18 @@ def appearance():
 def palette(variant):
     c = colors(variant)
     swatches = [
-        ("Fondo", c["window"]), ("Superficie", c["paper"]), ("Texto", c["ink"]),
-        ("Secundario", c["muted"]), ("Borde", c["line"]), ("Pestaña", c["gold"]),
-        ("Grafito", c["onGold"]), ("Azul", c["blue"]), ("Verde", c["green"]), ("Rojo", c["red"]),
+        ("Background", c["window"]), ("Surface", c["paper"]), ("Text", c["ink"]),
+        ("Secondary", c["muted"]), ("Border", c["line"]), ("Tab", c["gold"]),
+        ("Graphite", c["onGold"]), ("Blue", c["blue"]), ("Green", c["green"]), ("Red", c["red"]),
     ]
     accents = {
-        "Trigo": "fff1bd ffdc67 a47908", "Naranja": "ffe2cb f49545 a5480b",
-        "Coral": "ffdad6 ec7468 9e372f", "Rosa": "ffdaeb de72a7 97295f",
-        "Violeta": "ebdeff a57ade 654397", "Índigo": "dfe4ff 7a88e9 39499e",
-        "Cielo": "daecff 589beb 145ab3", "Turquesa": "c1f3f0 31bcb6 006863",
-        "Menta": "ccf4de 46bd81 126446", "Oliva": "e6efc8 9db756 506621",
+        "Wheat": "fff1bd ffdc67 a47908", "Orange": "ffe2cb f49545 a5480b",
+        "Coral": "ffdad6 ec7468 9e372f", "Pink": "ffdaeb de72a7 97295f",
+        "Violet": "ebdeff a57ade 654397", "Indigo": "dfe4ff 7a88e9 39499e",
+        "Sky": "daecff 589beb 145ab3", "Turquoise": "c1f3f0 31bcb6 006863",
+        "Mint": "ccf4de 46bd81 126446", "Olive": "e6efc8 9db756 506621",
     }
-    for level, tone in enumerate(("claro", "medio", "oscuro")):
+    for level, tone in enumerate(("light", "medium", "dark")):
         swatches.extend((f"{name} {tone}", "#" + codes.split()[level]) for name, codes in accents.items())
     rows = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<ooo:color-table xmlns:ooo="http://openoffice.org/2004/office"',

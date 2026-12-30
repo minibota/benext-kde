@@ -28,7 +28,7 @@ public:
     QPalette colors;
 
     bool isActive() const override { return active; }
-    QString caption() const override { return QStringLiteral("Inicio — Dolphin"); }
+    QString caption() const override { return QStringLiteral("Home — Dolphin"); }
     QPalette palette() const override { return colors; }
     qreal width() const override { return 800; }
     qreal height() const override { return 400; }

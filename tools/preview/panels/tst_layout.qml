@@ -19,7 +19,7 @@ Item {
     readonly property var sample: ({
         cpu: 38, cores: [33,46,65,41,18,27,24,50], temperature: 58,
         usedRam: 12*1073741824, totalRam: 32*1073741824, read: 24e6, write: 8e6,
-        volumes: [{name:"Sistema",free:184e9,total:512e9},{name:"Datos",free:78e9,total:1000e9}]
+        volumes: [{name:"System",free:184e9,total:512e9},{name:"Data",free:78e9,total:1000e9}]
     })
     Kirigami.Theme.inherit: false
     Kirigami.Theme.textColor: ink
@@ -36,7 +36,7 @@ Item {
             y: 2
             width: 640
             height: 36
-            desktopNames: ["Principal", "Código", "Web", "Diseño", "Chat"]
+            desktopNames: ["Main", "Code", "Web", "Design", "Chat"]
             activeIndex: 1
             alerts: [false, false, false, false, true]
             compact: false

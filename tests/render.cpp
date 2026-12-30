@@ -16,7 +16,7 @@ QFont sampleFont()
 void checkLayout()
 {
     const auto font = sampleFont();
-    const QString title = QStringLiteral("Configuración — ") + QString(600, QChar('x')) + QStringLiteral(" — Dolphin");
+    const QString title = QStringLiteral("Settings — ") + QString(600, QChar('x')) + QStringLiteral(" — Dolphin");
     for (qreal scale : {1., 1.25, 1.50, 1.75, 2.}) {
         for (bool full : {false, true}) {
             const auto m = frameMargins(font, scale, full, full);
@@ -67,7 +67,7 @@ void sample(QPainter &desktop, QPoint offset, bool active, bool dark, const QStr
     p.setFont(font);
     p.setPen(dark ? QColor(232,237,243) : QColor(39,44,52));
     p.drawText(client.adjusted(20,0,-12,0), Qt::AlignVCenter,
-               active ? QStringLiteral("‹    ›    ↑      |      Inicio   /   Proyectos") : QStringLiteral("General      Vista      Navegación      Papelera"));
+               active ? QStringLiteral("‹    ›    ↑      |      Home   /   Projects") : QStringLiteral("General      View      Navigation      Trash"));
     p.end();
     desktop.drawImage(offset, layer);
 }
@@ -88,8 +88,8 @@ int main(int argc, char **argv)
         bg.setColorAt(0, i ? QColor(6, 21, 49) : QColor(35, 101, 174));
         bg.setColorAt(1, i ? QColor(19, 47, 92) : QColor(61, 143, 225));
         p.fillRect(QRect(x, 0, 512, 276), bg);
-        sample(p, QPoint(x + 25, 30), true, i, QStringLiteral("Inicio — Dolphin"));
-        sample(p, QPoint(x + 25, 152), false, i, QStringLiteral("Configurar Dolphin"));
+        sample(p, QPoint(x + 25, 30), true, i, QStringLiteral("Home — Dolphin"));
+        sample(p, QPoint(x + 25, 152), false, i, QStringLiteral("Configure Dolphin"));
     }
     p.end();
     return preview.save(QString::fromLocal8Bit(argv[1])) ? 0 : 1;

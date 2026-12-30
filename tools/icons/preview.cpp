@@ -24,20 +24,20 @@ constexpr Row development{{
     {"jetbrains-clion", "CLion"}, {"jetbrains-goland", "GoLand"}, {"jetbrains-datagrip", "DataGrip"},
 }};
 constexpr Row devices{{
-    {"computer-laptop", "Portátil"}, {"drive-harddisk", "Disco"}, {"drive-removable-media-usb", "Memoria USB"},
-    {"smartphone", "Teléfono"}, {"printer", "Impresora"}, {"camera-photo", "Cámara"},
+    {"computer-laptop", "Laptop"}, {"drive-harddisk", "Hard drive"}, {"drive-removable-media-usb", "USB drive"},
+    {"smartphone", "Phone"}, {"printer", "Printer"}, {"camera-photo", "Camera"},
 }};
 constexpr Row files{{
-    {"application-pdf", "PDF"}, {"application-vnd.ms-excel", "Hoja de cálculo"}, {"image-png", "Imagen"},
-    {"application-zip", "Archivo ZIP"}, {"text-x-python", "Python"}, {"application-json", "JSON"},
+    {"application-pdf", "PDF"}, {"application-vnd.ms-excel", "Spreadsheet"}, {"image-png", "Image"},
+    {"application-zip", "ZIP archive"}, {"text-x-python", "Python"}, {"application-json", "JSON"},
 }};
 constexpr Row operations{{
-    {"document-open", "Abrir"}, {"document-save", "Guardar"}, {"edit-cut", "Cortar"},
-    {"edit-copy", "Copiar"}, {"edit-paste", "Pegar"}, {"user-trash", "Papelera"},
+    {"document-open", "Open"}, {"document-save", "Save"}, {"edit-cut", "Cut"},
+    {"edit-copy", "Copy"}, {"edit-paste", "Paste"}, {"user-trash", "Trash"},
 }};
 constexpr Row navigation{{
-    {"go-previous", "Atrás"}, {"go-next", "Adelante"}, {"view-refresh", "Recargar"},
-    {"edit-find", "Buscar"}, {"view-list-icons", "Iconos"}, {"configure", "Configurar"},
+    {"go-previous", "Back"}, {"go-next", "Forward"}, {"view-refresh", "Refresh"},
+    {"edit-find", "Find"}, {"view-list-icons", "Icons"}, {"configure", "Configure"},
 }};
 constexpr std::array sizes{16, 22, 24, 32, 48, 64, 80, 96, 128, 256};
 
@@ -158,15 +158,15 @@ void paintHalf(QPainter &p, bool dark)
     };
     int y = 88;
     auto band = [&](const QString &title, const Row &entries) {
-        heading(y, title, "80 y 22 px");
+        heading(y, title, "80 and 22 px");
         row(y+33, entries);
         y += 183;
     };
-    band("Aplicaciones", apps);
+    band("Applications", apps);
     band("JetBrains", development);
-    band("Dispositivos", devices);
-    band("Tipos de archivo", files);
-    heading(y, "Acciones", "24 px");
+    band("Devices", devices);
+    band("File types", files);
+    heading(y, "Actions", "24 px");
     row(y+35, operations, true);
     row(y+101, navigation, true);
     p.restore();

@@ -63,7 +63,7 @@ Item {
             Caption { anchors.centerIn: parent; text: "!"; color: "#291d04"; font.bold: true }
         }
         Caption {
-            text: root.volume ? Pulse.size(root.volume.free, false) : "s/d"
+            text: root.volume ? Pulse.size(root.volume.free, false) : "N/A"
             color: root.low ? (root.night ? "#ffcf57" : "#895100") : root.ink
             Layout.minimumWidth: implicitWidth
         }

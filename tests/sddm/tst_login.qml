@@ -38,7 +38,7 @@ Item {
             property bool enabled: true
             property bool capsLock: false
             property int currentLayout: 0
-            property var layouts: [{longName: "Español"}, {longName: "English"}]
+            property var layouts: [{longName: "English (US)"}, {longName: "English (UK)"}]
         }
         property string mode: "Light"
         property var config: ({
@@ -68,7 +68,7 @@ Item {
                 grabImage(screen).save("sddm-" + mode + ".png")
             }
             const layouts = findChild(page, "keyboardLayout")
-            compare(layouts.currentText, "Español")
+            compare(layouts.currentText, "English (US)")
             layouts.activated(1)
             compare(loader.keyboard.currentLayout, 1)
             loader.keyboard.enabled = false

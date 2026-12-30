@@ -11,7 +11,7 @@ PlasmoidItem {
         const r = monitor.readings
         const v = Pulse.priority(r.volumes)
         return "CPU " + Pulse.percent(r.cpu) + " · RAM " + Pulse.size(r.usedRam, true)
-            + (v ? "\n" + v.name + " · " + Pulse.size(v.free, false) + " libres" : "\nDisco s/d")
+            + (v ? "\n" + v.name + " · " + Pulse.size(v.free, false) + " free" : "\nDisk data unavailable")
     }
 
     SensorSource { id: monitor }

@@ -120,7 +120,7 @@ def _suggest(key, entry, lookup):
     icon = entry.get("Icon", "").rsplit("/", 1)[-1]
     icon = re.sub(r"\.(svgz?|png|xpm)$", "", icon, flags=re.I)
     candidates = [key, entry.get("X-Flatpak", ""), entry.get("Name", ""),
-                  entry.get("Name[es]", ""), icon, entry.get("StartupWMClass", "")]
+                  entry.get("Name[en]", ""), icon, entry.get("StartupWMClass", "")]
     for value in candidates:
         if not value or len(value) > 160:
             continue
@@ -152,23 +152,23 @@ def report(data: Path) -> None:
         if icon in own:
             covered += 1
             continue
-        label = _display(entry.get("Name[es]", "")) or _display(entry.get("Name", "")) or _display(key)
+        label = _display(entry.get("Name[en]", "")) or _display(entry.get("Name", "")) or _display(key)
         if "/" in icon or "\\" in icon:
-            reason = "ruta de icono fija"
+            reason = "fixed icon path"
         elif not icon:
-            reason = "sin icono declarado"
+            reason = "no icon specified"
         else:
             # Keep actionable lookup names, without exposing profile paths or URLs.
-            reason = "nombre no incluido"
+            reason = "unknown icon name"
             if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9+._-]{0,89}", icon):
-                reason += f" «{icon}»"
+                reason += f" ‘{icon}’"
         hint = _suggest(key, entry, lookup)
-        suggestion = f" → sugerencia «{hint}»" if hint else ""
-        pending.append(f"  • {label or 'Aplicación sin nombre'} — {reason}{suggestion}")
-    print(f"BeNext Light y Dark · {covered + len(pending)} lanzadores visibles para KDE")
-    print(f"Con nombre de icono incluido {covered} · Por revisar {len(pending)}")
+        suggestion = f" → try ‘{hint}’" if hint else ""
+        pending.append(f"  • {label or 'Unnamed application'} — {reason}{suggestion}")
+    print(f"BeNext Light and Dark · {covered + len(pending)} launchers visible in KDE")
+    print(f"{covered} matched · {len(pending)} to review")
     for line in sorted(pending, key=str.casefold):
         print(line)
     if any("→" in line for line in pending):
-        print("Puedes asignar un icono sugerido en el editor de aplicaciones de KDE.")
-    print("Estimación por nombre de icono. No se modificó ningún lanzador.")
+        print("Use the KDE Menu Editor to assign a suggested icon.")
+    print("Coverage is estimated from icon names. No launchers were modified.")

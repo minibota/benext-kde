@@ -21,19 +21,34 @@ function loadTemplate(key) { all.push({template:key}) }
 function ConfigFile() {
     this.readEntry = function () { return visibilityMode }
 }
+function config(obj) {
+    Object.defineProperty(obj, "currentConfigGroup", {enumerable: false, writable: true})
+    obj.readConfig = function (key, fallback) { return key in obj ? obj[key] : fallback }
+    obj.writeConfig = function (key, value) { obj[key] = value }
+}
 function attach(p) {
-    p.readConfig = function (key, fallback) { return p[key] || fallback }
-    p.writeConfig = function (key, value) { p[key] = value }
-    p.widgets = function () { return p.items }
-    p.addWidget = function (type) {
-        if (type === failure) return null
-        var item = {id: p.id * 100 + p.items.length, type: type}
-        item.writeConfig = function (key, value) { item[key] = value }
-        p.items.push(item)
+    config(p)
+    function attachWidget(item) {
+        config(item)
+        item.remove = function () {
+            var index = p.items.indexOf(item)
+            if (index >= 0) p.items.splice(index, 1)
+        }
+    }
+    p.items.forEach(attachWidget)
+    p.widgets = function () { return p.items.slice() }
+    p.widgetById = function (id) { return p.items.find(function (item) { return item.id === id }) }
+    p.addWidget = function (type, x, y, width, height) {
+        if (type === failure) return new Error("Could not create widget")
+        var id = p.id * 100 + p.items.length
+        while (p.widgetById(id)) ++id
+        var item = {id: id, type: type}
+        attachWidget(item)
+        if (x === 0 && y === 0 && width === 1 && height === 1) p.items.unshift(item)
+        else p.items.push(item)
         return item
     }
     p.remove = function () { all.splice(all.indexOf(p), 1) }
-    Object.defineProperty(p, "currentConfigGroup", {enumerable: false, writable: true})
     return p
 }
 all.forEach(attach)
@@ -57,7 +72,19 @@ def existing(id_=1, edge="bottom", screen=0):
             "items": [{"id": 13, "type": BOTTOM[1]}, {"id": 14, "type": BOTTOM[3]}]}
 
 
+def top_panel(id_=4, screen=0):
+    return dict(existing(id_, "top", screen), height=36, floating=True, opacity="adaptive",
+                items=[{"id": id_ * 10, "type": "custom", "color": "blue"},
+                       {"id": id_ * 10 + 1, "type": BOTTOM[-1], "showDate": True}])
+
+
 class PanelResources(unittest.TestCase):
+    def test_merge_requires_layout(self):
+        with patch.object(sys, "argv", ["install.py", "--merge-panels", "--dry-run"]), \
+                patch.object(sys, "stderr"), self.assertRaises(SystemExit) as error:
+            install.main()
+        self.assertEqual(error.exception.code, 2)
+
     def test_metadata_and_global_theme(self):
         meta = json.loads((panels.TEMPLATE.parents[1] / "metadata.json").read_text())
         self.assertEqual(meta["KPackageStructure"], "Plasma/LayoutTemplate")
@@ -75,6 +102,7 @@ class PanelResources(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(panels, "evaluate") as evaluate:
             state = Path(directory) / "state"
             panels.apply(state, dry_run=True)
+            panels.apply(state, merge=True, dry_run=True)
             self.assertFalse(state.exists())
             state.mkdir()
             path = state / "panels.json"
@@ -114,8 +142,8 @@ class PanelSession(unittest.TestCase):
         return reply
 
     def test_installer(self):
-        def invoke(option):
-            with patch.object(sys, "argv", ["install.py", option]):
+        def invoke(*options):
+            with patch.object(sys, "argv", ["install.py", *options]):
                 install.main()
 
         before = copy.deepcopy(self.bars)
@@ -131,6 +159,15 @@ class PanelSession(unittest.TestCase):
                 self.assertEqual(json.loads((package / "metadata.json").read_text())["KPlugin"]["Id"], key)
                 self.assertTrue((package / "contents/ui/main.qml").is_file())
             self.assertEqual(len(self.bars), len(before) + 1)
+            invoke("--restore-layout")
+            self.assertEqual(self.bars, before)
+
+            self.bars.append(top_panel())
+            before = copy.deepcopy(self.bars)
+            invoke("--layout", "--merge-panels")
+            self.assertEqual(len(self.bars), len(before))
+            self.assertEqual(self.bars[-1]["items"][1:-1], before[-1]["items"])
+            self.assertEqual(json.loads((self.state / "beryllium/panels.json").read_text())["version"], 3)
             invoke("--restore-layout")
             self.assertEqual(self.bars, before)
             build.assert_not_called()
@@ -166,7 +203,8 @@ class PanelSession(unittest.TestCase):
         self.assertFalse(lower["floating"])
         self.assertEqual([w["type"] for w in lower["items"]], BOTTOM)
         menu, tasks, _, _, clock = lower["items"]
-        self.assertEqual(menu["menuLabel"], "Menú")
+        self.assertEqual(menu["menuLabel"], "")
+        self.assertEqual(menu["icon"], "benext-launcher")
         self.assertTrue(tasks["interactiveMute"])
         self.assertTrue(tasks["showOnlyCurrentDesktop"])
         self.assertEqual(tasks["maxTextLines"], 1)
@@ -187,6 +225,159 @@ class PanelSession(unittest.TestCase):
         self.assertEqual(self.bars[:-1], before)
         panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, before)
+
+    def test_refresh_existing_layout(self):
+        self.bars = []
+        data = self.state / "data"
+        state = self.state / "beryllium"
+        panels.apply(state)
+        backup = (state / "panels.json").read_bytes()
+        menu = self.bars[0]["items"][0]
+        menu.update(icon="start-here-kde-symbolic", menuLabel="Men\u00fa", favorites=["custom.desktop"])
+        other = existing(44, "bottom", screen=1)
+        other["items"].insert(0, dict(menu, id=440))
+        self.bars.append(other)
+        expected = copy.deepcopy(self.bars)
+        expected[0]["items"][0].update(icon="benext-launcher", menuLabel="")
+        style = data / "plasma/desktoptheme/BerylliumLight"
+        style.mkdir(parents=True)
+        (style / "metadata.json").write_bytes((panels.SOURCE / style.relative_to(data) / "metadata.json").read_bytes())
+        with patch.dict(os.environ, XDG_STATE_HOME=str(self.state), XDG_DATA_HOME=str(data)), \
+                patch("os.geteuid", return_value=1000), patch.object(install, "build_plugins") as build, \
+                patch.object(install.fonts, "apply") as fonts, \
+                patch.object(sys, "argv", ["install.py", "--refresh-panels", "--fonts"]):
+            install.main()
+            fonts.assert_called_once_with(state, dry_run=False)
+            install.main()
+            self.assertEqual(self.bars, expected)
+            self.assertEqual((state / "panels.json").read_bytes(), backup)
+            self.assertTrue((style / "widgets/tasks.svg").is_file())
+            self.assertFalse((style.parent / "BerylliumDark").exists())
+            self.assertTrue((data / "icons/hicolor/scalable/apps/benext-launcher.svg").is_file())
+            self.assertTrue((data / "plasma/plasmoids" / TOP[-1] / "contents/ui/main.qml").is_file())
+            build.assert_not_called()
+        panels.apply(state, restore=True)
+        self.assertEqual(self.bars, [other])
+
+    def test_refresh_preserves_custom_launchers_and_ambiguous_panels(self):
+        menu = dict(id=19, type=BOTTOM[0], icon="start-here-kde-symbolic", menuLabel="Menu")
+        for bottom in ([dict(existing(), items=[dict(menu, icon="custom")])],
+                       [dict(existing(), items=[dict(menu, menuLabel="Start")])],
+                       [dict(existing(), items=[menu], locked=True)],
+                       [dict(existing(), items=[menu]), existing(2)],
+                       [dict(existing(), items=[menu, dict(menu, id=33)])], []):
+            self.bars = copy.deepcopy(bottom)
+            panels.refresh(self.state)
+            self.assertEqual(self.bars, bottom)
+            self.assertFalse(self.path.exists())
+
+    def test_merge_round_trip(self):
+        # A merge never writes to the bottom panel or any other display.
+        self.bars[0].update(locked=True, items=[])
+        self.bars.extend([top_panel(5, screen=1), top_panel()])
+        before = copy.deepcopy(self.bars)
+        panels.apply(self.state, merge=True)
+        merged = copy.deepcopy(self.bars)
+        upper = merged[-1]
+        first, *middle, last = upper["items"]
+        self.assertEqual(merged[:-1], before[:-1])
+        self.assertEqual(dict(upper, items=middle), before[-1])
+        self.assertEqual([first["type"], last["type"]], [TOP[0], TOP[-1]])
+        backup = json.loads(self.path.read_text())
+        self.assertRegex(backup["owner"], r"^[0-9a-f]{32}$")
+        for item in (first, last):
+            self.assertEqual(item["Owner"], backup["owner"])
+        self.assertEqual(backup, dict(version=3, owner=backup["owner"], target=upper["id"],
+                                     bottom=before[0]["id"], plugins=[TOP[0], TOP[-1]],
+                                     created=[{"id": w["id"], "type": w["type"]} for w in (first, last)]))
+        panels.apply(self.state, merge=True)
+        self.assertEqual(self.bars, merged)
+        self.assertEqual(json.loads(self.path.read_text()), backup)
+        panels.apply(self.state, restore=True)
+        self.assertEqual(self.bars, before)
+        self.assertFalse(self.path.exists())
+
+    def test_merge_empty_top_includes_spacer(self):
+        self.bars.append(dict(top_panel(), items=[]))
+        before = copy.deepcopy(self.bars)
+        panels.apply(self.state, merge=True)
+        items = self.bars[-1]["items"]
+        self.assertEqual([w["type"] for w in items], TOP)
+        self.assertTrue(items[1]["expanding"])
+        self.assertEqual(json.loads(self.path.read_text())["plugins"], TOP)
+        panels.apply(self.state, restore=True)
+        self.assertEqual(self.bars, before)
+
+    def test_merge_preserves_manual_widgets(self):
+        self.bars.append(top_panel())
+        self.bars[-1]["items"].insert(0, {"type": TOP[0], "id": 45, "showNames": True})
+        before = copy.deepcopy(self.bars)
+        panels.apply(self.state, merge=True)
+        items = self.bars[-1]["items"]
+        self.assertEqual(items[:-1], before[-1]["items"])
+        self.assertEqual(items[-1]["type"], TOP[-1])
+        self.assertEqual(json.loads(self.path.read_text())["plugins"], [TOP[-1]])
+        panels.apply(self.state, restore=True)
+        self.assertEqual(self.bars, before)
+
+        self.bars[-1]["items"].append({"type": TOP[-1], "id": 46})
+        before = copy.deepcopy(self.bars)
+        panels.apply(self.state, merge=True)
+        self.assertEqual(self.bars, before)
+        self.assertFalse(self.path.exists())
+
+    def test_merge_verifies_all_markers_before_removing_any_widgets(self):
+        self.bars.append(top_panel())
+        panels.apply(self.state, merge=True)
+        self.bars[-1]["items"][-1]["Owner"] = "manual"
+        before = copy.deepcopy(self.bars)
+        with self.assertRaises(ValueError):
+            panels.apply(self.state, restore=True)
+        self.assertEqual(self.bars, before)
+        self.assertTrue(self.path.exists())
+
+    def test_merge_restore_keeps_later_user_edits(self):
+        self.bars.append(top_panel())
+        expected = copy.deepcopy(self.bars)
+        panels.apply(self.state, merge=True)
+        for top in (self.bars[-1], expected[-1]):
+            top["height"] = 48
+            top["items"].insert(0, {"type": "custom", "id": 80})
+        panels.apply(self.state, restore=True)
+        self.assertEqual(self.bars, expected)
+
+    def test_merge_rejects_locked_or_ambiguous_targets(self):
+        for bars in ([existing()], [top_panel()], [existing(), top_panel(screen=1)],
+                     [existing(), top_panel(), top_panel(5)], [existing(), existing(2), top_panel()],
+                     [existing(), dict(top_panel(), locked=True)],
+                     [existing(), dict(top_panel(), type="custom")],
+                     [dict(existing(), type="custom"), top_panel()]):
+            with self.subTest(bars=bars):
+                self.bars = copy.deepcopy(bars)
+                with self.assertRaises(ValueError):
+                    panels.apply(self.state, merge=True)
+                self.assertEqual(self.bars, bars)
+                self.assertFalse(self.path.exists())
+
+        self.bars = [existing(), top_panel()]
+        self.locked = True
+        with self.assertRaises(ValueError):
+            panels.apply(self.state, merge=True)
+        self.assertEqual(self.bars, [existing(), top_panel()])
+        self.assertFalse(self.path.exists())
+
+    def test_merge_creation_failure_rolls_back_only_new_widgets(self):
+        for top, failure in ((top_panel(), TOP[-1]), (dict(top_panel(), items=[]), TOP[1])):
+            with self.subTest(failure=failure):
+                self.bars = [existing(), copy.deepcopy(top)]
+                self.failure = failure
+                with self.assertRaises(ValueError):
+                    panels.apply(self.state, merge=True)
+                self.assertEqual(self.bars, [existing(), top])
+                self.assertIsNone(json.loads(self.path.read_text())["created"])
+                panels.apply(self.state, restore=True)
+                self.assertFalse(self.path.exists())
+                self.assertEqual(self.bars, [existing(), top])
 
     def test_never_remove_modified_or_unmarked_panel(self):
         self.bars = []
@@ -219,7 +410,7 @@ class PanelSession(unittest.TestCase):
         self.locked = False
         for missing in (TOP[0], TOP[-1], BOTTOM[0]):
             self.widgets = [key for key in WIDGETS if key != missing]
-            with self.assertRaisesRegex(ValueError, "cierra la sesión"):
+            with self.assertRaisesRegex(ValueError, "log out"):
                 panels.apply(self.state)
             self.assertFalse(self.path.exists())
             self.assertFalse(self.bars)
@@ -228,7 +419,7 @@ class PanelSession(unittest.TestCase):
         panels.apply(self.state)
         snapshot = json.loads(self.path.read_text())
         self.path.write_text(json.dumps(dict(snapshot, created=None)))
-        with self.assertRaisesRegex(ValueError, "sin confirmar"):
+        with self.assertRaisesRegex(ValueError, "unconfirmed"):
             panels.apply(self.state)
         before = copy.deepcopy(self.bars)
         with self.assertRaises(ValueError):
@@ -245,7 +436,7 @@ class PanelSession(unittest.TestCase):
         plan = panels._call("plan", {})
         self.bars[0]["id"] = 80
         before = copy.deepcopy(self.bars)
-        with self.assertRaisesRegex(ValueError, "cambió"):
+        with self.assertRaisesRegex(ValueError, "changed"):
             panels._call("install", dict(version=2, owner="a" * 32, reuse=plan["reuse"], created=None))
         self.assertEqual(self.bars, before)
 

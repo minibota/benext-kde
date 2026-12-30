@@ -1,27 +1,32 @@
 # BeNext Pulse
 
-Pulse ocupa el extremo derecho del [panel superior](PANELS.md). Un clic, Espacio o Intro abre el detalle. El color del fondo y el contraste siguen el tema de Plasma.
+Pulse shows CPU load, memory use and free disk space at the right end of the [top panel](PANELS.md). Click the widget or focus it and press Space or Enter to open the detail view. Colors follow the Plasma theme.
 
-- Las barras indican la carga instantánea de las CPU lógicas. Se muestran hasta ocho barras en el panel y veinticuatro en el detalle. En equipos con más hilos, cada barra representa la media de un grupo.
-- El porcentaje mide la carga total de CPU. La temperatura es la máxima actual que publica el equipo. La memoria se expresa en unidades binarias, por ejemplo GiB.
-- La cifra de disco del panel indica **espacio libre**. Si hay varias unidades, aparece la de menor porcentaje libre. Por debajo del 10 % se activa un aviso amarillo. El detalle muestra el espacio libre, ocupado y total de cada unidad en unidades decimales. Desplaza la lista para ver más de dos.
-- Lectura y escritura indican la transferencia combinada de los discos en bytes por segundo, con prefijos decimales.
+## Reading the meters
 
-## Instalación y sensores
+| Metric | What it shows |
+| --- | --- |
+| CPU | Overall utilization and up to eight bars in the panel or 24 in the detail view. On machines with more logical CPUs, each bar averages a group. |
+| Temperature | The highest current CPU temperature reported by the system, when available. |
+| Memory | Used physical memory in binary units such as GiB. The detail view also shows total capacity. |
+| Disk space | Available space on the volume with the **lowest percentage free**. A yellow warning appears below 10% free. |
+| Read and write | Combined storage throughput in decimal bytes per second. |
 
-El [instalador de los paneles](PANELS.md#instalar) incluye el plasmoide. También puedes buscar «BeNext Pulse» en **Añadir elementos gráficos** después de instalar el tema.
+Open Pulse to compare used, free and total capacity across volumes. Disk capacities use decimal units such as GB and TB. Scroll the list to see more than two volumes. A larger drive can have more gigabytes left but a lower percentage free, so it can still take priority on the panel.
 
-Se requieren Plasma 6, Kirigami, el módulo QML `org.kde.ksysguard.sensors` y el servicio local `ksystemstats`. En Debian 13 los dos últimos paquetes son `qml6-module-org-kde-ksysguard` y `ksystemstats`.
+## Requirements
 
-Pulse se suscribe a los sensores de KDE y actualiza la lista cuando se conectan o desconectan unidades. Las lecturas permanecen en memoria. Si un sensor no está disponible aparece `s/d`. Solo se muestran unidades con capacidad y espacio disponible válidos. KSystemStats puede identificar los volúmenes por etiqueta o identificador sin indicar su punto de montaje. Pulse evita deducir cuál contiene el sistema o si la unidad es SSD.
+Install the [panel layout](PANELS.md#install) or add **BeNext Pulse** in Plasma's **Add Widgets** menu after installing the theme. The widget needs Plasma 6, Kirigami, the `org.kde.ksysguard.sensors` QML module and the local `ksystemstats` service. On Debian 13 the sensor packages are `qml6-module-org-kde-ksysguard` and `ksystemstats`. See the [Fedora package list](INSTALL.md#fedora-kde) for Fedora KDE.
 
-## Pruebas
+Pulse subscribes to KDE sensors, keeps readings in memory and refreshes the list when drives appear or disappear. An unavailable reading appears as `N/A`. Pulse omits volumes with missing or invalid space measurements. KSystemStats may supply a label or identifier without a mount point, so Pulse does not guess which volume contains the OS or whether the drive is an SSD.
 
-Con `qmltestrunner` de Qt 6 en el PATH, puedes ejecutar ambas pruebas desde la raíz del repositorio.
+## Tests
+
+With Qt 6's `qmltestrunner` on your path, run the following from the repository root.
 
 ```sh
-tests/pulse/run.sh
-tests/pulse/run.sh --sensors
+sh tests/pulse/run.sh
+sh tests/pulse/run.sh --sensors
 ```
 
-La primera prueba utiliza muestras de CPU, RAM y disco y renderiza los controles en Light y Dark fuera de pantalla. La segunda carga también el módulo real de sensores y admite una sesión sin lecturas. Para comprobar los valores en vivo, compara Pulse con el Monitor del sistema de Plasma y conecta o desmonta una unidad extraíble.
+The first command renders Light and Dark offscreen with sample CPU, memory and disk data. The second also loads the installed sensor module and accepts a session with no readings. To check live values, compare Pulse with Plasma System Monitor, then connect and safely unmount a removable drive.

@@ -1,7 +1,6 @@
 [Icon Theme]
 Name=BeNext Dark
 Comment=BeNext applications, actions, files, devices, folders and status icons
-Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados de BeNext
 Inherits=breeze-dark,breeze,hicolor
 FollowsColorScheme=true
 Example=folder-documents

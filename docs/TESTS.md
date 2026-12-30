@@ -1,10 +1,18 @@
-# Pruebas y regeneración
+# Testing BeNext KDE
 
-En Debian 13 la decoración requiere build-essential, cmake, extra-cmake-modules, qt6-base-dev, qt6-qpa-plugins, libkf6coreaddons-dev y libkdecorations3-dev. Para probar los marcos de Plasma instala también los paquetes de desarrollo de KF6 Config y KF6 Svg. Los temas ya incluyen los recursos compilados. Los generadores son opcionales.
+The repository includes the generated assets. Only run the [generators](#regenerate-assets) when editing those assets. Run the tests from the repository root.
 
-Desde la raíz del proyecto ejecuta
+## Dependencies
 
-```bash
+Start with the [Fedora KDE build packages](INSTALL.md#fedora-kde). On Debian 13, the native plugins require `build-essential cmake extra-cmake-modules qt6-base-dev qt6-qpa-plugins libkf6coreaddons-dev libkdecorations3-dev`.
+
+- Add KF6 Config and KSvg development packages for frame tests. Node.js enables the JavaScript panel cases in the Python suite.
+- QML tests use Qt 6 Quick, Controls Basic, Layouts and QtTest. Plasma tests also use Plasma Components 3, Kirigami and KSvg.
+- Put Qt 6's `qmltestrunner` on your path or set `QMLTESTRUNNER` to its absolute path. Install the [Pulse sensor dependencies](PULSE.md#requirements) to use `--sensors`.
+
+## Run the suites
+
+```sh
 python3 -B -m unittest discover -s tests -v
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build --parallel 2
@@ -17,65 +25,69 @@ cmake --build build-icons
 ctest --test-dir build-icons --output-on-failure
 sh tests/volume/run.sh
 sh tests/pulse/run.sh --sensors
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/workspaces
 ```
 
-El test de decoración genera `build/preview.png`. Comprueba anchos y escalas entre 100 y 200 %. Si está disponible la API privada de KDecoration3, también carga el módulo mediante KPluginFactory con un compositor simulado. La comprobación de KSvg genera `build-frames/preview.png`. Abarca 430 combinaciones de marcos a cinco escalas y 720 comprobaciones de bordes con medidas adicionales. El indicador SVG `hint-stretch-borders` evita que se repita un píxel por fuera del borde en escalas fraccionarias.
+Run the remaining QML tests in their own output directory to keep the generated images together.
 
-La prueba de menús carga el complemento a través de QStyleFactory y comprueba la selección y la navegación con teclado en ambos sentidos de escritura. La prueba de iconos limita la búsqueda a las dos carpetas del proyecto. Comprueba los 3.009 nombres en cada variante a diez tamaños de 16 a 256 px, para un total de 60.180 renderizados. Comprueba que cada icono se resuelva con su nombre exacto, tenga el tamaño solicitado, contenga píxeles visibles y pertenezca a una sola familia. La prueba de controles valida 330 marcos y 80 elementos de deslizadores. La prueba de volumen utiliza dos instancias de Plasma Components 3 con niveles simulados. Comprueba los extremos, la interacción con ratón y teclado, los estados desactivados y la independencia de los dos controles. Requiere qmltestrunner de Qt 6, los módulos QML de Plasma, Kirigami y KSvg. Para elegir el ejecutable, define la variable `QMLTESTRUNNER`.
-
-La prueba `tray-icons` genera `build-icons/tray-preview.png`. Compara, píxel a píxel, la carga por nombre en Qt con la carga directa de los SVG esperados en ambos temas para los 969 nombres de estado a 16, 22 y 24 px. En los 30 ejemplos de la lámina también comprueba las dimensiones y la presencia de píxeles suavizados a 125 %, 150 % y 200 %. La inspección visual sigue siendo necesaria para valorar la legibilidad.
-
-El inventario de categorías y módulos en `tests/test_settings.py` corresponde a Plasma 6.3 de Debian. Las familias de nombres de `tests/test_network.py` y `tests/test_power.py` se contrastaron con Plasma NM, BlueDevil y WorkspaceComponents.BatteryIcon. La prueba de perfil local de batería usa datos de ejemplo. No requiere un portátil conectado.
-
-Para los componentes QML de SDDM y del arranque se necesitan Qt Quick, Controls Basic, Layouts y QtTest de Qt 6. Usa el ejecutable de Qt 6 correspondiente a tu distribución. Ejecuta las pruebas desde una carpeta de salida para guardar allí los PNG de prueba.
-
-```bash
+```sh
 repo="$PWD"
 mkdir -p build-qml
-cd build-qml
-export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
-qmltestrunner -input "$repo/tests/sddm"
-qmltestrunner -input "$repo/tests/splash"
-cd "$repo"
+(
+    cd build-qml
+    export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+    "${QMLTESTRUNNER:-qmltestrunner}" -input "$repo/tests/workspaces"
+    "${QMLTESTRUNNER:-qmltestrunner}" -input "$repo/tests/sddm"
+    "${QMLTESTRUNNER:-qmltestrunner}" -input "$repo/tests/splash"
+)
 ```
 
-La prueba de SDDM usa datos y señales simulados. También se cargaron los dos temas preparados por el instalador en `sddm-greeter-qt6 --test-mode`. La autenticación real, las acciones de energía y el inicio de sesión en Plasma Login quedan pendientes de validación en el equipo de destino. No se proporcionaron credenciales reales.
+## What the tests cover
 
-Se comprobó la detección de los paquetes y el ciclo de activación en un perfil temporal con las utilidades de Plasma. Se probó la actualización desde 0.3.0, 0.4.0, 0.5.0, 0.6.0 y 0.7.0 con archivos de usuario reales en un perfil temporal y los destinos del sistema redirigidos a una carpeta temporal. Se comprobó el cambio a Dark, la vuelta a Light y la restauración de Breeze. Las pruebas sin pantalla de la ventana de notificaciones y el deslizador de plasma-pa verificaron la carga del estilo. Queda por probar el flujo en vivo de D-Bus, el audio físico, las insignias y las sombras bajo KWin en el equipo de destino.
+### Native plugins and Plasma controls
 
-El cambio de imágenes se probó con escritorios simulados, Qt QJSEngine y serialización de mensajes D-Bus, sin una sesión de Plasma activa.
+- **Decoration** renders `build/preview.png` at several widths and scales from 100% to 200%. When the private KDecoration3 API is available, the test also loads the plugin through KPluginFactory with a simulated compositor.
+- **KSvg** produces `build-frames/preview.png`. It checks 430 frame combinations across five scales and 720 additional edge cases. The `hint-stretch-borders` hint prevents a one-pixel repeat outside the border at fractional scales.
+- **Menus and Dolphin** load the Qt plugin and check selection, keyboard navigation and toolbar states in both text directions. The Dolphin test covers both palettes.
+- **Controls** cover 330 frames and 80 slider elements. The mixer test uses two independent Plasma Components 3 sliders with simulated levels, testing keyboard and mouse input, limits and disabled states.
+- **Panels** use a simulated Plasma scripting API. QML tests supply virtual desktops, attention requests and sensor readings. The optional sensor test loads the installed module and tolerates missing readings.
 
-La prueba de `--icons-only` comprueba que la instalación se limita a los dos temas de iconos, evita la compilación y deja la segunda pasada sin cambios. Las pruebas de `--audit-icons` cubren identificadores generados, rutas fijas, prioridad de las entradas de usuario y lanzadores ocultos. La galería se prueba contra los SVG instalables de ambos temas, incluidos los alias. Para comprobarla manualmente, busca un nombre alternativo, cambia de tamaño y de variante y pulsa el icono para comparar los dos dibujos o descargar uno.
+### Icons
 
-## Pruebas de Dolphin, panel y ofimática
+The Qt lookup test isolates both theme directories. It renders all 3,009 names at ten sizes from 16 to 256 px in each variant, totaling 60,180 renders. Each lookup must resolve by exact name, return the requested size, include visible pixels and belong to one family.
 
-El test `dolphin` ejercita el módulo real con opciones de selección, botones de barra de herramientas, ambos sentidos de escritura y las dos paletas. Se comprobó por separado el complemento Git de Dolphin 25.04.3 sobre un repositorio temporal con un archivo nuevo preparado, otro modificado sin preparar, uno sin seguimiento y otro limpio. La vista completa de KIO y la sincronización en línea requieren una sesión de escritorio.
+The `tray-icons` test compares Qt lookups with direct SVG renders for 969 names at 16, 22 and 24 px in each theme. It writes `build-icons/tray-preview.png` and checks dimensions and antialiasing on 30 examples at 125%, 150% and 200%. Inspect the sheet for legibility.
 
-Las pruebas de panel usan una API simulada de Plasma. Instala Node.js para ejecutar los casos de JavaScript en la batería de Python. La plantilla se comprobó con los metadatos de los ocho componentes, con `kpackagetool6 -t Plasma/LayoutTemplate -l` y con `kpackagetool6 -t Plasma/Applet -l`. Para la prueba `--sensors` instala las [dependencias de Pulse](PULSE.md). Las pruebas de QML utilizan datos de muestra para los escritorios, las ventanas que solicitan atención y las lecturas de sensores.
+The settings inventory uses Debian's Plasma 6.3 categories and modules. Network and power fixtures reflect Plasma NM, BlueDevil and `WorkspaceComponents.BatteryIcon`. Battery tests use sample data.
 
-En una sesión real comprueba ambos bordes, la creación y el cambio de escritorio, el aviso de atención y la lectura de KSystemStats. Prueba también la restauración y comprueba que un panel inferior reutilizado mantiene sus ajustes. Consulta [cómo restaurar la distribución](PANELS.md).
+The installer suite checks that `--icons-only` skips compilation, limits changes to the two icon sets and leaves a second run unchanged. Audit cases cover generated IDs, fixed paths, user overrides and hidden launchers. To review the [gallery](ICONS.md), search by alias, change size and palette, and compare the downloaded SVG with the displayed icon.
 
-En LibreOffice 25.2.3 se verificaron el registro con `unopkg`, las rutas de iconos y paletas y los dos esquemas de color con UNO. También se compararon los 1.542 iconos recuperados mediante las API de LibreOffice con los PNG de la extensión, píxel a píxel. Las pruebas del paquete verifican los tamaños y los nombres de las órdenes. El registro no se pudo confirmar con una compilación de desarrollo de LibreOffice 26.8 sin interfaz gráfica. La prueba de Apache OpenOffice se limita a los recursos. Queda por comprobar la personalización en las barras reales de ambas suites.
+## Previous validation and limits
 
-## Generar los recursos desde sus fuentes
+Earlier checks used temporary profiles and redirected system paths. They document the scope of previous checks, not a certification of every release or distribution.
 
-- `python3 tools/icons/generate.py` vuelve a crear los SVG de aplicaciones, preferencias, acciones, dispositivos, tipos de archivo, emblemas y carpetas.
-- `python3 tools/office/generate.py` requiere `rsvg-convert` y reconstruye la extensión, las paletas y las dos series de PNG.
-- `python3 tools/status/generate.py` genera los SVG compactos y normales de la bandeja, la red, la energía y el lanzador.
-- `python3 tools/icons/catalog.py iconos.html` crea el catálogo local completo con la biblioteca estándar de Python. El fichero resultante funciona sin conexión.
-- `python3 tools/cursors/build.py --preview docs/cursors-preview.png` requiere `rsvg-convert` y `xcursorgen`.
-- `python3 tools/plasma/generate.py` usa `convert` de ImageMagick para las imágenes de carga y escribe el estilo de Plasma, la configuración de los temas globales y los metadatos de los fondos.
-- Sigue [las instrucciones de la vista previa](../tools/preview/README.md) para generar las composiciones de escritorio. Los PNG se distribuyen en `contents/previews/preview.png` de cada tema global junto a una versión JPEG `fullscreenpreview.jpg` y la vista previa del inicio `splash.png`.
+- **Installer** checks covered upgrades from 0.3.0 through 0.7.0, switching to Dark and back to Light, and restoring Breeze. The 0.8.1 rename was checked against 0.8.0 with `--skip-plugins` and a repeat installation. Package IDs and installation paths remained stable.
+- **Desktop** checks loaded the notification window and plasma-pa slider offscreen. Wallpaper tests simulated desktops with QJSEngine and D-Bus message serialization. Panel checks included package discovery with `kpackagetool6`.
+- **Login** tests use simulated data and signals. Both installed themes previously loaded in `sddm-greeter-qt6 --test-mode`. Live authentication, power actions and Plasma Login sessions need separate validation.
+- **Dolphin** Git plugin checks used Dolphin 25.04.3 with staged, modified, untracked and clean files in a temporary repository. Full KIO views and online sync require a desktop session.
+- **Office** checks on LibreOffice 25.2.3 covered `unopkg` registration, icon and palette paths, and both UNO appearance schemes. All 1,542 icons retrieved through the API matched the extension PNGs pixel for pixel. Registration remained unconfirmed on a headless 26.8 development build. Apache OpenOffice checks cover the assets only. Inspect real toolbars in both suites separately.
 
-## Comprobaciones recomendadas en Fedora KDE
+## Live session checklist
 
-1. Ejecuta la simulación del instalador y comprueba el gestor detectado y la ubicación del módulo.
-2. Prueba en una cuenta secundaria con dos pantallas y escalas distintas. Cambia de Light a Dark y vuelve a Light. Revisa foco, título largo, ventanas maximizadas y bordes de la barra de tareas.
-3. Reproduce audio, revisa el indicador y los controles de entrada y salida. Prueba una aplicación que solicite atención y comprueba si expone el contador de mensajes.
-4. Si usas SDDM, abre su modo de prueba con datos ficticios y confirma que se cargan la sesión y la distribución de teclado correctas. Comprueba el fondo en el gestor de acceso que uses.
-5. Ejecuta `python3 install.py --restore` y comprueba las preferencias y fondos de cada pantalla.
+1. Run `python3 install.py --dry-run --apply --login auto`. Check the detected display manager and native plugin paths.
+2. Use a test account with two displays at different scales. Switch Light → Dark → Light. Inspect focus, long titles, maximized windows, KWin shadows and panel edges.
+3. Switch and create desktops, trigger a window attention request and check unread counts where supported. Compare Pulse readings with KSystemStats. Play audio and test the input and output controls.
+4. Check the [login screen](INSTALL.md#login-screen) in use. For SDDM, start in test mode with sample data and verify the keyboard layout and session list.
+5. Run `python3 install.py --restore`. Verify settings and wallpapers on each display. A [reused bottom panel](PANELS.md#restore-the-layout) should retain its settings.
 
-## Cambio de nombre en 0.8.1
+## Regenerate assets
 
-Se comprobó la actualización desde 0.8.0 en un perfil temporal con `--skip-plugins` y una segunda instalación sin cambios. También se renderizaron de nuevo las vistas de inicio de sesión, carga, iconos y ofimática. El nombre visible es BeNext. Se conservaron las rutas del sistema y los identificadores de los temas para que Plasma pueda reconocer las preferencias existentes.
+| Command | Output and dependencies |
+| --- | --- |
+| `python3 tools/icons/generate.py` | Applications, settings, actions, devices, file types, emblems and folders |
+| `python3 tools/status/generate.py` | Compact and regular tray, network, power and launcher SVGs |
+| `python3 tools/icons/catalog.py icons.html` | Offline icon gallery using the Python standard library |
+| `python3 tools/office/generate.py` | Office extension, palettes and PNG sets using `rsvg-convert` |
+| `python3 tools/cursors/build.py --preview docs/cursors-preview.png` | Cursor theme and preview using `rsvg-convert` and `xcursorgen` |
+| `python3 tools/plasma/generate.py` | Plasma style, global themes and wallpaper metadata using ImageMagick's `convert` for splash images |
+
+Follow the [preview guide](../tools/preview/README.md) to render the desktop compositions. Each global theme ships `preview.png`, `fullscreenpreview.jpg` and `splash.png` under `contents/previews/`.

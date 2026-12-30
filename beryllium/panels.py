@@ -11,6 +11,8 @@ from .resources import SOURCE
 from .wallpaper import evaluate, write_backup
 
 TEMPLATE = SOURCE / "plasma/layout-templates/org.minibota.beryllium.panel/contents/layout.js"
+MERGE = SOURCE / "beryllium/merge-panels.js"
+TOP_WIDGETS = ("org.minibota.beryllium.workspaces", "org.kde.plasma.panelspacer", "org.minibota.beryllium.pulse")
 VISIBILITY = ("none", "autohide", "dodgewindows", "windowsgobelow")
 
 # Plasma owns its live configuration. Only read state and change panels through it.
@@ -34,11 +36,11 @@ function restoreLegacy(all, previous, bar) {
         (old.location !== "top" && old.location !== "bottom") ||
         (visibility(old) !== "autohide" && visibility(old) !== previous.hiding) ||
         primary.some(function (p) { return p.location === "bottom" && p !== bar && p !== old }))
-        throw new Error("El panel original o su espacio han cambiado. Revisa los paneles.")
+        throw new Error("The original panel or its position has changed. Check your panels.")
     old.location = "bottom"
     old.hiding = previous.hiding
     if (old.location !== "bottom" || visibility(old) !== previous.hiding)
-        throw new Error("Plasma no confirmó la posición del panel.")
+        throw new Error("Plasma did not confirm the panel position.")
 }
 
 function restore(state) {
@@ -52,33 +54,68 @@ function restore(state) {
     // may be absent, but its ID must not belong to an unmarked panel.
     if (owned.length > saved.length || owned.some(function (p) {
         return !saved.some(function (record) { return record.id === p.id })
-    })) throw new Error("Panel BeNext duplicado o sin confirmar. Revisa los paneles antes de continuar.")
+    })) throw new Error("Duplicate or unconfirmed BeNext panel. Check your panels before continuing.")
     saved.forEach(function (record) {
         var p = all.filter(function (candidate) { return candidate.id === record.id })[0]
         if (!p) return
         if (p.locked || p.type !== "org.kde.panel" || p.screen !== 0 ||
             p.location !== record.edge || berylliumOwner(p) !== state.owner ||
             JSON.stringify(berylliumWidgetIds(p)) !== JSON.stringify(record.widgets))
-            throw new Error("El panel BeNext ha cambiado. Revisa su posición, bloqueo y elementos.")
+            throw new Error("The BeNext panel has changed. Check its position, lock state and widgets.")
     })
     if (!state.version) restoreLegacy(all, state.old, owned[0])
     owned.forEach(function (p) { p.remove() })
     return {restored: true}
 }
 
+// Upgrade the original 0.8.1 launcher in place. Never replace a custom
+// launcher or touch its favorites, shortcuts, panel ID or neighboring widgets.
+function refreshLauncher() {
+    var lower = panels().filter(function (p) { return p.screen === 0 && p.location === "bottom" })
+    if (lower.length !== 1 || lower[0].type !== "org.kde.panel" || lower[0].locked)
+        return {launcher: "No single unlocked bottom panel found. Launcher unchanged."}
+    var items = lower[0].widgets().filter(function (w) { return w.type === "org.kde.plasma.kickoff" })
+    if (items.length !== 1) return {launcher: "No unique Kickoff widget found. Launcher unchanged."}
+    var item = items[0], config = berylliumBars.bottom.widgets[0][1]
+    item.currentConfigGroup = ["General"]
+    var icon = item.readConfig("icon", ""), label = item.readConfig("menuLabel", "")
+    if (icon === config.icon && label === config.menuLabel)
+        return {launcher: "The icon-only BeNext launcher is already configured."}
+    if (icon !== "start-here-kde-symbolic" || (label !== "Men\\u00fa" && label !== "Menu"))
+        return {launcher: "Custom Kickoff settings detected. Launcher unchanged."}
+    function setButton(name, text) {
+        item.writeConfig("icon", name)
+        item.writeConfig("menuLabel", text)
+        if (typeof item.reloadConfig === "function") item.reloadConfig()
+    }
+    try {
+        setButton(config.icon, config.menuLabel)
+        if (item.readConfig("icon", "") !== config.icon || item.readConfig("menuLabel", "") !== "")
+            throw new Error("Plasma could not confirm the icon-only launcher.")
+    } catch (e) {
+        setButton(icon, label)
+        throw e
+    }
+    return {launcher: "Kickoff now uses the BeNext icon without a text label."}
+}
+
 function manage(op, state) {
-    if (locked) throw new Error("Plasma tiene los elementos gráficos bloqueados.")
+    if (locked) throw new Error("Plasma widgets are locked.")
+    if (op === "refresh") return refreshLauncher()
+    if (op === "plan-merge") return mergePlan().plan
+    if (op === "merge") return mergePanels(state)
+    if (op === "restore" && state.version === 3) return restoreMerge(state)
     if (op === "restore") return restore(state)
     var reuse = berylliumPlan()
     if (op === "plan") return {reuse: reuse}
     if (op !== "install" || state.reuse !== reuse)
-        throw new Error("La distribución cambió durante la preparación.")
+        throw new Error("The panel layout changed during setup.")
     return {created: berylliumCreate(reuse, state.owner)}
 }
 try {
     print(JSON.stringify(manage(operation, snapshot)))
 } catch (e) {
-    print(JSON.stringify({error: String(e)}))
+    print(JSON.stringify({error: e.message || String(e)}))
 }
 """
 
@@ -96,10 +133,30 @@ def _valid_panel(panel):
 
 
 def _validate(state):
-    invalid = ValueError("Copia de paneles no válida.")
+    invalid = ValueError("Invalid panel layout backup.")
     if not isinstance(state, dict) or not isinstance(state.get("owner"), str) or not re.fullmatch(
             "[0-9a-f]{32}", state["owner"]):
         raise invalid
+    if state.get("version") == 3:
+        if (set(state) != {"version", "owner", "target", "bottom", "plugins", "created"}
+                or not _valid_id(state["target"]) or not _valid_id(state["bottom"])
+                or state["target"] == state["bottom"]):
+            raise invalid
+        plugins, created = state["plugins"], state["created"]
+        if (not isinstance(plugins, list) or not plugins
+                or plugins != [item for item in TOP_WIDGETS if item in plugins]
+                or (TOP_WIDGETS[1] in plugins and plugins != list(TOP_WIDGETS))):
+            raise invalid
+        if created is not None:
+            if not isinstance(created, list) or len(created) != len(plugins):
+                raise invalid
+            seen = set()
+            for entry, name in zip(created, plugins):
+                if (not isinstance(entry, dict) or set(entry) != {"id", "type"}
+                        or not _valid_id(entry["id"]) or entry["id"] in seen or entry["type"] != name):
+                    raise invalid
+                seen.add(entry["id"])
+        return state
     if set(state) == {"owner", "old", "created"}:  # 0.7.0
         old, created = state["old"], state["created"]
         if old is not None and not (
@@ -132,15 +189,17 @@ def _validate(state):
 
 
 def _call(operation, state):
+    merge_script = MERGE.read_text(encoding="utf-8") if (
+        operation == "plan-merge" or state.get("version") == 3) else ""
     script = ("(function (operation, snapshot) {\nvar berylliumInstaller = true\n"
-              + TEMPLATE.read_text(encoding="utf-8") + "\n" + MANAGE
+              + TEMPLATE.read_text(encoding="utf-8") + "\n" + merge_script + "\n" + MANAGE
               + "})(" + json.dumps(operation) + ", " + json.dumps(state) + ")")
     try:
         result = evaluate(script)
     except (OSError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as err:
-        raise ValueError("Plasma no respondió. Comprueba la sesión y gdbus antes de reintentar.") from err
+        raise ValueError("Plasma did not respond. Check your session and gdbus before retrying.") from err
     if not isinstance(result, dict):
-        raise ValueError("Respuesta de Plasma no válida.")
+        raise ValueError("Invalid response from Plasma.")
     if "error" in result:
         raise ValueError(result["error"])
     return result
@@ -157,43 +216,67 @@ def _locked(directory):
         os.close(fd)
 
 
-def apply(state, restore=False, dry_run=False):
+def refresh(state, dry_run=False):
+    if dry_run:
+        print("Dry run: update the original BeNext launcher in place. Keep existing panels and custom launchers.")
+        return
+    with _locked(state):
+        result = _call("refresh", {})
+        if not isinstance(result.get("launcher"), str):
+            raise ValueError("Plasma did not confirm the launcher settings.")
+        print(result["launcher"])
+        print("Sign out and back in to reload the Plasma widgets and task button frames.")
+
+
+def apply(state, restore=False, dry_run=False, merge=False):
     path = state / "panels.json"
     if dry_run:
-        print("Restauraría los paneles." if restore else
-              "Añadiría Workspaces y Pulse arriba (40 px) y conservaría un panel inferior compatible "
-              "o crearía uno de 54 px.")
+        if merge:
+            print("Dry run: add missing Workspaces and Pulse widgets to the existing top panel. "
+                  "Keep the bottom panel untouched.")
+            return
+        print("Dry run: restore the previous panel layout." if restore else
+              "Dry run: add Workspaces and Pulse to a 40 px top panel. Keep a compatible bottom panel "
+              "or create a 54 px bottom panel.")
         return
     with _locked(state):
         if path.is_symlink():
-            raise ValueError("La copia de paneles no puede ser un enlace.")
+            raise ValueError("The panel layout backup must not be a symbolic link.")
         if path.exists():
             snapshot = _validate(json.loads(path.read_text(encoding="utf-8")))
             if not restore:
                 if "version" not in snapshot:
-                    raise ValueError("Hay una distribución de 0.7.0. Ejecuta primero --restore-layout y luego --layout.")
+                    raise ValueError("Found a layout from 0.7.0. Run --restore-layout first, then --layout.")
                 if not snapshot["created"]:
-                    raise ValueError("Hay una instalación sin confirmar. Revisa los paneles y usa --restore-layout.")
-                print("Ya hay una copia de los paneles. Usa --restore-layout antes de volver a instalarlos.")
+                    raise ValueError("Found an unconfirmed layout. Check your panels and run --restore-layout.")
+                print("A layout backup already exists. Use --restore-layout before reinstalling the panels.")
                 return
             if _call("restore", snapshot).get("restored") is not True:
-                raise ValueError("Plasma no confirmó la restauración. Se conserva la copia.")
+                raise ValueError("Plasma did not confirm the restore. The backup has been kept.")
             path.unlink()
-            print("Distribución de paneles restaurada.")
+            print("Previous panel layout restored.")
         elif restore:
-            print("No hay paneles de BeNext pendientes de restaurar.")
+            print("No BeNext panel changes to undo.")
         else:
-            plan = _call("plan", {})
-            if "reuse" not in plan:
-                raise ValueError("Plasma no confirmó la distribución actual.")
-            snapshot = _validate(dict(version=2, owner=secrets.token_hex(16), reuse=plan["reuse"], created=None))
+            plan = _call("plan-merge" if merge else "plan", {})
+            required = {"target", "bottom", "plugins"} if merge else {"reuse"}
+            if set(plan) != required:
+                raise ValueError("Plasma did not confirm the current panel layout.")
+            if merge and plan["plugins"] == []:
+                print("Workspaces and Pulse are already on the top panel. Nothing was changed.")
+                return
+            snapshot = _validate(dict(version=3 if merge else 2, owner=secrets.token_hex(16),
+                                      created=None, **plan))
             # Persist the planned layout and a unique owner before modifying Plasma.
             write_backup(path, snapshot)
-            result = _call("install", snapshot)
+            result = _call("merge" if merge else "install", snapshot)
             if not result.get("created"):
-                raise ValueError("Plasma no confirmó la distribución. Se conserva la copia.")
+                raise ValueError("Plasma did not confirm the new layout. The backup has been kept.")
             snapshot["created"] = result["created"]
             write_backup(path, _validate(snapshot))
-            print("Distribución BeNext instalada. Copia en", path)
-            if snapshot["reuse"]:
-                print("Se conserva el panel inferior existente con sus preferencias.")
+            if merge:
+                print("Added", len(snapshot["created"]), "widget(s) to the top panel. Undo record saved to", path)
+            else:
+                print("BeNext layout installed. Backup saved to", path)
+            if merge or snapshot["reuse"]:
+                print("Your existing bottom panel and its settings are unchanged.")

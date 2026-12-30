@@ -11,11 +11,11 @@ PlasmoidItem {
     Layout.preferredWidth: strip.implicitWidth
     Layout.maximumWidth: strip.implicitWidth
     toolTipMainText: Plasmoid.title
-    toolTipSubText: failure.running ? "KWin no pudo completar la petición." : ""
+    toolTipSubText: failure.running ? "KWin could not complete the request." : ""
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: Plasmoid.configuration.compact ? "Mostrar números y nombres" : "Mostrar solo números"
+            text: Plasmoid.configuration.compact ? "Show numbers and names" : "Show numbers only"
             icon.name: "view-list-icons"
             onTriggered: Plasmoid.configuration.compact = !Plasmoid.configuration.compact
         }

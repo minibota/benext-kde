@@ -4,10 +4,9 @@
         "Id": "org.minibota.beryllium.pulse",
         "Name": "BeNext Pulse",
         "Description": "CPU, temperature, memory, free disk space and I/O",
-        "Description[es]": "CPU, temperatura, memoria, espacio libre y actividad de disco",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",
-        "Version": "0.8.1",
+        "Version": "0.8.2",
         "EnabledByDefault": true
     },
     "X-Plasma-API-Minimum-Version": "6.0"

@@ -313,43 +313,43 @@ WARNING = (stroke("M10.5 4q1.5-2.6 3 0L22 18q1 2-1.6 2H3.6Q1 20 2 18Z", 2.1) +
            stroke("M12 9v3", 2.4) + circle(12, 16, 1.3, True))
 SHIELD = stroke("M12 2.5q4 2.5 8.5 3V11q0 6-8.5 10.5Q3.5 17 3.5 11V5.5Q8 5 12 2.5Z", 2.2)
 DOLPHIN_ITEMS = {
-    "view-choose": ("Modo de vista", box(3, 3, 7, 7, 1.7) + stroke("M14 4h7M14 9h7M3 15h18M3 20h12", 2.2)),
-    "view-group": ("Agrupar", box(2.5, 3, 19, 7, 2) + box(2.5, 14, 19, 7, 2) +
+    "view-choose": ("View mode", box(3, 3, 7, 7, 1.7) + stroke("M14 4h7M14 9h7M3 15h18M3 20h12", 2.2)),
+    "view-group": ("Group", box(2.5, 3, 19, 7, 2) + box(2.5, 14, 19, 7, 2) +
                    stroke("M6 6.5h5M6 17.5h8", 2.1)),
-    "view-left-close view-right-close-rtl": ("Cerrar panel izquierdo", CLOSE_PANE),
-    "view-right-close view-left-close-rtl": ("Cerrar panel derecho", mirror(CLOSE_PANE)),
-    "swap-panels": ("Intercambiar paneles", stroke("M3 7h17l-4-4M21 17H4l4 4", 2.5)),
-    "go-jump-today": ("Hoy", DATE + circle(12, 15.5, 2.7, True)),
-    "view-calendar-day": ("Día", DATE + box(7, 13, 10, 5.2, 1.3, True)),
-    "view-calendar-week": ("Semana", DATE + stroke("M7.5 14v3M12 14v3M16.5 14v3", 2.3)),
-    "view-calendar-year": ("Año", DATE + stroke("M7 14h3m4 0h3M7 17.5h3m4 0h3", 1.9)),
-    "change-date": ("Cambiar fecha", stroke("M10 20H3V5h18v5M3 10h11M8 3v4m8-4v4") +
+    "view-left-close view-right-close-rtl": ("Close left pane", CLOSE_PANE),
+    "view-right-close view-left-close-rtl": ("Close right pane", mirror(CLOSE_PANE)),
+    "swap-panels": ("Swap panes", stroke("M3 7h17l-4-4M21 17H4l4 4", 2.5)),
+    "go-jump-today": ("Today", DATE + circle(12, 15.5, 2.7, True)),
+    "view-calendar-day": ("Day", DATE + box(7, 13, 10, 5.2, 1.3, True)),
+    "view-calendar-week": ("Week", DATE + stroke("M7.5 14v3M12 14v3M16.5 14v3", 2.3)),
+    "view-calendar-year": ("Year", DATE + stroke("M7 14h3m4 0h3M7 17.5h3m4 0h3", 1.9)),
+    "change-date": ("Change date", stroke("M10 20H3V5h18v5M3 10h11M8 3v4m8-4v4") +
                     fill("M11 21l1-4 6-6 3.5 3.5-6 6Z")),
-    "edit-clear-history": ("Limpiar historial", stroke("M3 10a9 9 0 1 1 0 4M3 4v6h6M9 10l6 6M15 10l-6 6", 2.1)),
-    "edit-reset": ("Restablecer", stroke("M4 10Q4 19 13 19a7 7 0 1 0 0-14H7M10 2 6 5l4 4", 2.3)),
-    "edit-move file-move": ("Mover", stroke("M11 20H4V4h10l4 4v1M14 4v5h4M10 15h11l-4-4M21 15l-4 4", 2.1)),
-    "folder-add": ("Añadir a Lugares", stroke("M10 20H3V5h6l3 3h8v2M3 10h7") +
+    "edit-clear-history": ("Clear history", stroke("M3 10a9 9 0 1 1 0 4M3 4v6h6M9 10l6 6M15 10l-6 6", 2.1)),
+    "edit-reset": ("Reset", stroke("M4 10Q4 19 13 19a7 7 0 1 0 0-14H7M10 2 6 5l4 4", 2.3)),
+    "edit-move file-move": ("Move", stroke("M11 20H4V4h10l4 4v1M14 4v5h4M10 15h11l-4-4M21 15l-4 4", 2.1)),
+    "folder-add": ("Add to Places", stroke("M10 20H3V5h6l3 3h8v2M3 10h7") +
                    circle(17, 16.5, 5) + stroke("M17 14.5v4M15 16.5h4", 1.8)),
-    "tab-close-other": ("Cerrar otras pestañas", stroke("M2 19h20M4 19V6h7v13M15 8l6 6m-6 0 6-6", 2.1)),
-    "process-stop": ("Detener", stroke("M9 3h6l6 6v6l-6 6H9l-6-6V9Z", 2.2) + box(9, 9, 6, 6, 1.2, True)),
-    "dialog-warning data-warning": ("Advertencia", WARNING),
-    "security-low": ("Protección baja", SHIELD + stroke("M9 9l6 6m-6 0 6-6", 2.4)),
-    "security-medium": ("Protección media", SHIELD + stroke("M12 8v4", 2.4) + circle(12, 15.5, 1.3, True)),
-    "security-high": ("Protección alta", SHIELD + stroke("M8.5 11l2.8 3 4.7-5", 2.4)),
-    "preferences-desktop-menu-edit": ("Editar menú", stroke("M3 5h17M3 11h8M3 17h4M12 21l1-4 6-6 3 3-6 6Z", 2.2)),
+    "tab-close-other": ("Close other tabs", stroke("M2 19h20M4 19V6h7v13M15 8l6 6m-6 0 6-6", 2.1)),
+    "process-stop": ("Stop", stroke("M9 3h6l6 6v6l-6 6H9l-6-6V9Z", 2.2) + box(9, 9, 6, 6, 1.2, True)),
+    "dialog-warning data-warning": ("Warning", WARNING),
+    "security-low": ("Low security", SHIELD + stroke("M9 9l6 6m-6 0 6-6", 2.4)),
+    "security-medium": ("Medium security", SHIELD + stroke("M12 8v4", 2.4) + circle(12, 15.5, 1.3, True)),
+    "security-high": ("High security", SHIELD + stroke("M8.5 11l2.8 3 4.7-5", 2.4)),
+    "preferences-desktop-menu-edit": ("Edit menu", stroke("M3 5h17M3 11h8M3 17h4M12 21l1-4 6-6 3 3-6 6Z", 2.2)),
     "dialog-scripts": ("Scripts", box(3, 3, 18, 18, 3) + stroke("M7 8l4 4-4 4M13 16h4", 2.2)),
-    "system-switch-user": ("Cambiar de usuario", circle(8.5, 7.5, 3.5) +
+    "system-switch-user": ("Switch user", circle(8.5, 7.5, 3.5) +
                            stroke("M2.5 20q0-6 6-6t6 6M15 9h6l-3-3M21 9l-3 3", 2.1)),
-    "character-set": ("Juego de caracteres", stroke("M2 19l5.5-15L13 19M4 14h7M21 19v-8q0-4-5-2M21 13q-6-1-6 3t6 1", 2.1)),
-    "media-mount": ("Montar unidad", stroke("M3 14v5q0 2 2 2h14q2 0 2-2v-5M12 3v13l5-5M12 16l-5-5", 2.4)),
-    "checkmark-partial": ("Selección parcial", box(3, 3, 18, 18, 4) + stroke("M8 12h8", 3)),
-    "user-others": ("Otros usuarios", circle(8, 8, 3.6) +
+    "character-set": ("Character set", stroke("M2 19l5.5-15L13 19M4 14h7M21 19v-8q0-4-5-2M21 13q-6-1-6 3t6 1", 2.1)),
+    "media-mount": ("Mount drive", stroke("M3 14v5q0 2 2 2h14q2 0 2-2v-5M12 3v13l5-5M12 16l-5-5", 2.4)),
+    "checkmark-partial": ("Partially selected", box(3, 3, 18, 18, 4) + stroke("M8 12h8", 3)),
+    "user-others": ("Other users", circle(8, 8, 3.6) +
                     stroke("M2 20q0-6 6-6t6 6M15 5a3 3 0 0 1 0 6M16.8 14q4.7.4 4.7 5", 2.25)),
-    "code-class": ("Clase", stroke("M12 2.5 21 7v10l-9 4.5L3 17V7ZM3 7l9 5 9-5M12 12v9.5", 2.1)),
-    "view-list-text-settings": ("Configurar columnas", stroke("M3 5h18M3 11h18M3 17h7M17 15v6M14 18h6", 2.3)),
-    "edit-select select-rectangular": ("Modo de selección", SELECT + box(8, 8, 8, 8, 1.6)),
-    "edit-select-by-mask": ("Seleccionar por patrón", SELECT + stroke("M12 7v10M8 9.5l8 5M8 14.5l8-5", 2.15)),
-    "image-missing": ("Vista previa ausente", stroke("M3 8v11q0 2 2 2h12M9 3h10q2 0 2 2v10M4 3l17 18M6 16l3-3", 2.3) +
+    "code-class": ("Class", stroke("M12 2.5 21 7v10l-9 4.5L3 17V7ZM3 7l9 5 9-5M12 12v9.5", 2.1)),
+    "view-list-text-settings": ("Configure columns", stroke("M3 5h18M3 11h18M3 17h7M17 15v6M14 18h6", 2.3)),
+    "edit-select select-rectangular": ("Selection mode", SELECT + box(8, 8, 8, 8, 1.6)),
+    "edit-select-by-mask": ("Select by pattern", SELECT + stroke("M12 7v10M8 9.5l8 5M8 14.5l8-5", 2.15)),
+    "image-missing": ("Preview unavailable", stroke("M3 8v11q0 2 2 2h12M9 3h10q2 0 2 2v10M4 3l17 18M6 16l3-3", 2.3) +
                       circle(15.7, 8, 1.8, True)),
 }
 DOLPHIN = {aliases: data[1] for aliases, data in DOLPHIN_ITEMS.items()}

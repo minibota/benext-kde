@@ -1,0 +1,70 @@
+# BeNext KDE application guide
+
+The [full installer](docs/INSTALL.md) copies Light and Dark together. Paths below are relative to `$XDG_DATA_HOME`, usually `~/.local/share`. Switch the desktop with `python3 install.py --switch Dark` or `python3 install.py --switch Light`. Choose the appearance of each browser and Konsole profile separately.
+
+## Window decoration
+
+[See the KWin title tabs](docs/preview.png)
+
+The Qt 6 decoration follows the window palette. Close is on the left, and maximize or restore is on the right. KWin hides unavailable actions and keeps the remaining ones in the window menu. Long titles lose text in the middle so you can still see both ends.
+
+Maximized windows and desktops without transparency get a full-width title bar. The transparent area beside a short tab is still part of the rectangular frame and can intercept clicks. Applications that draw their own title bars may keep them.
+
+To limit the width of the yellow tab, set the following value in `~/.config/berylliumrc` and reopen the windows. The default is 460 logical pixels. Values from 160 to 1,200 are supported.
+
+```ini
+[Decoration]
+MaxTabWidth=380
+```
+
+## Qt menus
+
+The `berylliumstyle.so` plugin draws Qt 6 Widgets menus using Breeze as its base, with Fusion as a fallback. Qt handles shortcuts, keyboard navigation and accessibility. Plasma uses the desktop theme's SVG assets. GTK applications and custom menus may look different.
+
+To keep the window decoration and restore the usual Qt controls, select **Breeze** under **Application Style** in System Settings and reopen the applications.
+
+## Dolphin
+
+The Qt style adds a yellow edge to a blue selection and a faint outline on hover. Icon buttons distinguish hover, pressed and checked states. The base style still draws keyboard focus and buttons with menus. Dolphin controls the toolbar layout and file views.
+
+To customize a folder, open **Properties** and click its icon. Try `folder-development`, `folder-database`, `folder-git`, `folder-nextcloud` or `folder-docker`. The installer leaves your files and folder assignments alone.
+
+- KIO supplies emblems for links, shared files and permissions.
+- For Git status, install your distribution's Dolphin Git plugin and enable it under **Configure Dolphin → Context Menu**.
+- Sync providers choose which states and icon names they report. Plugins with built-in artwork can keep their own icons.
+
+Browse the [icon catalog and launcher audit](docs/ICONS.md) for additional names.
+
+## Konsole
+
+Open **Settings → Edit Current Profile → Appearance** and choose **BeNext Light** or **BeNext Dark**. The color schemes live in `konsole/`. The installer leaves your shell prompt and profile settings unchanged.
+
+## Chrome
+
+Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the installed `beryllium/chrome/Light` or `beryllium/chrome/Dark` folder. Keep the folder in place while you use the theme. Chrome controls the tab shape and can adjust the colors.
+
+## Firefox
+
+Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json` in `beryllium/firefox/Light` or `beryllium/firefox/Dark`. Restarting Firefox ends the preview. The installer also builds two unsigned ZIP archives for submission to Mozilla.
+
+Both browsers use themes without JavaScript or requested permissions. Installing BeNext or switching the Plasma palette leaves browser profiles unchanged. Sandboxed browsers may need access to the theme files through their own file picker.
+
+## Office applications
+
+![Light and Dark office palettes and toolbars](docs/office-preview.png)
+
+The [office guide](office/README.md) covers the LibreOffice 25.2+ extension and manual imports for Apache OpenOffice. Each variant includes a 40-color palette. Choosing an interface theme leaves document content and styles intact.
+
+## Plasma controls
+
+- **Notifications** have a yellow header edge and distinct read, pending and do-not-disturb icons. Applications and Plasma settings determine actions, contents, position and timeout.
+- **Audio** uses yellow handles and blue tracks for native input and output sliders. The same assets style other Plasma sliders. Device routing, mute and level controls remain in the native mixer. Installation preserves volume levels.
+- **Tasks** have [nine visual states](docs/frames.png), including attention and progress. Dark uses a yellow focus line. Badges and playback indicators require support from the application and task manager. The optional [panel layout](docs/PANELS.md) includes task labels.
+
+## Cursors and backgrounds
+
+[Preview the pointers](docs/cursors-preview.png)
+
+The cursor theme provides 34 shapes, 95 aliases, scalable SVG sources and 11 Xcursor sizes from 16 to 96 px. Wait and progress cursors are animated. A link at `~/.icons/BerylliumCursors` supports older lookup paths.
+
+The two blue Folds backgrounds are upscaled from 1672 × 941 to 3840 × 2160. The Plasma splash tracks session startup. Applying a wallpaper can affect several displays and activities. Only static image desktops exposed through Plasma's D-Bus interface are updated. Slideshows and other wallpaper plugins stay in place. Use `--keep-wallpaper` to preserve all backgrounds.

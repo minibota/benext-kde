@@ -27,7 +27,7 @@ function fromSensors(data) {
             // Missing readings are not zero, nor should an aggregate be
             // displayed alongside its constituents or mistaken for root.
             if (prefix !== "disk/all/" && valid(total) && total > 0 && valid(free) && free <= total) {
-                volumes.push({name: String(data[prefix + "name"] || "Disco " + (volumes.length + 1)), free, total})
+                volumes.push({name: String(data[prefix + "name"] || "Disk " + (volumes.length + 1)), free, total})
             }
         }
     }
@@ -50,11 +50,11 @@ function priority(volumes) {
 }
 
 function percent(v) {
-    return valid(v) && v <= 100 ? Math.round(v) + " %" : "s/d"
+    return valid(v) && v <= 100 ? Math.round(v) + " %" : "N/A"
 }
 
 function size(bytes, binary) {
-    if (!valid(bytes)) return "s/d"
+    if (!valid(bytes)) return "N/A"
     const k = binary ? 1024 : 1000
     const units = binary ? ["B","KiB","MiB","GiB","TiB","PiB"] : ["B","kB","MB","GB","TB","PB"]
     let n = 0
@@ -64,7 +64,7 @@ function size(bytes, binary) {
 }
 
 function rate(bytes) {
-    return valid(bytes) ? size(bytes, false) + "/s" : "s/d"
+    return valid(bytes) ? size(bytes, false) + "/s" : "N/A"
 }
 
 function levels(readings, limit) {

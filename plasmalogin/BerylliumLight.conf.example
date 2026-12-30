@@ -1,4 +1,4 @@
-# Referencia de apariencia. No sustituir la configuración completa del gestor.
+# Appearance settings only. Keep the rest of the login manager configuration unchanged.
 [Greeter]
 WallpaperPluginId=org.kde.image
 

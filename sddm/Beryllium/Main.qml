@@ -42,7 +42,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             root.busy = false
-            root.errorMessage = qsTr("No se pudo iniciar sesión. Inténtalo de nuevo.")
+            root.errorMessage = qsTr("Sign-in failed. Please try again.")
             password.clear()
             password.forceActiveFocus()
         }
@@ -190,7 +190,7 @@ Rectangle {
                 width: parent.width - 44
                 spacing: 6
 
-                Caption { id: accountLabel; text: qsTr("Usuario") }
+                Caption { id: accountLabel; text: qsTr("Username") }
                 Field {
                     id: account
                     objectName: "account"
@@ -201,12 +201,12 @@ Rectangle {
 
                 RowLayout {
                     Layout.topMargin: 6
-                    Caption { id: passwordLabel; text: qsTr("Contraseña") }
+                    Caption { id: passwordLabel; text: qsTr("Password") }
                     Item { Layout.fillWidth: true }
                     Caption {
                         visible: keyboard.capsLock
                         color: root.dark ? "#ffcd36" : "#894800"
-                        text: qsTr("Bloq Mayús activo")
+                        text: qsTr("Caps Lock is on")
                     }
                 }
                 Field {
@@ -227,8 +227,8 @@ Rectangle {
                     columns: layoutPicker.visible ? 2 : 1
                     columnSpacing: 12
                     rowSpacing: 6
-                    Caption { id: sessionLabel; text: qsTr("Sesión") }
-                    Caption { id: layoutLabel; text: qsTr("Teclado"); visible: layoutPicker.visible }
+                    Caption { id: sessionLabel; text: qsTr("Session") }
+                    Caption { id: layoutLabel; text: qsTr("Keyboard"); visible: layoutPicker.visible }
                     Picker {
                         id: session
                         objectName: "session"
@@ -256,7 +256,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     visible: text.length > 0
                     color: root.dark ? "#ffacac" : "#a22539"
-                    text: session.count ? root.errorMessage : qsTr("No hay sesiones disponibles.")
+                    text: session.count ? root.errorMessage : qsTr("No sessions available.")
                     Accessible.role: Accessible.AlertMessage
                 }
                 Rectangle {
@@ -271,7 +271,7 @@ Rectangle {
                     ActionButton {
                         id: power
                         objectName: "powerButton"
-                        text: qsTr("Energía")
+                        text: qsTr("Power")
                         visible: root.hasPower
                         onClicked: powerMenu.open()
                         Menu {
@@ -285,9 +285,9 @@ Rectangle {
                             palette.text: root.ink
                             palette.highlight: root.accent
                             palette.highlightedText: "white"
-                            MenuItem { text: qsTr("Suspender"); enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
-                            MenuItem { text: qsTr("Reiniciar"); enabled: sddm.canReboot; onTriggered: sddm.reboot() }
-                            MenuItem { text: qsTr("Apagar"); enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
+                            MenuItem { text: qsTr("Sleep"); enabled: sddm.canSuspend; onTriggered: sddm.suspend() }
+                            MenuItem { text: qsTr("Restart"); enabled: sddm.canReboot; onTriggered: sddm.reboot() }
+                            MenuItem { text: qsTr("Shut down"); enabled: sddm.canPowerOff; onTriggered: sddm.powerOff() }
                         }
                     }
                     Item { Layout.fillWidth: true }
@@ -296,7 +296,7 @@ Rectangle {
                         primary: true
                         enabled: !root.busy && session.count > 0 && !!account.text.trim()
                         opacity: enabled ? 1 : 0.65
-                        text: root.busy ? qsTr("Iniciando…") : qsTr("Iniciar sesión")
+                        text: root.busy ? qsTr("Signing in…") : qsTr("Sign in")
                         onClicked: root.submit()
                     }
                 }

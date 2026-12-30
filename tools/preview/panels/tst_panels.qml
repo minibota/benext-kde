@@ -140,7 +140,7 @@ Item {
             Caption {
                 x: 303
                 height: 47
-                text: "ahora"
+                text: "now"
                 font.pixelSize: 13
                 color: screen.muted
             }
@@ -149,13 +149,13 @@ Item {
         Caption {
             x: 18
             y: 60
-            text: "Equipo de diseño"
+            text: "Design team"
             font.weight: Font.Bold
             font.pixelSize: 16
         }
-        Caption { x: 18; y: 86; text: "Ya están listos los nuevos iconos." }
-        ActionButton { x: 110; y: 128; width: 154; text: "Marcar como leído" }
-        ActionButton { x: 274; y: 128; width: 108; text: "Responder" }
+        Caption { x: 18; y: 86; text: "The new icons are ready." }
+        ActionButton { x: 110; y: 128; width: 154; text: "Mark as Read" }
+        ActionButton { x: 274; y: 128; width: 108; text: "Reply" }
     }
     Surface {
         id: mixer
@@ -165,7 +165,7 @@ Item {
             Caption {
                 x: 18
                 height: 47
-                text: "Volumen de audio"
+                text: "Audio Volume"
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
@@ -177,20 +177,20 @@ Item {
             y: 59
             width: 368
             height: 36
-            Tab { text: "Dispositivos" }
-            Tab { text: "Aplicaciones" }
+            Tab { text: "Devices" }
+            Tab { text: "Applications" }
         }
         Device {
             y: 112
-            label: "Salida"
-            name: "Auriculares USB"
+            label: "Output"
+            name: "USB Headphones"
             iconName: "audio-volume-medium"
             level: 72
         }
         Device {
             y: 237
-            label: "Entrada"
-            name: "Micrófono integrado"
+            label: "Input"
+            name: "Built-in Microphone"
             iconName: "microphone-sensitivity-medium"
             level: 46
         }
@@ -203,7 +203,7 @@ Item {
             Caption {
                 x: 18
                 height: 47
-                text: "Bandeja del sistema"
+                text: "System Tray"
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
             }
@@ -216,9 +216,9 @@ Item {
             columns: 3
             Repeater {
                 model: [
-                    ["klipper", "Portapapeles"], ["kdeconnect-tray", "KDE Connect"], ["drive-removable-media-usb", "Discos y USB"],
-                    ["network-vpn", "VPN"], ["brightness-high", "Brillo"], ["redshift-status-on", "Luz nocturna"],
-                    ["printer", "Impresoras"], ["input-keyboard", "Teclado"], ["software-updates-updates", "Actualizaciones"]
+                    ["klipper", "Clipboard"], ["kdeconnect-tray", "KDE Connect"], ["drive-removable-media-usb", "Disks & USB"],
+                    ["network-vpn", "VPN"], ["brightness-high", "Brightness"], ["redshift-status-on", "Night Light"],
+                    ["printer", "Printers"], ["input-keyboard", "Keyboard"], ["software-updates-updates", "Updates"]
                 ]
                 delegate: Item {
                     id: entry

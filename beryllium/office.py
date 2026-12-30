@@ -7,7 +7,7 @@ import subprocess
 
 
 IDENTIFIER = "org.minibota.beryllium.office"
-VERSION = "0.8.1"
+VERSION = "0.8.2"
 
 
 def _run(*cmd):
@@ -29,23 +29,23 @@ def _installed(tool):
 def register(data, dry_run=False):
     extension = data / "beryllium/office/BerylliumIcons.oxt"
     if dry_run:
-        print("Intentaría registrar en el perfil de LibreOffice", extension)
+        print("Dry run: register this extension in your LibreOffice profile:", extension)
         return
     try:
         tool = shutil.which("unopkg")
         if not tool:
-            raise ValueError("No se encontró unopkg.")
+            raise ValueError("Could not find unopkg.")
         # An Apache OpenOffice installation may also provide unopkg.
         binary = Path(tool).resolve().with_name("soffice")
         match = re.search(r"LibreOffice\s+(\d+)\.(\d+)", _run(str(binary), "--version"))
         if not match or tuple(map(int, match.groups())) < (25, 2):
-            raise ValueError("Se necesita LibreOffice 25.2 o posterior.")
+            raise ValueError("LibreOffice 25.2 or later is required.")
         if not _installed(tool):
             _run(tool, "add", "--suppress-license", str(extension))
             if not _installed(tool):
-                raise ValueError("unopkg no confirmó BeNext en el perfil de usuario.")
+                raise ValueError("unopkg did not confirm that BeNext was registered in your profile.")
     except (ValueError, OSError, subprocess.SubprocessError) as error:
-        print("No se pudo confirmar el registro de la extensión.", error)
-        print("Cierra LibreOffice y comprueba el gestor de extensiones. Puedes abrir", extension)
+        print("Could not verify extension registration.", error)
+        print("Restart LibreOffice and check the Extension Manager. To install manually, open", extension)
         return
-    print("Extensión registrada. Reinicia LibreOffice y elige BeNext en sus preferencias.")
+    print("Extension registered. Restart LibreOffice and select BeNext in its settings.")

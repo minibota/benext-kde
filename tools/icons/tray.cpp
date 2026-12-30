@@ -13,30 +13,30 @@ struct Entry { const char *name; const char *label; };
 struct Row { const char *label; std::array<Entry, 6> icons; };
 
 constexpr Row rows[] = {
-    {"Bandeja del sistema", {{
-        {"notification-active-symbolic", "Avisos"}, {"notifications-disabled-symbolic", "No molestar"},
-        {"klipper-symbolic", "Portapapeles"}, {"drive-removable-media-usb-symbolic", "USB"},
-        {"kdeconnect-tray-symbolic", "KDE Connect"}, {"camera-on-symbolic", "Cámara activa"}
+    {"System tray", {{
+        {"notification-active-symbolic", "Notifications"}, {"notifications-disabled-symbolic", "Do not disturb"},
+        {"klipper-symbolic", "Clipboard"}, {"drive-removable-media-usb-symbolic", "USB"},
+        {"kdeconnect-tray-symbolic", "KDE Connect"}, {"camera-on-symbolic", "Camera on"}
     }}},
-    {"Conectividad", {{
-        {"network-wireless-80", "Wi-Fi"}, {"network-wireless-100-locked", "Red segura"},
+    {"Connectivity", {{
+        {"network-wireless-80", "Wi-Fi"}, {"network-wireless-100-locked", "Secure Wi-Fi"},
         {"network-bluetooth-activated", "Bluetooth"}, {"network-vpn", "VPN"},
-        {"network-wired-activated", "Ethernet"}, {"network-flightmode-on", "Modo avión"}
+        {"network-wired-activated", "Ethernet"}, {"network-flightmode-on", "Airplane mode"}
     }}},
-    {"Energía y pantalla", {{
-        {"battery-010", "10 %"}, {"battery-070", "70 %"},
-        {"battery-050-charging", "Cargando"}, {"battery-080-profile-powersave", "Ahorro"},
-        {"brightness-high", "Brillo"}, {"redshift-status-on-symbolic", "Luz nocturna"}
+    {"Power and display", {{
+        {"battery-010", "10%"}, {"battery-070", "70%"},
+        {"battery-050-charging", "Charging"}, {"battery-080-profile-powersave", "Power saver"},
+        {"brightness-high", "Brightness"}, {"redshift-status-on-symbolic", "Night Light"}
     }}},
-    {"Audio y multimedia", {{
-        {"audio-volume-medium-symbolic", "Volumen"}, {"audio-volume-muted-symbolic", "Silencio"},
-        {"microphone-sensitivity-muted-symbolic", "Micro apagado"}, {"audio-headphones", "Auriculares"},
-        {"media-playback-playing-symbolic", "Reproducción"}, {"screen-recording-symbolic", "Grabación"}
+    {"Audio and media", {{
+        {"audio-volume-medium-symbolic", "Volume"}, {"audio-volume-muted-symbolic", "Muted"},
+        {"microphone-sensitivity-muted-symbolic", "Mic muted"}, {"audio-headphones", "Headphones"},
+        {"media-playback-playing-symbolic", "Playing"}, {"screen-recording-symbolic", "Recording"}
     }}},
-    {"Preferencias del sistema", {{
-        {"preferences-desktop-theme-global", "Apariencia"}, {"preferences-desktop-display", "Pantalla"},
-        {"preferences-desktop-sound", "Sonido"}, {"preferences-system-network", "Redes"},
-        {"preferences-security", "Seguridad"}, {"preferences-system-power-management", "Energía"}
+    {"System Settings", {{
+        {"preferences-desktop-theme-global", "Appearance"}, {"preferences-desktop-display", "Display"},
+        {"preferences-desktop-sound", "Sound"}, {"preferences-system-network", "Network"},
+        {"preferences-security", "Security"}, {"preferences-system-power-management", "Power"}
     }}}
 };
 

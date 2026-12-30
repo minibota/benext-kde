@@ -1,24 +1,22 @@
-# Complementos de BeNext
+# BeNext widgets
 
-Los dos widgets de la [distribución de Plasma](PANELS.md) pueden añadirse y retirarse desde el modo de edición. Tras instalarlos, busca sus nombres en **Añadir elementos gráficos**.
+Both widgets work independently. After installing the theme, enter Plasma's Edit Mode and search for their names under **Add Widgets**. Remove either widget through Edit Mode. To install the pair together, use the [two-panel layout](PANELS.md).
 
-- [BeNext Workspaces](WORKSPACES.md) permite cambiar de escritorio virtual, crear otro y ver qué escritorio requiere atención.
-- [BeNext Pulse](PULSE.md) muestra el uso de los recursos y avisa cuando queda poco espacio en disco.
+| Widget | Use it to |
+| --- | --- |
+| [BeNext Workspaces](WORKSPACES.md) | Switch or add virtual desktops and spot windows that need attention. |
+| [BeNext Pulse](PULSE.md) | Check resource use and find the volume closest to running out of space. |
 
-Los ejemplos gráficos usan escritorios genéricos. Para compartir una captura, usa una sesión de prueba y revisa los nombres de los escritorios, las etiquetas de los discos, las ventanas y las notificaciones visibles.
+The preview images use sample data. Before sharing your own screenshot, check which desktop names, volume labels, windows and notifications are visible.
 
-## Ideas para más adelante
+## Ideas under consideration
 
-Estas ideas quedan fuera del instalador actual.
+These are design notes for future experiments. The current release includes only Workspaces and Pulse.
 
-### Carpetas desplegables
+### Folder menus
 
-Un icono azul junto a **Menú** da acceso a una carpeta elegida por el usuario. Al abrirlo se despliegan columnas de subcarpetas, como un menú de navegación. Una pestaña amarilla muestra la ruta activa. Con dos carpetas ancladas, **Proyectos** y **Descargas**, se podría llevar un archivo descargado al proyecto adecuado sin reorganizar las ventanas.
+A folder icon beside the application launcher could open a column for each level of a path. A yellow tab would mark the current location. A first version could support local folders, keyboard navigation, opening a location in Dolphin and Escape to dismiss. Dragging files between columns would need explicit move, copy and link choices, with tests for link cycles, read-only destinations and multiple displays.
 
-La primera entrega cubriría carpetas locales, navegación por teclado, apertura en Dolphin y cancelación con Escape. El siguiente paso sería mantener un archivo sobre una carpeta para entrar en ella y soltarlo en otra. La decisión entre mover, copiar y enlazar debe quedar en manos del usuario. Hay que probar con enlaces cíclicos, destinos de solo lectura y dos monitores antes de admitir ubicaciones remotas.
+### Detachable monitors
 
-### Miniaplicaciones desprendibles
-
-La idea de los Replicants se puede explorar con una primera vista pequeña del monitor de actividad, disponible en el escritorio y en el panel. Una misma configuración definiría los sensores, colores y frecuencia de actualización. Probaría el gesto de arrastre solo dentro del modo de edición para no mover elementos accidentalmente.
-
-Antes de extenderlo a un mezclador o a un reproductor, comprobaría que cambiar de pantalla, cerrar sesión y retirar una de las vistas conserva la configuración de las demás.
+Inspired by BeOS Replicants, a small monitor could share sensor choices, colors and update frequency between the desktop and panel. Dragging would be available in Edit Mode. Tests would need to cover changing monitors, signing out and removing a view without losing the other view's settings.

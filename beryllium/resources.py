@@ -17,10 +17,10 @@ WALL = Path("contents/images/3840x2160.jpg")
 
 def tree(root, target, suffixes):
     if not root.is_dir():
-        raise ValueError(f"No se encontró {root}")
+        raise ValueError(f"Missing asset directory: {root}")
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
-            raise ValueError(f"Enlace inesperado en los recursos: {path}")
+            raise ValueError(f"Unexpected symbolic link in the assets: {path}")
         if path.is_file() and (path.suffix in suffixes or path.name in ("defaults", "plasmarc")):
             yield target / path.relative_to(root), path.read_bytes()
 
@@ -33,10 +33,12 @@ def icon_assets(data):
 
 def extras(data, *, layout=True, office=True):
     if layout:
+        # A standalone panel installation also works with Breeze and other icon themes.
+        yield data / "icons/hicolor/scalable/apps/benext-launcher.svg", (SOURCE / "docs/benext.svg").read_bytes()
         for name in ("workspaces", "pulse"):
             package = Path("plasma/plasmoids") / f"org.minibota.beryllium.{name}"
             if not (SOURCE / package / "contents/ui/main.qml").is_file():
-                raise ValueError(f"Falta el componente de Plasma {name}.")
+                raise ValueError(f"Missing Plasma component: {name}")
             yield from tree(SOURCE / package, data / package,
                             {".json", ".qml", ".xml", ".js", ".svg"})
         directory = Path("plasma/layout-templates/org.minibota.beryllium.panel")
@@ -44,6 +46,15 @@ def extras(data, *, layout=True, office=True):
     if office:
         yield from tree(SOURCE / "office", data / "beryllium/office",
                         {".soc", ".png", ".oxt", ".md", ".json"})
+
+
+def panel_assets(data):
+    """Refresh installed Plasma styles and widgets without changing the selected theme."""
+    yield from extras(data, office=False)
+    for mode in MODES:
+        directory = Path("plasma/desktoptheme") / ("Beryllium" + mode)
+        if (data / directory / "metadata.json").is_file():
+            yield from tree(SOURCE / directory, data / directory, {".svg", ".json"})
 
 
 def assets(data):
@@ -79,7 +90,7 @@ def assets(data):
     yield from tree(src / "cursors_scalable", dest / "cursors_scalable", {".svg", ".json"})
     for f in sorted((src / "cursors").iterdir()):
         if f.is_symlink() or not f.is_file() or not re.fullmatch(r"[a-zA-Z0-9_-]+", f.name):
-            raise ValueError(f"Cursor inesperado: {f}")
+            raise ValueError(f"Unexpected cursor file: {f}")
         yield dest / "cursors" / f.name, f.read_bytes()
 
 
@@ -90,20 +101,20 @@ def cursor_links(data):
     legacy = Path.home() / ".icons" / CURSOR
     if legacy.resolve() != dest.resolve():
         if legacy.is_symlink() or legacy.exists():
-            raise ValueError(f"Hay otro tema en {legacy}. No se sobrescribirá.")
+            raise ValueError(f"A different theme already exists at {legacy}. Leaving it unchanged.")
         yield legacy, dest
     aliases = json.loads((src / "aliases.json").read_text())
     for name, target in aliases.items():
         if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", key) for key in (name, target)):
-            raise ValueError("Nombre de cursor no válido")
+            raise ValueError("Invalid cursor name")
         for family in ("cursors", "cursors_scalable"):
             if not (src / family / target).exists() or (src / family / name).exists():
-                raise ValueError(f"Alias no válido: {name}")
+                raise ValueError(f"Invalid alias: {name}")
             path = dest / family / name
             if path.is_symlink() and os.readlink(path) == target:
                 continue
             if path.is_symlink() or path.exists():
-                raise ValueError(f"Alias de cursor ya ocupado: {path}")
+                raise ValueError(f"Cursor alias already in use: {path}")
             yield path, target
 
 
@@ -119,7 +130,7 @@ def detect_login(service=Path("/etc/systemd/system/display-manager.service")):
 def greeter_files(manager):
     """Fixed destinations only. Leave selection, authentication and service state to KDE."""
     if manager not in ("sddm", "plasmalogin"):
-        raise ValueError("Gestor de acceso desconocido")
+        raise ValueError("Unknown display manager")
     for mode in MODES:
         identifier = "Beryllium" + mode
         wallpaper = SOURCE / "wallpapers" / identifier
@@ -145,9 +156,9 @@ def login_plan(manager):
     files = []
     for path, content in greeter_files(manager):
         if any(parent.is_symlink() for parent in path.parents):
-            raise ValueError(f"Hay un enlace en la ruta de acceso. Revisa el destino: {path}")
+            raise ValueError(f"The login theme path contains a symbolic link. Check the destination: {path}")
         if path.is_symlink() or (path.exists() and path.read_bytes() != content):
-            raise ValueError(f"Destino de acceso modificado: {path}. No se sobrescribirá.")
+            raise ValueError(f"A different login asset exists at {path}. Leaving it unchanged.")
         if not path.exists():
             files.append((path, content))
     return files
@@ -155,8 +166,8 @@ def login_plan(manager):
 
 def publish_login(manager, files, dry_run):
     if files and not dry_run and not shutil.which("sudo"):
-        raise ValueError("Se necesita sudo para instalar los recursos de inicio de sesión.")
-    print("Recursos para", manager)
+        raise ValueError("Installing system-wide login assets requires sudo.")
+    print("Login assets for", manager)
     if dry_run:
         for path, _ in files:
             print("+", path)
@@ -167,4 +178,4 @@ def publish_login(manager, files, dry_run):
             src = Path(work) / str(i)
             src.write_bytes(content)
             subprocess.run(["sudo", "/usr/bin/install", "-D", "-m", "0644", src, path], check=True)
-    print("Selecciona el fondo o tema en Preferencias del sistema. El gestor actual sigue activo.")
+    print("Select the wallpaper or theme in System Settings. Your current display manager remains active.")

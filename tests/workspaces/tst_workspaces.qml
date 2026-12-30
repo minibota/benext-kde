@@ -9,7 +9,7 @@ Item {
         id: strip
         width: parent.width
         height: parent.height
-        desktopNames: ["Escritorio", "Web", "Mensajes", "Diseño"]
+        desktopNames: ["Desktop", "Web", "Messages", "Design"]
         activeIndex: 1
         alerts: [false, false, true, false]
         addEnabled: true
@@ -26,7 +26,7 @@ Item {
             verify(second.current)
             verify(!second.attention)
             verify(third.attention)
-            compare(third.contentItem.text, "3  Mensajes")
+            compare(third.contentItem.text, "3  Messages")
             mouseClick(third)
             compare(activation.count, 1)
             compare(activation.signalArguments[0][0], 2)
