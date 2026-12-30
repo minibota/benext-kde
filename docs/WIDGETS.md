@@ -1,22 +1,20 @@
 # BeNext widgets
 
-Both widgets work independently. After installing the theme, enter Plasma's Edit Mode and search for their names under **Add Widgets**. Remove either widget through Edit Mode. To install the pair together, use the [two-panel layout](PANELS.md).
+To install or update BeNext, download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and run this command from the download folder in Plasma.
 
-| Widget | Use it to |
+```sh
+python3 BeNext.pyz
+```
+
+Sign out and back in to load the new widgets. BeNext 1.0 uses [one bottom panel](PANELS.md), including when upgrading from the two-panel layout.
+
+| Widget | Where to find it |
 | --- | --- |
-| [BeNext Workspaces](WORKSPACES.md) | Switch or add virtual desktops and spot windows that need attention. |
-| [BeNext Pulse](PULSE.md) | Check resource use and find the volume closest to running out of space. |
+| [Workspaces](WORKSPACES.md) | Beside the B launcher. Switch desktops, see attention indicators or right-click to add a desktop. |
+| [Pulse](PULSE.md) | On the desktop for detailed readings and in the panel for a quick CPU, RAM and low-space check. |
 
-The preview images use sample data. Before sharing your own screenshot, check which desktop names, volume labels, windows and notifications are visible.
+In **Focus** mode, Workspaces hides its attention indicators and the panel monitor replaces CPU and RAM readings with a **Focus** label. Low disk space warnings stay visible. Click the label for details. The desktop monitor stays available.
 
-## Ideas under consideration
+To move or resize the desktop monitor, enter **Edit Mode**. To add another instance, choose **Add Widgets** and search for **BeNext**. Each instance works independently.
 
-These are design notes for future experiments. The current release includes only Workspaces and Pulse.
-
-### Folder menus
-
-A folder icon beside the application launcher could open a column for each level of a path. A yellow tab would mark the current location. A first version could support local folders, keyboard navigation, opening a location in Dolphin and Escape to dismiss. Dragging files between columns would need explicit move, copy and link choices, with tests for link cycles, read-only destinations and multiple displays.
-
-### Detachable monitors
-
-Inspired by BeOS Replicants, a small monitor could share sensor choices, colors and update frequency between the desktop and panel. Dragging would be available in Edit Mode. Tests would need to cover changing monitors, signing out and removing a view without losing the other view's settings.
+Previews use sample data. Before sharing screenshots, check for desktop names, process names, volume labels and notifications.

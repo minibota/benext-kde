@@ -4,7 +4,8 @@
 // Only subscribe to actual devices, never to the regular expressions.
 function subscriptions(ids) {
     const fixed = ["cpu/all/usage", "cpu/all/maximumTemperature", "memory/physical/used",
-                   "memory/physical/total", "disk/all/read", "disk/all/write"]
+                   "memory/physical/total", "disk/all/read", "disk/all/write",
+                   "network/all/download", "network/all/upload"]
     return ids.filter(id => fixed.includes(id) || /^cpu\/cpu\d+\/usage$/.test(id)
         || /^disk\/(?!all\/)[^/*]+\/(free|total|name)$/.test(id)).sort()
 }
@@ -37,7 +38,8 @@ function fromSensors(data) {
         cores: cores.sort((a,b) => a.id - b.id).map(c => c.value),
         temperature: temp > 0 ? temp : undefined,
         usedRam: data["memory/physical/used"], totalRam: data["memory/physical/total"],
-        read: data["disk/all/read"], write: data["disk/all/write"], volumes
+        read: data["disk/all/read"], write: data["disk/all/write"], volumes,
+        download: data["network/all/download"], upload: data["network/all/upload"]
     }
 }
 
@@ -77,4 +79,24 @@ function levels(readings, limit) {
         groups.push(slice.reduce((sum,v) => sum + v, 0) / slice.length)
     }
     return groups
+}
+
+function ramPercent(r) {
+    return valid(r.usedRam) && valid(r.totalRam) && r.totalRam > 0 && r.usedRam <= r.totalRam
+        ? r.usedRam / r.totalRam * 100 : -1
+}
+
+// Keep one minute in memory. A gap (e.g. suspend) must not look like
+// continuous activity or allocate an unbounded array of missing samples.
+function record(history, r, second) {
+    const last = history[history.length - 1]
+    const elapsed = last ? second - last.second : 1
+    const next = elapsed < 0 || elapsed >= 60 ? [] : history.slice(-60)
+    if (elapsed === 0) next.pop()
+    if (elapsed > 1 && elapsed < 60) {
+        for (let i = 1; i < elapsed; ++i) next.push({})
+    }
+    next.push({second, cpu: r.cpu, ram: ramPercent(r), read: r.read, write: r.write,
+               download: r.download, upload: r.upload})
+    return next.slice(-60)
 }

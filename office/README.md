@@ -6,7 +6,7 @@
 
 Close all LibreOffice windows first. The BeNext launcher detects LibreOffice, registers [BerylliumIcons.oxt](BerylliumIcons.oxt) for your account and selects the theme and icons during installation and when you run `--switch Light` or `--switch Dark`.
 
-To update LibreOffice independently of the desktop, download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) (version 0.8.3 or later). Run these commands from the download folder.
+To update LibreOffice independently of the desktop, download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz). Run these commands from the download folder.
 
 ```sh
 python3 BeNext.pyz --office --dry-run

@@ -2,11 +2,11 @@
   "KPackageStructure": "Plasma/LayoutTemplate",
   "KPlugin": {
     "Id": "org.minibota.beryllium.panel",
-    "Name": "BeNext Panels",
-    "Description": "Workspaces and Pulse above, tasks and the system tray below",
+    "Name": "BeNext Panel",
+    "Description": "One bottom panel with Workspaces, tasks and Pulse, plus a desktop monitor",
     "EnabledByDefault": true,
     "Icon": "benext-launcher",
-    "Version": "0.8.3"
+    "Version": "1.0.0"
   },
   "X-Plasma-ContainmentCategories": [
     "panel"

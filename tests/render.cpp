@@ -32,6 +32,17 @@ void checkLayout()
                     qFatal("Overlapping or unreachable controls");
                 if (w >= 175 && (l.caption.isEmpty() || l.caption == title))
                     qFatal("Long title must be elided");
+                for (qreal position : {-1., 0.5, 1., 2.}) {
+                    const auto shifted = layout(size, m, font, title, true, true, full, true, 360, position, true);
+                    if (shifted.tab.left() < 0 || shifted.tab.right() > w ||
+                        (full && shifted.tab.left() != 0) || !shifted.tab.contains(shifted.close) ||
+                        (!shifted.audio.isEmpty() && !shifted.tab.contains(shifted.audio)) ||
+                        (w >= 175 && shifted.audio.isEmpty()) ||
+                        shifted.audio.intersects(shifted.close) || shifted.audio.intersects(shifted.zoom) ||
+                        shifted.audio.intersects(shifted.label))
+                        qFatal("Displaced or overlapping audio control at scale %g, width %d, position %g",
+                               scale, w, position);
+                }
                 QImage out(qRound(w * scale), qRound(size.height() * scale), QImage::Format_ARGB32_Premultiplied);
                 out.setDevicePixelRatio(scale);
                 out.fill(Qt::magenta);
@@ -45,6 +56,38 @@ void checkLayout()
             }
         }
     }
+}
+
+void checkTelemetry()
+{
+    const QRectF tab(50, 0, 102, 30);
+    auto render = [tab](int progress, qreal phase) {
+        QImage strip(200, 36, QImage::Format_ARGB32_Premultiplied);
+        strip.fill(Qt::transparent);
+        QPainter p(&strip);
+        paintProgress(p, tab, progress, phase);
+        p.end();
+        return strip;
+    };
+    const auto loop = render(-2, 0.875);
+    if (loop.pixelColor(52, 29) != loop.pixelColor(148, 29) || loop.pixelColor(52, 29) == loop.pixelColor(100, 29)
+        || loop == render(-2, 0.25) || loop.pixelColor(49, 29).alpha() || loop.pixelColor(152, 29).alpha()
+        || loop.pixelColor(60, 27).alpha() || loop.pixelColor(60, 30).alpha())
+        qFatal("Indeterminate progress must wrap inside a 2 px strip");
+    const auto half = render(50, 0);
+    if (half.pixelColor(100, 29).blue() <= half.pixelColor(101, 29).blue()
+        || render(-1, 0).pixelColor(100, 29).alpha() || render(-3, 0) == render(-4, 0))
+        qFatal("Progress thresholds or completion colors are incorrect");
+    auto speaker = [](bool muted, bool pressed) {
+        QImage button(30, 30, QImage::Format_ARGB32_Premultiplied);
+        button.fill(Qt::transparent);
+        QPainter p(&button);
+        paintAudio(p, button.rect(), muted, {}, {false, pressed});
+        p.end();
+        return button;
+    };
+    if (speaker(true, false) == speaker(false, false) || speaker(true, true) == speaker(true, false))
+        qFatal("Speaker states are indistinguishable");
 }
 
 void sample(QPainter &desktop, QPoint offset, bool active, bool dark, const QString &caption)
@@ -77,6 +120,7 @@ int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
     checkLayout();
+    checkTelemetry();
     if (argc != 2)
         return 0;
     QImage preview(2048, 552, QImage::Format_ARGB32_Premultiplied);

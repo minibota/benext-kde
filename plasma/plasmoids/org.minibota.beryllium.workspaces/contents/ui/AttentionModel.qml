@@ -6,7 +6,7 @@ Item {
     required property var ids
     visible: false
 
-    // Only keep the desktop assignments needed to draw the attention dots.
+    // Only keep the desktop assignments needed to draw the attention indicators.
     // Never collect titles, application names or window contents.
     Instantiator {
         id: windows

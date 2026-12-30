@@ -70,6 +70,8 @@ def panel_assets(data):
 
 def assets(data):
     yield from extras(data)
+    scripts = Path("kwin/scripts/benext-arrange")
+    yield from tree(SOURCE / scripts, data / scripts, {".json", ".js"})
     yield from icon_assets(data)
     for mode in MODES:
         scheme = f"Beryllium{mode}.colors"

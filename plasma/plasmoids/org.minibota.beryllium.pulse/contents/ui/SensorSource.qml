@@ -6,6 +6,14 @@ Item {
     id: source
     visible: false
     property var readings: Pulse.fromSensors({})
+    property var history: []
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: samples.sensors.length > 0
+        onTriggered: source.history = Pulse.record(source.history, source.readings, Math.floor(Date.now() / 1000))
+    }
 
     function collect(ids, parentIndex) {
         const rows = parentIndex ? tree.rowCount(parentIndex) : tree.rowCount()

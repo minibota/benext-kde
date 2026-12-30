@@ -42,6 +42,7 @@ class InstallerTest(unittest.TestCase):
             panel.assert_not_called()
             office.assert_not_called()
             self.assertTrue((self.data / "plasma/layout-templates/org.minibota.beryllium.panel/contents/layout.js").is_file())
+            self.assertTrue((self.data / "kwin/scripts/benext-arrange/contents/code/main.js").is_file())
             for name in ("workspaces", "pulse"):
                 package = Path("plasma/plasmoids") / f"org.minibota.beryllium.{name}"
                 deployed = self.data / package
@@ -352,8 +353,10 @@ class InstallerTest(unittest.TestCase):
         self.run_cmd.side_effect = None
         self.run_cmd.return_value = subprocess.CompletedProcess([], 0)
         with patch("subprocess.check_output", side_effect=["BreezeDark", "org.kde.breeze", "false", "old-icons", "arrow", "classic", "old-splash", "Breeze"]):
-            with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_plugins") as build:
+            with patch.object(sys, "argv", ["install.py", "--apply"]), patch.object(install, "build_plugins") as build, \
+                    patch.object(install.panels, "apply") as panel:
                 install.main()
+                panel.assert_called_once_with(install.backup_path().parent, dry_run=False, merge=False)
                 build.assert_called_once_with(False, False)
             for mode in ("Light", "Dark"):
                 self.assertTrue((self.data / "color-schemes" / f"Beryllium{mode}.colors").exists())

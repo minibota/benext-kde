@@ -8,18 +8,15 @@ Item {
     property var desktopNames: []
     property int activeIndex: -1
     property var alerts: []
-    property bool compact: false
-    property bool addEnabled: false
+    property bool compact: true
     signal activate(int position)
-    signal addDesktop()
 
     readonly property color ink: Kirigami.Theme.textColor
     readonly property color paper: Kirigami.Theme.backgroundColor
-    readonly property int gap: 5
-    readonly property int unit: Math.max(34, Math.ceil(metrics.height) + 13)
+    readonly property int gap: 3
+    readonly property int unit: Math.max(32, Math.ceil(metrics.height) + 13)
     readonly property int buttonHeight: Math.min(unit, Math.max(1, height - 2))
-    readonly property int compactWidth: desktopNames.length * (unit + gap)
-        + (addEnabled ? unit : 0)
+    readonly property int compactWidth: desktopNames.length * (unit + gap) - gap
     readonly property bool numbersOnly: compact || width < compactWidth + desktopNames.length * 38
     readonly property int limit: Math.max(unit, Math.floor((viewport.width + gap)
         / Math.max(1, desktopNames.length)) - gap)
@@ -28,7 +25,7 @@ Item {
         return Math.max(unit, Math.min(179, Math.ceil(metrics.advanceWidth((i + 1) + "  " + name)) + 30))
     })
     implicitWidth: Math.max(unit, (compact ? compactWidth :
-        labelWidths.reduce((n, w) => n + w + gap, addEnabled ? unit : 0)))
+        labelWidths.reduce((n, w) => n + w + gap, -gap)))
     implicitHeight: unit + 2
     FontMetrics { id: metrics; font: Kirigami.Theme.defaultFont }
 
@@ -48,7 +45,7 @@ Item {
 
     Flickable {
         id: viewport
-        width: Math.max(1, parent.width - (plus.visible ? plus.width + strip.gap : 0))
+        width: parent.width
         height: parent.height
         clip: true
         contentWidth: row.width
@@ -96,6 +93,7 @@ Item {
 
                     contentItem: Text {
                         id: label
+                        transform: Translate { y: tab.down ? 1 : 0 }
                         font.family: metrics.font.family
                         font.pixelSize: metrics.font.pixelSize
                         font.weight: tab.current ? Font.Bold : Font.Medium
@@ -107,12 +105,16 @@ Item {
                         color: tab.current ? "#171b20" : strip.ink
                     }
                     background: Rectangle {
-                        radius: 4
+                        radius: 3
                         border.width: tab.visualFocus ? 2 : 1
                         border.color: tab.visualFocus ? Kirigami.Theme.highlightColor
                             : tab.current ? "#a77700" : Qt.alpha(strip.ink, tab.hovered ? 0.75 : 0.39)
-                        color: tab.current ? "#ffd447"
+                        color: tab.current ? (tab.down ? "#e5aa13" : "#ffd447")
                             : tab.down ? Qt.alpha(strip.ink, 0.2) : tab.hovered ? Qt.alpha(strip.ink, 0.11) : strip.paper
+                        Behavior on color {
+                            enabled: !tab.down && Kirigami.Units.shortDuration > 0
+                            ColorAnimation { duration: 95 }
+                        }
                         Rectangle {
                             visible: tab.current
                             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 2 }
@@ -121,13 +123,14 @@ Item {
                         }
                     }
                     Rectangle {
+                        objectName: "attention-" + tab.index
                         visible: tab.attention
-                        width: 10
-                        height: width
-                        radius: width / 2
-                        color: "#d43238"
-                        border.color: strip.paper
-                        anchors { right: parent.right; top: parent.top; margins: 1 }
+                        width: 14
+                        height: 5
+                        radius: 1
+                        color: "#ff9b19"
+                        border.color: "#704306"
+                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
                     }
                 }
             }
@@ -139,43 +142,6 @@ Item {
                 const delta = event.angleDelta.y || event.angleDelta.x
                 if (delta) viewport.contentX = Math.max(0, Math.min(viewport.contentWidth - viewport.width,
                     viewport.contentX - Math.sign(delta) * (strip.unit + strip.gap)))
-            }
-        }
-    }
-
-    QQC.AbstractButton {
-        id: plus
-        objectName: "addDesktop"
-        width: strip.unit
-        height: strip.buttonHeight
-        anchors.verticalCenter: parent.verticalCenter
-        x: Math.min(viewport.width, row.width) + strip.gap
-        visible: strip.addEnabled && strip.width >= 2 * width + strip.gap
-        hoverEnabled: true
-        focusPolicy: Qt.StrongFocus
-        Accessible.name: "Add virtual desktop"
-        QQC.ToolTip.visible: hovered
-        QQC.ToolTip.delay: 450
-        QQC.ToolTip.text: Accessible.name
-        onClicked: strip.addDesktop()
-        Keys.onReturnPressed: strip.addDesktop()
-        Keys.onEnterPressed: strip.addDesktop()
-        background: Rectangle {
-            radius: 4
-            border.width: plus.visualFocus ? 2 : 1
-            border.color: plus.visualFocus ? Kirigami.Theme.highlightColor : Qt.alpha(strip.ink, 0.39)
-            color: plus.down ? "#ffd447" : plus.hovered ? Qt.alpha(strip.ink, 0.11) : strip.paper
-            Repeater {
-                model: 2
-                Rectangle {
-                    required property int index
-                    width: Math.round(strip.buttonHeight * 0.43)
-                    height: 2
-                    radius: 1
-                    color: plus.down ? "#171b20" : strip.ink
-                    anchors.centerIn: parent
-                    rotation: index * 90
-                }
             }
         }
     }

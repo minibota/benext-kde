@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.workspace.dbus as DBus
 
 PlasmoidItem {
     id: root
@@ -15,12 +16,23 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
+            text: "Add virtual desktop"
+            icon.name: "list-add"
+            enabled: backend.canAdd && !backend.pending
+            onTriggered: backend.append()
+        },
+        PlasmaCore.Action {
             text: Plasmoid.configuration.compact ? "Show numbers and names" : "Show numbers only"
             icon.name: "view-list-icons"
             onTriggered: Plasmoid.configuration.compact = !Plasmoid.configuration.compact
         }
     ]
 
+    DBus.DBusServiceWatcher {
+        id: focusMode
+        watchedService: "org.minibota.BeNext.Focus"
+        busType: DBus.BusType.Session
+    }
     Timer { id: failure; interval: 4500 }
     DesktopBackend {
         id: backend
@@ -31,10 +43,8 @@ PlasmoidItem {
         anchors.fill: parent
         desktopNames: backend.names
         activeIndex: backend.current
-        alerts: backend.alerts
+        alerts: focusMode.registered ? [] : backend.alerts
         compact: Plasmoid.configuration.compact
-        addEnabled: backend.canAdd
         onActivate: position => backend.activate(position)
-        onAddDesktop: backend.append()
     }
 }

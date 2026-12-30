@@ -31,6 +31,13 @@ QColor outline(const QPalette &pal)
     return ink;
 }
 
+QFont shortcutFont(QFont font)
+{
+    font.setFamilies({"IBM Plex Mono", "Noto Sans Mono", "monospace"});
+    font.setStyleHint(QFont::Monospace);
+    return font;
+}
+
 struct MenuMetrics {
     int icon, gutter, end, extraCheck;
     explicit MenuMetrics(const Item &item)
@@ -66,7 +73,10 @@ public:
         if (item->menuItemType == Item::Separator && item->text.isEmpty() && item->icon.isNull())
             return {1, 9};
         // QMenu adds the width of its shared shortcut column separately.
-        return {contents.width() + m.gutter + m.end + m.extraCheck + 12,
+        const auto shortcut = item->text.section('\t', 1);
+        const auto extra = qMax(0, QFontMetrics(shortcutFont(item->font)).horizontalAdvance(shortcut)
+                                    - item->fontMetrics.horizontalAdvance(shortcut));
+        return {contents.width() + m.gutter + m.end + m.extraCheck + 12 + extra,
                 qMax(30, qMax(contents.height(), item->fontMetrics.height()) + 10)};
     }
 
@@ -166,13 +176,14 @@ public:
         const int flags = Qt::AlignVCenter | Qt::TextSingleLine | Qt::AlignAbsolute;
         const auto text = it->text.section('\t', 0, 0);
         const auto shortcut = it->text.section('\t', 1);
-        const int reserve = shortcut.isEmpty() ? 0 : qMax(it->reservedShortcutWidth, p->fontMetrics().horizontalAdvance(shortcut));
+        const int reserve = shortcut.isEmpty() ? 0 : qMax(it->reservedShortcutWidth, QFontMetrics(shortcutFont(f)).horizontalAdvance(shortcut));
         const int start = m.gutter + m.extraCheck;
         const QRect label = area(start, r.width()-start-m.end-reserve-(reserve ? 12 : 0));
         const int mnemonic = styleHint(SH_UnderlineShortcut,it,widget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic;
         p->drawText(label, flags | mnemonic | (rtl ? Qt::AlignRight : Qt::AlignLeft),
                     p->fontMetrics().elidedText(text, Qt::ElideRight, label.width(), mnemonic));
         if (!shortcut.isEmpty()) {
+            p->setFont(shortcutFont(f));
             auto muted = ink;
             if (enabled && !active)
                 muted.setAlpha(195);

@@ -8,10 +8,12 @@
 #include <KDecoration3/Private/DecorationSettingsPrivate>
 #include <KPluginFactory>
 #include <KPluginMetaData>
+#include <QEventLoop>
 #include <QGuiApplication>
 #include <QHoverEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QTimer>
 
 using namespace KDecoration3;
 
@@ -23,6 +25,7 @@ public:
 
     bool active = true;
     bool maximized = false;
+    qreal clientWidth = 800;
     int closeRequests = 0;
     int maximizeRequests = 0;
     QPalette colors;
@@ -30,7 +33,7 @@ public:
     bool isActive() const override { return active; }
     QString caption() const override { return QStringLiteral("Home — Dolphin"); }
     QPalette palette() const override { return colors; }
-    qreal width() const override { return 800; }
+    qreal width() const override { return clientWidth; }
     qreal height() const override { return 400; }
     QSizeF size() const override { return {width(), height()}; }
     qreal scale() const override { return 1; }
@@ -109,6 +112,22 @@ QImage render(Decoration &deco)
     return image;
 }
 
+void shiftDrag(Decoration &deco, qreal distance)
+{
+    const QPointF start = deco.titleBar().center();
+    const QPointF end = start + QPointF(distance, 0);
+    QMouseEvent press(QEvent::MouseButtonPress, start, start, Qt::LeftButton, Qt::LeftButton, Qt::ShiftModifier);
+    press.ignore();
+    QCoreApplication::sendEvent(&deco, &press);
+    if (!press.isAccepted())
+        qFatal("Shift drag would move the entire window");
+    // KWin sends hover events without modifiers after a modified press.
+    QHoverEvent move(QEvent::HoverMove, end, end, start);
+    QCoreApplication::sendEvent(&deco, &move);
+    QMouseEvent release(QEvent::MouseButtonRelease, end, end, Qt::LeftButton, Qt::NoButton, Qt::ShiftModifier);
+    QCoreApplication::sendEvent(&deco, &release);
+}
+
 void click(Decoration &deco, DecorationButtonType type)
 {
     for (auto *button : deco.findChildren<DecorationButton *>()) {
@@ -166,6 +185,9 @@ int main(int argc, char **argv)
     Window &window = *bridge.client;
     window.active = false;
     Q_EMIT deco->window()->activeChanged(false);
+    QEventLoop settle;
+    QTimer::singleShot(160, &settle, &QEventLoop::quit);
+    settle.exec();
     window.colors.setColor(QPalette::Window, Qt::white);
     Q_EMIT deco->window()->paletteChanged(window.colors);
     const QImage light = render(*deco);
@@ -176,14 +198,37 @@ int main(int argc, char **argv)
 
     window.active = true;
     Q_EMIT deco->window()->activeChanged(true);
+    const auto normalHeight = deco->borderTop();
+    const auto tab = deco->titleBar();
+    shiftDrag(*deco, (deco->size().width() - tab.width()) / 2 + 3);
+    if (qAbs(deco->titleBar().center().x() - deco->size().width() / 2) > 0.6
+        || render(*deco).pixelColor(20, mid).alpha())
+        qFatal("Middle detent or clearing old tab position failed");
+    window.clientWidth = 923;
+    Q_EMIT deco->window()->widthChanged(window.clientWidth);
+    if (qAbs(deco->titleBar().center().x() - deco->size().width() / 2) > 0.6)
+        qFatal("Resize lost relative tab position");
+    shiftDrag(*deco, (deco->size().width() - tab.width()) / 2 - 2);
+    if (deco->titleBar().right() != deco->size().width())
+        qFatal("Right detent failed");
     click(*deco, DecorationButtonType::Maximize);
     window.maximized = true;
     Q_EMIT deco->window()->maximizedHorizontallyChanged(true);
     Q_EMIT deco->window()->maximizedVerticallyChanged(true);
     Q_EMIT deco->window()->maximizedChanged(true);
     deco->apply(deco->nextState()->clone());
-    if (!render(*deco).pixelColor(right, mid).alpha())
-        qFatal("Maximized window must have a full-width title bar");
+    if (!render(*deco).pixelColor(10, mid).alpha() || deco->titleBar().width() != deco->size().width()
+        || deco->borderTop() >= normalHeight || deco->borderBottom() || deco->borderLeft() || deco->borderRight())
+        qFatal("Maximized window must have compact margins and a full-width title bar");
+    window.maximized = false;
+    Q_EMIT deco->window()->maximizedChanged(false);
+    deco->apply(deco->nextState()->clone());
+    if (deco->titleBar().right() != deco->size().width())
+        qFatal("Restore lost relative tab position");
+    shiftDrag(*deco, 0);
+    shiftDrag(*deco, 0);
+    if (deco->titleBar() != tab)
+        qFatal("Shift double click failed to reset the tab");
     click(*deco, DecorationButtonType::Close);
     if (window.maximizeRequests != 1 || window.closeRequests != 1)
         qFatal("Each button should dispatch its respective request once");
