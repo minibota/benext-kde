@@ -10,6 +10,7 @@
 #include <QPainter>
 #include <QSettings>
 #include <QFile>
+#include <QFontMetrics>
 #include <QXmlStreamReader>
 
 using namespace Beryllium;
@@ -382,9 +383,20 @@ void panel(QPainter &p, const QString &theme, QColor ink, bool settings)
     for (int i=0; i<tray.size(); ++i)
         icon(p,tray[i],1111+i*47,825,24);
     p.fillRect(1435,822,1,30,QColor(128,138,154));
-    p.setFont(font(17,true));
+    // As in the Digital Clock, 48 pt is an upper bound. Fit the available panel space.
+    const QRect clockRect(1440,814,92,46);
+    const QString time = QStringLiteral("10:42");
+    QFont clockFont("Noto Sans", 48, QFont::Medium);
+    clockFont.setStyleName("Condensed Medium");
+    for (int pixels = qRound(48 * p.device()->logicalDpiY() / 72.0); pixels > 0; --pixels) {
+        clockFont.setPixelSize(pixels);
+        const QFontMetrics metrics(clockFont, p.device());
+        if (metrics.height() <= clockRect.height() && metrics.horizontalAdvance(time) <= clockRect.width())
+            break;
+    }
+    p.setFont(clockFont);
     p.setPen(ink);
-    p.drawText(1458,843,"10:42");
+    p.drawText(clockRect, Qt::AlignCenter, time);
 }
 
 QImage contextMenu(const QSettings &scheme)

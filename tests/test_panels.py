@@ -79,6 +79,15 @@ def top_panel(id_=4, screen=0):
 
 
 class PanelResources(unittest.TestCase):
+    def test_clock_family_needs_an_exact_match(self):
+        with patch.object(subprocess, "check_output") as match:
+            match.return_value = "Noto Sans,Noto Sans Condensed Medium"
+            self.assertEqual(panels.clock_family(), "Noto Sans Condensed Medium")
+            match.return_value = "Noto Sans,Noto Sans SemiCondensed Medium"
+            self.assertEqual(panels.clock_family(), "Noto Sans")
+            match.side_effect = FileNotFoundError()
+            self.assertEqual(panels.clock_family(), "Noto Sans")
+
     def test_merge_requires_layout(self):
         with patch.object(sys, "argv", ["install.py", "--merge-panels", "--dry-run"]), \
                 patch.object(sys, "stderr"), self.assertRaises(SystemExit) as error:
@@ -176,7 +185,7 @@ class PanelSession(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("kwriteconfig6") and shutil.which("kreadconfig6"), "Requires KDE CLI tools")
     def test_refresh_ui_and_restore_keep_app_fonts_and_clock_format(self):
-        self.bars[0]["items"].append(dict(panel_fonts.DEFAULT, id=17, type=BOTTOM[-1],
+        self.bars[0]["items"].append(dict(panel_fonts.DEFAULT, id=17, type=BOTTOM[-1], fontStyleName="Light",
                                           showDate=True, showSeconds=1, use24hFormat=1))
         before = copy.deepcopy(self.bars)
         shell = self.state / "plasmashellrc"
@@ -188,7 +197,8 @@ class PanelSession(unittest.TestCase):
                 install.main()
         with patch.dict(os.environ, XDG_CONFIG_HOME=str(self.state), XDG_DATA_HOME=str(self.state / "share"),
                         XDG_STATE_HOME=str(self.state), DBUS_SESSION_BUS_ADDRESS=""), \
-                patch.object(panel_fonts.fonts, "_check_families"), patch("os.geteuid", return_value=1000):
+                patch.object(panel_fonts.fonts, "_check_families"), patch("os.geteuid", return_value=1000), \
+                patch.object(panels, "clock_family", return_value="Noto Sans"):
             run("--refresh-ui", "--dry-run")
             self.session.assert_not_called()
             self.assertFalse(path.exists())
@@ -196,11 +206,20 @@ class PanelSession(unittest.TestCase):
                 shell.write_text("[General]\nother=unchanged\n" + (f"font={original}\n" if original else ""))
                 run("--refresh-ui")
                 self.assertIn("font=" + panel_fonts.SHELL, shell.read_text())
+                self.assertIn("font=Noto Sans,11,-1,5,600,", shell.read_text())
                 self.assertEqual(panel_fonts._clocks(), {"1:17": panel_fonts.CLOCK})
+                current = self.bars[0]["items"][-1]
+                self.assertEqual((current["fontSize"], current["fontWeight"], current["fontStyleName"]),
+                                 (48, 500, "Condensed Medium"))
+                self.assertEqual((current["showDate"], current["showSeconds"], current["use24hFormat"]),
+                                 (True, 1, 1))
                 first = path.read_bytes()
                 self.assertEqual(json.loads(first)["shell"], original)
                 run("--refresh-ui")
                 self.assertEqual(path.read_bytes(), first)
+                self.bars[0]["items"][-1]["fontSize"] = 36
+                run("--refresh-ui")
+                self.assertEqual(self.bars[0]["items"][-1]["fontSize"], 36)
                 run("--restore-panel-fonts")
                 self.assertFalse(path.exists())
                 self.assertEqual(self.bars, before)
@@ -208,6 +227,27 @@ class PanelSession(unittest.TestCase):
                 self.assertEqual([s for s in shell.read_text().splitlines() if s.startswith("font=")],
                                  [f"font={original}"] if original else [])
                 self.assertEqual(global_config.read_text(), "[General]\nfont=Example,10\n")
+
+    def test_upgrade_legacy_clock_preserves_saved_settings_and_manual_edits(self):
+        original = dict(panel_fonts.DEFAULT, fontFamily="Example")
+        del original["fontStyleName"]
+        path = self.state / panel_fonts.BACKUP
+        path.write_text(json.dumps({"version": 1, "shell": None, "clocks": {"1:17": original, "1:18": original}}))
+        old = dict(panel_fonts.DEFAULT, id=17, type=BOTTOM[-1], fontFamily="Noto Sans", fontSize=13,
+                   fontWeight=600, autoFontAndSize=False, fontStyleName="Light")
+        manual = dict(panel_fonts.CLOCK, id=18, type=BOTTOM[-1], showDate=True)
+        self.bars[0]["items"].extend([old, manual])
+        with patch.object(panel_fonts.fonts, "_check_families"), patch.object(panel_fonts.fonts, "_refresh"), \
+                patch.object(panel_fonts.fonts, "_read", return_value={"shell": panel_fonts.SHELL}), \
+                patch.object(panels, "clock_family", return_value="Noto Sans Condensed Medium"):
+            panel_fonts.apply(self.state)
+            self.assertEqual(self.bars[0]["items"][-1], manual)
+            self.assertEqual(panel_fonts._clocks()["1:17"], dict(panel_fonts.CLOCK, fontFamily="Noto Sans Condensed Medium"))
+            self.assertEqual(json.loads(path.read_text())["clocks"]["1:17"], dict(original, fontStyleName="Light"))
+        with patch.object(panel_fonts.fonts, "_read", return_value={"shell": None}), patch.object(panel_fonts.fonts, "_refresh"):
+            panel_fonts.apply(self.state, restore=True)
+        self.assertEqual(panel_fonts._clocks()["1:17"], dict(original, fontStyleName="Light"))
+        self.assertEqual(panel_fonts._clocks()["1:18"], dict(original, fontStyleName="Condensed Medium"))
 
     def test_installer(self):
         def invoke(*options):
@@ -264,7 +304,8 @@ class PanelSession(unittest.TestCase):
     def test_empty_primary(self):
         self.bars = [existing(3, screen=1), existing(4, "left")]
         before = copy.deepcopy(self.bars)
-        panels.apply(self.state)
+        with patch.object(panels, "clock_family", return_value="Noto Sans Condensed Medium"):
+            panels.apply(self.state)
         self.assertEqual(len(self.bars), 4)
         lower, upper = self.bars[-2:]
         self.assertEqual((lower["screen"], lower["location"], lower["height"]), (0, "bottom", 54))
@@ -277,6 +318,8 @@ class PanelSession(unittest.TestCase):
         self.assertTrue(tasks["showOnlyCurrentDesktop"])
         self.assertEqual(tasks["maxTextLines"], 1)
         self.assertEqual(clock["use24hFormat"], 2)
+        self.assertEqual({key: clock[key] for key in panel_fonts.CLOCK},
+                         dict(panel_fonts.CLOCK, fontFamily="Noto Sans Condensed Medium"))
         self.assertFalse(clock["showDate"])
         self.assertEqual(upper["Owner"], lower["Owner"])
         self.assertNotEqual(lower["id"], upper["id"])

@@ -10,7 +10,12 @@ var berylliumBars = {
             }],
             ["org.kde.plasma.marginsseparator", {}],
             ["org.kde.plasma.systemtray", {}],
-            ["org.kde.plasma.digitalclock", {showDate: false, use24hFormat: 2, showSeconds: 0}]
+            ["org.kde.plasma.digitalclock", {
+                showDate: false, use24hFormat: 2, showSeconds: 0,
+                autoFontAndSize: false, fontSize: 48, fontWeight: 500, italicText: false,
+                fontStyleName: "Condensed Medium",
+                fontFamily: typeof berylliumClockFamily === "string" ? berylliumClockFamily : "Noto Sans"
+            }]
         ]
     },
     top: {

@@ -188,10 +188,23 @@ def _validate(state):
     return state
 
 
+def clock_family():
+    # Some Plasma versions render the family and weight but ignore fontStyleName.
+    # Use the condensed face's family alias only when Fontconfig resolves it.
+    face = "Noto Sans Condensed Medium"
+    try:
+        names = subprocess.check_output(["fc-match", "--format=%{family}", face], text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return "Noto Sans"
+    return face if face in names.split(",") else "Noto Sans"
+
+
 def _call(operation, state):
     merge_script = MERGE.read_text(encoding="utf-8") if (
         operation == "plan-merge" or state.get("version") == 3) else ""
+    family = clock_family() if operation == "install" and not state["reuse"] else None
     script = ("(function (operation, snapshot) {\nvar berylliumInstaller = true\n"
+              + "var berylliumClockFamily = " + json.dumps(family) + "\n"
               + TEMPLATE.read_text(encoding="utf-8") + "\n" + merge_script + "\n" + MANAGE
               + "})(" + json.dumps(operation) + ", " + json.dumps(state) + ")")
     try:
