@@ -7,7 +7,7 @@ import subprocess
 
 
 IDENTIFIER = "org.minibota.beryllium.office"
-VERSION = "0.7.0"
+VERSION = "0.8.1"
 
 
 def _run(*cmd):
@@ -43,9 +43,9 @@ def register(data, dry_run=False):
         if not _installed(tool):
             _run(tool, "add", "--suppress-license", str(extension))
             if not _installed(tool):
-                raise ValueError("unopkg no confirmó Beryllium en el perfil de usuario.")
+                raise ValueError("unopkg no confirmó BeNext en el perfil de usuario.")
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print("No se pudo confirmar el registro de la extensión.", error)
         print("Cierra LibreOffice y comprueba el gestor de extensiones. Puedes abrir", extension)
         return
-    print("Extensión registrada. Reinicia LibreOffice y elige Beryllium en sus preferencias.")
+    print("Extensión registrada. Reinicia LibreOffice y elige BeNext en sus preferencias.")

@@ -19,7 +19,7 @@ void office(QImage &sheet, const QDir &output, const QString &mode, bool dark, c
     desk.translate(dark ? 756 : 0,0);
     desk.setClipRect(0,0,756,sheet.height());
     desk.drawImage(-350,0,wall);
-    window(desk,{32,32,692,722},"Beryllium " + mode + "  ·  Ofimática",{true,dark},[&](QPainter &p,QSize size){
+    window(desk,{32,32,692,722},"BeNext " + mode + "  ·  Ofimática",{true,dark},[&](QPainter &p,QSize size){
         const int w = size.width();
         p.fillRect(QRect(QPoint(),size),palette[1]);
         const QStringList apps{"Writer","Calc","Impress","Draw","Base","Math"};

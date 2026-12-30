@@ -30,6 +30,7 @@ class Desktop(unittest.TestCase):
                 if manager == "sddm":
                     root = Path("/usr/share/sddm/themes") / name
                     self.assertIn(f"Mode={mode}".encode(), files[root / "theme.conf"])
+                    self.assertIn(f"Name=BeNext {mode}\n".encode(), files[root / "metadata.desktop"])
                     self.assertIn(f"Theme-Id={name}".encode(), files[root / "metadata.desktop"])
                     self.assertIn(b"sddm.login(", files[root / "Main.qml"])
                     self.assertTrue(files[root / "preview.png"].startswith(bytes.fromhex("89504e47")))

@@ -115,7 +115,7 @@ void sheet(QPainter &p, bool dark)
     p.drawRoundedRect(QRectF(24.5, 15.5, 182, 38), 4, 4);
     p.setPen(QColor("#152234"));
     p.setFont(font(17, true));
-    p.drawText(QRect(24, 15, 182, 38), Qt::AlignCenter, dark ? "Beryllium Dark" : "Beryllium Light");
+    p.drawText(QRect(24, 15, 182, 38), Qt::AlignCenter, dark ? "BeNext Dark" : "BeNext Light");
     p.setPen(ink);
     int sx = 276;
     for (const auto name : {"klipper-symbolic", "kdeconnect-tray-symbolic", "notification-active-symbolic",

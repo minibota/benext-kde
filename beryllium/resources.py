@@ -131,7 +131,7 @@ def greeter_files(manager):
             target = Path("/usr/share/sddm/themes") / identifier
             theme = SOURCE / "sddm/Beryllium"
             meta = (theme / "metadata.desktop").read_text().replace(
-                "Name=Beryllium\n", f"Name=Beryllium {mode}\n").replace(
+                "Name=BeNext\n", f"Name=BeNext {mode}\n").replace(
                 "Theme-Id=beryllium\n", f"Theme-Id={identifier}\n")
             yield target / "Main.qml", (theme / "Main.qml").read_bytes()
             yield target / "theme.conf", (theme / "theme.conf").read_text().replace(

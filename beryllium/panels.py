@@ -52,14 +52,14 @@ function restore(state) {
     // may be absent, but its ID must not belong to an unmarked panel.
     if (owned.length > saved.length || owned.some(function (p) {
         return !saved.some(function (record) { return record.id === p.id })
-    })) throw new Error("Panel Beryllium duplicado o sin confirmar. Revisa los paneles antes de continuar.")
+    })) throw new Error("Panel BeNext duplicado o sin confirmar. Revisa los paneles antes de continuar.")
     saved.forEach(function (record) {
         var p = all.filter(function (candidate) { return candidate.id === record.id })[0]
         if (!p) return
         if (p.locked || p.type !== "org.kde.panel" || p.screen !== 0 ||
             p.location !== record.edge || berylliumOwner(p) !== state.owner ||
             JSON.stringify(berylliumWidgetIds(p)) !== JSON.stringify(record.widgets))
-            throw new Error("El panel Beryllium ha cambiado. Revisa su posición, bloqueo y elementos.")
+            throw new Error("El panel BeNext ha cambiado. Revisa su posición, bloqueo y elementos.")
     })
     if (!state.version) restoreLegacy(all, state.old, owned[0])
     owned.forEach(function (p) { p.remove() })
@@ -181,7 +181,7 @@ def apply(state, restore=False, dry_run=False):
             path.unlink()
             print("Distribución de paneles restaurada.")
         elif restore:
-            print("No hay paneles de Beryllium pendientes de restaurar.")
+            print("No hay paneles de BeNext pendientes de restaurar.")
         else:
             plan = _call("plan", {})
             if "reuse" not in plan:
@@ -194,6 +194,6 @@ def apply(state, restore=False, dry_run=False):
                 raise ValueError("Plasma no confirmó la distribución. Se conserva la copia.")
             snapshot["created"] = result["created"]
             write_backup(path, _validate(snapshot))
-            print("Distribución Beryllium instalada. Copia en", path)
+            print("Distribución BeNext instalada. Copia en", path)
             if snapshot["reuse"]:
                 print("Se conserva el panel inferior existente con sus preferencias.")

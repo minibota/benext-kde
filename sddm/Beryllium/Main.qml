@@ -150,7 +150,7 @@ Rectangle {
                 id: title
                 anchors.bottom: parent.top
                 anchors.bottomMargin: -1
-                width: 156
+                width: brandLabel.x + brandLabel.implicitWidth + 18
                 height: 33
                 radius: 4
                 border.color: "#252319"
@@ -173,9 +173,11 @@ Rectangle {
                     Rectangle { anchors.centerIn: parent; width: 2; height: 5; color: "#ffcd36" }
                 }
                 Text {
+                    id: brandLabel
+                    objectName: "brandLabel"
                     anchors.verticalCenter: parent.verticalCenter
                     x: 42
-                    text: "Beryllium"
+                    text: "BeNext"
                     font.pixelSize: 17
                     font.weight: Font.Bold
                     color: "#151619"

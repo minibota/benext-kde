@@ -1,9 +1,9 @@
 {
     "KPlugin": {
-        "Name": "Beryllium",
+        "Name": "BeNext",
         "Description": "Compact yellow title tabs for Plasma 6",
         "Description[es]": "Pestañas de título amarillas y compactas para Plasma 6",
-        "Version": "0.2.0"
+        "Version": "0.8.1"
     },
     "org.kde.kdecoration3": {
         "recommendedBorderSize": "Tiny"

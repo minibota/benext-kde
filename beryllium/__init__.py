@@ -1,1 +1,1 @@
-"""Instalación de recursos y preferencias de Beryllium para Plasma 6."""
+"""Instalación de recursos y preferencias de BeNext para Plasma 6."""

@@ -47,7 +47,7 @@ function berylliumCheck(reuse) {
 // Return the ID of an existing task panel to preserve, or null if both edges are free.
 function berylliumPlan() {
     var primary = panels().filter(function (p) { return p.screen === 0 })
-    if (primary.some(berylliumOwner)) throw new Error("Ya existe un panel Beryllium en la pantalla principal.")
+    if (primary.some(berylliumOwner)) throw new Error("Ya existe un panel BeNext en la pantalla principal.")
     if (primary.some(function (p) { return p.location === "top" }))
         throw new Error("El borde superior está ocupado. No se han cambiado los paneles.")
     var bottom = primary.filter(function (p) { return p.location === "bottom" })
@@ -87,7 +87,7 @@ function berylliumBuild(panel, edge, owner) {
     })
     var ids = berylliumWidgetIds(panel)
     if (panel.screen !== 0 || panel.location !== edge || ids.length !== spec.widgets.length)
-        throw new Error("Plasma no confirmó el panel Beryllium.")
+        throw new Error("Plasma no confirmó el panel BeNext.")
     return {id: panel.id, edge: edge, widgets: ids}
 }
 

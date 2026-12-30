@@ -1,10 +1,10 @@
-# Recursos de Beryllium
+# Recursos de BeNext
 
 Consulta [la instalación completa](README.md) para compilar y activar la decoración. Los recursos de usuario se instalan en `$XDG_DATA_HOME`, normalmente `~/.local/share`. Ambas variantes se copian siempre.
 
 ## Konsole
 
-En la configuración del perfil abre Apariencia y elige Beryllium Light o Beryllium Dark. Las paletas residen en `konsole/`. El instalador no modifica tu prompt ni tus perfiles de terminal.
+En la configuración del perfil abre Apariencia y elige BeNext Light o BeNext Dark. Las paletas residen en `konsole/`. El instalador no modifica tu prompt ni tus perfiles de terminal.
 
 ## Chrome y Firefox
 
@@ -14,4 +14,4 @@ En Firefox abre `about:debugging#/runtime/this-firefox` y usa Cargar complemento
 
 Los temas no contienen JavaScript ni solicitan permisos. Ni la instalación ni el cambio de paleta de Plasma modifican los perfiles de los navegadores. Las aplicaciones Flatpak pueden requerir importar los archivos desde su propio entorno.
 
-Si ya habías instalado los recursos de la versión 0.1, los archivos idénticos se reutilizan. Si hay archivos diferentes o enlaces en el destino, el instalador se detiene antes de compilar. Para retirar los recursos, cambia primero los temas en las aplicaciones y elimina solo los archivos de Beryllium.
+Si ya habías instalado los recursos de la versión 0.1, los archivos idénticos se reutilizan. Si hay archivos diferentes o enlaces en el destino, el instalador se detiene antes de compilar. Para retirar los recursos, cambia primero los temas en las aplicaciones y elimina solo los archivos de BeNext.

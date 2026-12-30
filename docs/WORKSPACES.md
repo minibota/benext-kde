@@ -1,4 +1,4 @@
-# Beryllium Workspaces
+# BeNext Workspaces
 
 El extremo izquierdo del panel superior muestra los escritorios virtuales de KWin en su orden actual. La pestaña amarilla indica el escritorio activo. Puedes cambiar de escritorio con un clic o con el teclado al enfocar una pestaña. Los atajos de KWin siguen funcionando. El widget no modifica la distribución de ventanas.
 

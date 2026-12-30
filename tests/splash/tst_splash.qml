@@ -8,7 +8,7 @@ Item {
 
     Loader { id: loader; anchors.fill: parent }
     TestCase {
-        name: "BerylliumSplash"
+        name: "BeNextSplash"
         when: windowShown
         function test_stages_data() {
             return [{tag: "Light", night: false}, {tag: "Dark", night: true}]
@@ -18,6 +18,7 @@ Item {
                 + data.tag.toLowerCase() + "/contents/splash/Splash.qml"
             tryCompare(loader, "status", Loader.Ready)
             const page = loader.item
+            compare(findChild(page, "brandLabel").text, "BeNext")
             compare(page.night, data.night)
             compare(page.stage, 0)
             tryCompare(page.children[0], "status", Image.Ready)

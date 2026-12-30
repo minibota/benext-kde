@@ -165,7 +165,7 @@ def report(data: Path) -> None:
         hint = _suggest(key, entry, lookup)
         suggestion = f" → sugerencia «{hint}»" if hint else ""
         pending.append(f"  • {label or 'Aplicación sin nombre'} — {reason}{suggestion}")
-    print(f"Beryllium Light y Dark · {covered + len(pending)} lanzadores visibles para KDE")
+    print(f"BeNext Light y Dark · {covered + len(pending)} lanzadores visibles para KDE")
     print(f"Con nombre de icono incluido {covered} · Por revisar {len(pending)}")
     for line in sorted(pending, key=str.casefold):
         print(line)

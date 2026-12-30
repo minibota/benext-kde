@@ -86,9 +86,9 @@ VARIANTS = {
 }
 
 INDEX = """[Icon Theme]
-Name=Beryllium {name}
-Comment=Beryllium applications, actions, files, devices, folders and status icons
-Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados de Beryllium
+Name=BeNext {name}
+Comment=BeNext applications, actions, files, devices, folders and status icons
+Comment[es]=Aplicaciones, acciones, archivos, dispositivos, carpetas y estados de BeNext
 Inherits={inherits}
 FollowsColorScheme=true
 Example=folder-documents

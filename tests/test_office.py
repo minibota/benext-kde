@@ -7,6 +7,8 @@ import unittest
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from beryllium import office as registrar
+
 ROOT = Path(__file__).resolve().parents[1]
 OFFICE = ROOT / "office"
 GEN = runpy.run_path(str(ROOT / "tools/office/generate.py"))
@@ -24,6 +26,7 @@ class OfficeAssets(unittest.TestCase):
     def test_oxt_configuration(self):
         self.assertIsNone(self.oxt.testzip())
         info = ET.fromstring(self.oxt.read("description.xml"))
+        self.assertEqual(info.find("{*}version").get("value"), registrar.VERSION)
         self.assertEqual(info.find("{*}identifier").get("value"), "org.minibota.beryllium.office")
         manifest = ET.fromstring(self.oxt.read("META-INF/manifest.xml"))
         self.assertEqual({e.get(MANIFEST + "full-path") for e in manifest}, {"paths.xcu", "colors.xcu"})
@@ -35,7 +38,7 @@ class OfficeAssets(unittest.TestCase):
         data = self.oxt.read("colors.xcu")
         self.assertEqual(data, GEN["appearance"]().encode())
         schemes = ET.fromstring(data)
-        self.assertEqual([s.get(OR + "name") for s in schemes[0][0]], ["Beryllium Light", "Beryllium Dark"])
+        self.assertEqual([s.get(OR + "name") for s in schemes[0][0]], ["BeNext Light", "BeNext Dark"])
         self.assertNotIn(b"CurrentColorScheme", data)
         self.assertNotIn(b"DocColor", data)
         for scheme in schemes[0][0]:

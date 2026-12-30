@@ -1,9 +1,9 @@
-# Complementos de Beryllium
+# Complementos de BeNext
 
 Los dos widgets de la [distribución de Plasma](PANELS.md) pueden añadirse y retirarse desde el modo de edición. Tras instalarlos, busca sus nombres en **Añadir elementos gráficos**.
 
-- [Beryllium Workspaces](WORKSPACES.md) permite cambiar de escritorio virtual, crear otro y ver qué escritorio requiere atención.
-- [Beryllium Pulse](PULSE.md) muestra el uso de los recursos y avisa cuando queda poco espacio en disco.
+- [BeNext Workspaces](WORKSPACES.md) permite cambiar de escritorio virtual, crear otro y ver qué escritorio requiere atención.
+- [BeNext Pulse](PULSE.md) muestra el uso de los recursos y avisa cuando queda poco espacio en disco.
 
 Los ejemplos gráficos usan escritorios genéricos. Para compartir una captura, usa una sesión de prueba y revisa los nombres de los escritorios, las etiquetas de los discos, las ventanas y las notificaciones visibles.
 

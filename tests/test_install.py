@@ -82,7 +82,7 @@ class InstallerTest(unittest.TestCase):
             install.main()
         self.assertFalse(self.data.exists())
         registered = """Identifier: org.minibota.beryllium.office
-  Version: 0.7.0
+  Version: 0.8.1
   is registered: yes
   Media-Type: application/vnd.sun.star.package-bundle
 """

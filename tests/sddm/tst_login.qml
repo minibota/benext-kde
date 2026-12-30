@@ -48,11 +48,12 @@ Item {
         source: "../../sddm/Beryllium/Main.qml"
     }
     TestCase {
-        name: "Beryllium"
+        name: "BeNextLogin"
         when: windowShown
         function test_login() {
             compare(loader.status, Loader.Ready)
             const page = loader.item
+            compare(findChild(page, "brandLabel").text, "BeNext")
             const account = findChild(page, "account")
             const password = findChild(page, "password")
             const submit = findChild(page, "loginButton")

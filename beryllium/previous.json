@@ -1,9 +1,40 @@
 {
+  "beryllium/chrome/Dark/manifest.json": [
+    "c91200fde98bc9038e222012d92d2b530c35d3f1ee889ee06ec7a9747af66598"
+  ],
+  "beryllium/chrome/Light/manifest.json": [
+    "c095ef4a7d03016eff417a8f8d87ef4160d3b9158203501c31413004397fefd5"
+  ],
+  "beryllium/firefox/Dark-unsigned.zip": [
+    "85135953815e476982c08cc8eb45b7aefe0d9b148fdc5e0999b3538f3242ae49"
+  ],
+  "beryllium/firefox/Dark/manifest.json": [
+    "0de2f11e0394c230a04de64dafab4545b7174a6884a62932181c3bcb12c7fd7e"
+  ],
+  "beryllium/firefox/Light-unsigned.zip": [
+    "d78928ad3938c20d989931556ab272af8af9273b9cf9b2572b1def5ed7a29137"
+  ],
+  "beryllium/firefox/Light/manifest.json": [
+    "59944b152916ec54d172c644eadc037a35b3dd5ee6b71e47888b93ce623126cf"
+  ],
+  "beryllium/office/BerylliumIcons.oxt": [
+    "2ff71732cf834a3964da2de2f1297515ea8c8073b52976622b0c45c38713d044"
+  ],
+  "beryllium/office/README.md": [
+    "43231688f4aec58510d222da15f4747bde45e440f4071916468e7c109845a736"
+  ],
+  "color-schemes/BerylliumDark.colors": [
+    "9c576f3491836abec6d912559b4f1f98fac7c9994dc42729e57af35a9fbd2c7e"
+  ],
+  "color-schemes/BerylliumLight.colors": [
+    "1caa41cb498ca8b48578bbdb804b92ff8a65df932fc13f5d984e5ea9d3754e8f"
+  ],
   "icons/Beryllium/index.theme": [
     "c9791a7fbc1f53714765dd6e5eabfb55256addac2c47ecce079a5ce888d8cf47",
     "5a7ee27cd0258f5322296d1e97cbb43d31f6861d794df1ae43c712e4b70fad17",
     "6f839e4a49decd5373eccb711eeacd8dfa2aec50856102f382d0f43b4093fd20",
-    "163b66ea6653d3ee1ddc33a03fb073064a50698bf2c6b5f634a75eed106575ed"
+    "163b66ea6653d3ee1ddc33a03fb073064a50698bf2c6b5f634a75eed106575ed",
+    "2754a510e97d503fcc4782235102571c4128c5637e52be029433296533816100"
   ],
   "icons/Beryllium/mimetypes/compact/application-vnd.oasis.opendocument.database.svg": [
     "a0e7a2fa2762460a9b6593e4f192006ff8d878e072c23befd18c0b73045af4b8"
@@ -299,11 +330,15 @@
   "icons/Beryllium/status/symbolic/start-here.svg": [
     "3793ee4eee7b2b3a3b58e946aba5e5ee15d0a875f2c0dae154897d5a6ecacb1a"
   ],
+  "icons/BerylliumCursors/index.theme": [
+    "61bae7a4e53846148fd11fd594b1490f1d47d349218d6fe71aebf372947b9219"
+  ],
   "icons/BerylliumDark/index.theme": [
     "7126907e6e2b65234dbbae2ddb27a090b1ba3129e1f679b692cc60b2a2cb9347",
     "bc40c2298cc0a74b006784bcf00698e3166c27f598468f43c7f1af763ff10238",
     "620b3bf7d6af87057e1c7275e26b5850910748534d84ba9e03dda030175e4856",
-    "0a22244eaa8edd1a4e0269b7fbf7cfa64a49f0171d9fa687a209d9f12a9a9126"
+    "0a22244eaa8edd1a4e0269b7fbf7cfa64a49f0171d9fa687a209d9f12a9a9126",
+    "240349fd13ce991ee57b0775eaa4d2d1cfc810823d97ffbf04b65735a91c1704"
   ],
   "icons/BerylliumDark/mimetypes/compact/application-vnd.oasis.opendocument.database.svg": [
     "09c0b3a9b060491ca8c2caef03e602d7fb96cebd3ec387bfeacfa8c172327d16"
@@ -599,11 +634,18 @@
   "icons/BerylliumDark/status/symbolic/start-here.svg": [
     "fb6e8a677e90d6dcf0ea69d8515697d02780ecbcf30c7ce6084d46a75900837e"
   ],
+  "konsole/BerylliumDark.colorscheme": [
+    "825c2a429b2f299a4421a3ef2bb47f90931548f79d96026d8760999cb3289df4"
+  ],
+  "konsole/BerylliumLight.colorscheme": [
+    "d6324d980946aa00e424a0b09351351abf9a788daa2763bba5d590afd389a50b"
+  ],
   "plasma/desktoptheme/BerylliumDark/dialogs/background.svg": [
     "c12e6b3d43de24c92ff54b95cb0985c7a534526d4045aeb6fac97ea36093fccf"
   ],
   "plasma/desktoptheme/BerylliumDark/metadata.json": [
-    "5c3876e051182f6d1a6c27e4dd7f0c02916072e0bc8b885eee751344a2c40e85"
+    "5c3876e051182f6d1a6c27e4dd7f0c02916072e0bc8b885eee751344a2c40e85",
+    "ba826136bf1aae356f015e65cf7f757f45cf6efa2241a5236fb24f54aeb59155"
   ],
   "plasma/desktoptheme/BerylliumDark/widgets/tooltip.svg": [
     "c12e6b3d43de24c92ff54b95cb0985c7a534526d4045aeb6fac97ea36093fccf"
@@ -612,16 +654,19 @@
     "f7606e6b43497e90a75f726783603329a71e2b93b4208e7e03c9ecd871655b90"
   ],
   "plasma/desktoptheme/BerylliumLight/metadata.json": [
-    "15f81185125e0fae3d765508faeb50496483553c04814b0ee7ae801056ed10ab"
+    "15f81185125e0fae3d765508faeb50496483553c04814b0ee7ae801056ed10ab",
+    "8cae5f7fe4359b234a67041e0f614a5de900fc02a01c8fa078e68e87687c6fc9"
   ],
   "plasma/desktoptheme/BerylliumLight/widgets/tooltip.svg": [
     "f7606e6b43497e90a75f726783603329a71e2b93b4208e7e03c9ecd871655b90"
   ],
   "plasma/layout-templates/org.minibota.beryllium.panel/contents/layout.js": [
-    "ac0e0fe23ea75b4e70dce4e8808b6c63abcfdb0ba25ab03990e512ca9b3784ea"
+    "ac0e0fe23ea75b4e70dce4e8808b6c63abcfdb0ba25ab03990e512ca9b3784ea",
+    "e3402fa63bfdbd49c0de640f340a1079fcca42738fa3c22e5c8b6ba5fd0542aa"
   ],
   "plasma/layout-templates/org.minibota.beryllium.panel/metadata.json": [
-    "bb8723576c87fb8d6bb0f6eeb94321def67d82d193c8fcebb182b711849bfba6"
+    "bb8723576c87fb8d6bb0f6eeb94321def67d82d193c8fcebb182b711849bfba6",
+    "ef6c57ff6de585f28b7575816e085d8bbf69787685d2e7ee0c84296e98c7acc5"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/contents/defaults": [
     "e666b338c9842dd61f2844b62c7b6d0af37d390ef95b270aee0e7b213a0bc5a0"
@@ -640,12 +685,19 @@
     "ec9612eebcc398b1fb152940bb98b592745a577e4f7377b7d697375ad312c86a",
     "76b1154cdccfb4a6d457354c17b25def7ade8079abeb6395ead93d5f05f908a0"
   ],
+  "plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/splash.png": [
+    "de7f9c51908b620910d825ba7da21058313871f54cbfd80f8b5f41712219aac7"
+  ],
+  "plasma/look-and-feel/org.minibota.beryllium.dark/contents/splash/Splash.qml": [
+    "b32cfd99a9f8195421fe15d9069cc47526345a146467d7433cddfcdb10dbf930"
+  ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/metadata.json": [
     "548a35990f027980d087eef3d7e87dbbdb0c9951bd47b0f55981d27bb4f9824c",
     "1347956c371aa9fd6a7aff9ca24f0516ee7ca328ae82733947fdf1ed445842fa",
     "b781ef8f71567cf5271b299f47d9b1761758c4d6b8adcc7946c729fae5fbd406",
     "0eb81b7eccfdeaa4a8758210afd45a03818b220d85a6b29742c17bed9af1c49b",
-    "91784e4c985a07e5b182276ddab52489e9d72b1be61a73c2487e408b4667c651"
+    "91784e4c985a07e5b182276ddab52489e9d72b1be61a73c2487e408b4667c651",
+    "3a9c576f9f1a19f5e4947b9c6960b293d03710402edeb12bd389b472f333744d"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/contents/defaults": [
     "ff208085c0f12a7d014870b241a0f4ee5f81c25aab6e0697f421e2b2456b988e"
@@ -664,11 +716,33 @@
     "d2b900bb996c2642da20bd545e61bef27a632c31af89437450bb00b167a0fb9b",
     "abdb54fccc5e080d20e0dab50eb7a031d31d67c5eb3b696df5c2ecd7b0e5dd90"
   ],
+  "plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/splash.png": [
+    "b21d11fc19426e7e10ccf6d787516c3518ce78d013df8de2a88d1d1b7c5ab0a9"
+  ],
+  "plasma/look-and-feel/org.minibota.beryllium.light/contents/splash/Splash.qml": [
+    "2e659c187e01b3c6923c286842de9819c7c0db7d19404642b9954c043fa09284"
+  ],
   "plasma/look-and-feel/org.minibota.beryllium.light/metadata.json": [
     "75b4c0605ed253804edaa03542162a4919e51ce5ef96f9362f85bef7031ce1f3",
     "652b8578e9b74dea9b3a9c38b4c6b180cf1f0aa69e143da946e2d929f0f249d1",
     "435e8ed517859be1e6da546a31d0e8a22e96246df7f781a7833c67e2090e9728",
     "48a28c80c15a1fb9a16f023d61ac4517dda97728b9133491570cfdda96ae5182",
-    "ad4f4d0e5e1884038c577d786e204cc0b5a0b6571efec9690761a433756481b4"
+    "ad4f4d0e5e1884038c577d786e204cc0b5a0b6571efec9690761a433756481b4",
+    "517d77471c48a33cdf96bbfc9bc55dd71a0b4e3f7f87d13d7758e52932b5ac43"
+  ],
+  "plasma/plasmoids/org.minibota.beryllium.pulse/contents/ui/main.qml": [
+    "11541494374de40ac57c306df6cd02f4f5206838e82d2a07bdac87de9710dde9"
+  ],
+  "plasma/plasmoids/org.minibota.beryllium.pulse/metadata.json": [
+    "4a7d6505ae9a3b89d179435497bc4187f27994366f67691c21e28cb38e7dc22f"
+  ],
+  "plasma/plasmoids/org.minibota.beryllium.workspaces/metadata.json": [
+    "4ee6c433f81f6f2623ab8f9e7261fc48c6014d9db5571107953a72c1e7bf51a5"
+  ],
+  "wallpapers/BerylliumDark/metadata.json": [
+    "bb07f470c4dac821f11513bacd0c71e14afa066fd3258ef92134bf9b570d4178"
+  ],
+  "wallpapers/BerylliumLight/metadata.json": [
+    "08f9ec1f7ba95859e79c03ad39f315ee72c84b2efead56e3e5c57b25dda2d9fc"
   ]
 }

@@ -1,9 +1,9 @@
 [SddmGreeterTheme]
-Name=Beryllium
+Name=BeNext
 Description=Compact Light and Dark login for Plasma 6
 Description[es]=Inicio de sesión compacto para Plasma 6 en tonos claros y oscuros
 Type=sddm-theme
-Version=0.3.0
+Version=0.8.1
 MainScript=Main.qml
 Screenshot=preview.png
 ConfigFile=theme.conf

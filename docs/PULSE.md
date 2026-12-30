@@ -1,4 +1,4 @@
-# Beryllium Pulse
+# BeNext Pulse
 
 Pulse ocupa el extremo derecho del [panel superior](PANELS.md). Un clic, Espacio o Intro abre el detalle. El color del fondo y el contraste siguen el tema de Plasma.
 
@@ -9,7 +9,7 @@ Pulse ocupa el extremo derecho del [panel superior](PANELS.md). Un clic, Espacio
 
 ## Instalación y sensores
 
-El [instalador de los paneles](PANELS.md#instalar) incluye el plasmoide. También puedes buscar «Beryllium Pulse» en **Añadir elementos gráficos** después de instalar el tema.
+El [instalador de los paneles](PANELS.md#instalar) incluye el plasmoide. También puedes buscar «BeNext Pulse» en **Añadir elementos gráficos** después de instalar el tema.
 
 Se requieren Plasma 6, Kirigami, el módulo QML `org.kde.ksysguard.sensors` y el servicio local `ksystemstats`. En Debian 13 los dos últimos paquetes son `qml6-module-org-kde-ksysguard` y `ksystemstats`.
 

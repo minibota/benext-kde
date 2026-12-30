@@ -122,7 +122,7 @@ void paintHalf(QPainter &p, bool dark)
     p.drawLine(margin+28, 38, margin+19, 47);
     p.drawRoundedRect(QRectF(margin+214, 34, 17, 17), 1.8, 1.8);
     p.setFont(font(19, QFont::Bold));
-    p.drawText(QRect(margin+32, 17, 182, 50), Qt::AlignCenter, dark ? "Beryllium Dark" : "Beryllium Light");
+    p.drawText(QRect(margin+32, 17, 182, 50), Qt::AlignCenter, dark ? "BeNext Dark" : "BeNext Light");
 
     auto heading = [&](int y, const QString &label, const QString &size) {
         p.setFont(font(16, QFont::DemiBold));

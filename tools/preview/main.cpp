@@ -344,7 +344,7 @@ void preferences(QPainter &desktop, const QSettings &scheme, bool dark)
         p.drawText(275,h-16,"Tema de iconos");
         p.setFont(font(14, true));
         p.setPen(ink);
-        p.drawText(402,h-16,dark ? "Beryllium Dark" : "Beryllium Light");
+        p.drawText(402,h-16,dark ? "BeNext Dark" : "BeNext Light");
     });
 }
 

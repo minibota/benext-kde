@@ -1,4 +1,4 @@
-# Beryllium KDE · 0.8.0
+# BeNext KDE · 0.8.1
 
 Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestaña amarilla. El azul identifica la selección y las carpetas. El rojo se reserva para tareas que reclaman atención. **Light es la variante inicial. El instalador incluye Light y Dark en la misma operación.**
 
@@ -10,7 +10,13 @@ Un escritorio de Plasma 6 inspirado en BeOS. La ventana activa lleva una pestañ
 
 Light y Dark comparten [una distribución de dos paneles](docs/PANELS.md). Arriba están los escritorios virtuales y el monitor de recursos. Abajo están las ventanas abiertas, la bandeja del sistema, el menú y el reloj. Las imágenes son composiciones de Qt 6 y Plasma con datos ficticios. El mosaico de ventanas es ilustrativo. KWin sigue controlando la posición de las ventanas.
 
-## Actualización desde 0.7.0
+## Actualización desde Beryllium
+
+BeNext KDE es el nuevo nombre de Beryllium KDE. La versión 0.8.1 conserva los identificadores, las rutas de los archivos y las copias de seguridad de las versiones anteriores. El estilo de aplicaciones de Qt y algunos selectores que muestran nombres de archivo pueden seguir indicando `Beryllium`. En Plasma busca **BeNext Light** o **BeNext Dark**.
+
+Si ya usabas 0.8.0, ejecuta `python3 install.py Light --apply --replace-plugins` para actualizar la apariencia sin cambiar tus paneles. Cierra la sesión y vuelve a entrar para que se recarguen los widgets. El instalador conserva los archivos de acceso de sistema anteriores si difieren de los nuevos. Actualiza el escritorio sin `--login` en ese caso.
+
+### Paneles de la versión 0.7.0
 
 Si activaste el panel de 0.7.0 con el instalador, ejecuta primero `python3 install.py --restore-layout` desde la carpeta nueva. Omite este paso si nunca activaste la plantilla anterior.
 
@@ -32,14 +38,14 @@ python3 install.py --dry-run --replace-plugins --apply --layout --office --login
 python3 install.py --replace-plugins --apply --layout --office --login auto
 ```
 
-El segundo comando activa Light, deja Dark disponible, actualiza los módulos nativos de Beryllium, aplica la distribución e intenta registrar la extensión de LibreOffice. Omite `--layout` para conservar tus paneles u omite `--office` para aplazar el registro de la extensión. En ambos casos se instalan los recursos.
+El segundo comando activa Light, deja Dark disponible, actualiza los módulos nativos de BeNext, aplica la distribución e intenta registrar la extensión de LibreOffice. Omite `--layout` para conservar tus paneles u omite `--office` para aplazar el registro de la extensión. En ambos casos se instalan los recursos.
 
 ## Instalar en Fedora KDE
 
 Para una instalación convencional con RPM, Plasma 6.3 o posterior y KDecoration3, prepara la compilación una vez. Los temas usan Breeze como base, Qt Quick Controls 6 para SDDM y las utilidades de Plasma para aplicar los cambios. La instalación de los módulos del sistema no está adaptada a sistemas con `/usr` de solo lectura.
 
 ```bash
-sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel
+sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel libksysguard ksystemstats glib2
 ```
 
 Desde la carpeta del proyecto en tu sesión de Plasma, como usuario normal, ejecuta
@@ -75,8 +81,8 @@ Los temas globales aparecen en Preferencias del sistema. Para poder revertir los
 
 `--login auto` identifica el gestor por el enlace `/etc/systemd/system/display-manager.service`. Si no puede identificarlo, omite esa parte. También puedes indicar `--login sddm`, `--login plasmalogin` o `--login both`. Ninguna opción instala ni cambia el servicio del gestor, la sesión predeterminada, el inicio automático o la configuración de autenticación.
 
-- **SDDM con Qt 6.** Elige Beryllium Light o Dark en el módulo de SDDM de Preferencias del sistema. El formulario incluye usuario, contraseña, aviso de bloqueo de mayúsculas, sesión, distribución de teclado y acciones de energía según las capacidades del equipo. Los recursos se instalan en `/usr/share/sddm/themes/BerylliumLight` y `BerylliumDark`. Prueba la interfaz con datos ficticios antes de seleccionarla. Si tu acceso requiere un flujo especial, por ejemplo varias preguntas de autenticación, conserva el formulario habitual hasta comprobar la compatibilidad.
-- **Plasma Login Manager.** Conserva el formulario de KDE. Busca la sección de inicio de sesión y elige una de las imágenes **Beryllium · Folds**. Se instalan en `/usr/share/wallpapers`. Consulta la [guía de Plasma Login](plasmalogin/README.md) para localizar las imágenes y los ejemplos de configuración.
+- **SDDM con Qt 6.** Elige BeNext Light o Dark en el módulo de SDDM de Preferencias del sistema. El formulario incluye usuario, contraseña, aviso de bloqueo de mayúsculas, sesión, distribución de teclado y acciones de energía según las capacidades del equipo. Los recursos se instalan en `/usr/share/sddm/themes/BerylliumLight` y `BerylliumDark`. Prueba la interfaz con datos ficticios antes de seleccionarla. Si tu acceso requiere un flujo especial, por ejemplo varias preguntas de autenticación, conserva el formulario habitual hasta comprobar la compatibilidad.
+- **Plasma Login Manager.** Conserva el formulario de KDE. Busca la sección de inicio de sesión y elige una de las imágenes **BeNext Light · Folds** o **BeNext Dark · Folds**. Se instalan en `/usr/share/wallpapers`. Consulta la [guía de Plasma Login](plasmalogin/README.md) para localizar las imágenes y los ejemplos de configuración.
 - **Pantalla de bloqueo.** Es una preferencia independiente. Puedes elegir el mismo fondo en la configuración de bloqueo. El instalador deja intactas la política de bloqueo y la interfaz de desbloqueo.
 
 Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar Light en una ventana con
@@ -85,7 +91,7 @@ Si el ejecutable de tu distribución se llama `sddm-greeter-qt6`, puedes probar 
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/BerylliumLight
 ```
 
-## Novedades de la versión 0.8.0
+## Distribución de escritorio
 
 ### Panel superior de 40 px
 
@@ -181,7 +187,7 @@ MaxTabWidth=380
 
 ## Actualizar y volver atrás
 
-Para actualizar los iconos desde 0.3.0, 0.4.0, 0.5.0 o 0.6.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas Beryllium, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
+Para actualizar los iconos desde 0.3.0, 0.4.0, 0.5.0 o 0.6.0, ejecuta `python3 install.py --icons-only` sin sudo. Esta opción mantiene los cursores, el estilo, el resto del escritorio y la variante activa. Si todavía no usas BeNext, elige el tema de iconos en Preferencias del sistema después de instalarlo. Cierra y vuelve a abrir las aplicaciones si los iconos no se actualizan de inmediato.
 
 Para actualizar el tema completo ejecuta el comando de instalación habitual. El instalador verifica los archivos antiguos con el catálogo de huellas de `beryllium/previous.json` y reemplaza los originales conocidos. Reutiliza los archivos idénticos y se detiene ante personalizaciones. El estilo Qt se actualiza en esta versión para incluir las mejoras de Dolphin. Si detecta un binario distinto, revisa la ruta indicada y usa `python3 install.py --replace-plugins --apply` para autorizar su sustitución. Los parámetros anteriores `--skip-decoration` y `--replace-decoration` se conservan por compatibilidad.
 

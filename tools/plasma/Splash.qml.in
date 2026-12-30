@@ -27,7 +27,8 @@ Rectangle {
             Text {
                 id: title
                 anchors.centerIn: parent
-                text: "Beryllium"
+                objectName: "brandLabel"
+                text: "BeNext"
                 color: "#171d25"
                 font.weight: Font.DemiBold
                 font.pixelSize: 17

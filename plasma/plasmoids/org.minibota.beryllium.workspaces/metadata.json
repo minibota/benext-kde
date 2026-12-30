@@ -2,12 +2,12 @@
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
     "Id": "org.minibota.beryllium.workspaces",
-    "Name": "Beryllium Workspaces",
+    "Name": "BeNext Workspaces",
     "Description": "Numbered virtual desktops with names and attention indicators",
     "Description[es]": "Escritorios virtuales con números, nombres y avisos de atención",
     "Icon": "user-desktop",
     "Category": "Windows and Tasks",
-    "Version": "0.8.0",
+    "Version": "0.8.1",
     "EnabledByDefault": true
   },
   "X-Plasma-API-Minimum-Version": "6.0"

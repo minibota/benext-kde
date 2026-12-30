@@ -18,13 +18,13 @@ DESCRIPTION = """<?xml version="1.0" encoding="UTF-8"?>
 <description xmlns="http://openoffice.org/extensions/description/2006"
              xmlns:lo="http://libreoffice.org/extensions/description/2011">
   <identifier value="org.minibota.beryllium.office"/>
-  <version value="0.7.0"/>
+  <version value="0.8.1"/>
   <dependencies>
     <lo:LibreOffice-minimal-version value="25.2" lo:name="LibreOffice 25.2"/>
   </dependencies>
   <display-name>
-    <name lang="en">Beryllium Light and Dark · Icons and colours</name>
-    <name lang="es">Beryllium Light y Dark · Iconos y colores</name>
+    <name lang="en">BeNext Light and Dark · Icons and colours</name>
+    <name lang="es">BeNext Light y Dark · Iconos y colores</name>
   </display-name>
 </description>
 """
@@ -94,7 +94,7 @@ def appearance():
             '  <node oor:name="ColorScheme">', '    <node oor:name="ColorSchemes">']
     for variant in VARIANTS:
         tokens = colors(variant)
-        rows.append(f'      <node oor:name="Beryllium {variant}" oor:op="replace">')
+        rows.append(f'      <node oor:name="BeNext {variant}" oor:op="replace">')
         for token, keys in UI_TOKENS.items():
             value = int(tokens[token][1:], 16)
             for key in keys.split():

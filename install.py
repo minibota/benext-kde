@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instala Beryllium en Plasma 6. Ejecutar como usuario normal, sin sudo."""
+"""Instala BeNext KDE en Plasma 6. Ejecutar como usuario normal, sin sudo."""
 import argparse
 import io
 import hashlib
@@ -282,7 +282,7 @@ def main():
     parser.add_argument("--restore", action="store_true", help="Restaurar la apariencia anterior")
     parser.add_argument("--apply", action="store_true", help="Activar la apariencia del escritorio y la decoración si se instala")
     parser.add_argument("--dry-run", action="store_true", help="Mostrar acciones sin compilar, copiar ni activar")
-    parser.add_argument("--layout", action="store_true", help="Activar la distribución Beryllium con escritorios y sensores arriba, tareas y bandeja abajo")
+    parser.add_argument("--layout", action="store_true", help="Activar la distribución BeNext con escritorios y sensores arriba, tareas y bandeja abajo")
     parser.add_argument("--restore-layout", action="store_true", help="Restaurar solo la distribución de paneles anterior")
     parser.add_argument("--office", action="store_true", help="Registrar la extensión de LibreOffice y copiar los recursos de OpenOffice")
     parser.add_argument("--keep-wallpaper", action="store_true", help="Conservar el fondo actual")
@@ -359,7 +359,7 @@ def main():
                 raise ValueError("Instala ambas variantes con python3 install.py antes de cambiar.")
             apply_theme(args.switch, False, args.dry_run, keep_wallpaper=args.keep_wallpaper)
             return
-        print("Variantes incluidas: Beryllium Light y Beryllium Dark")
+        print("Variantes incluidas: BeNext Light y BeNext Dark")
         pending = plan_assets(data)
         links = list(cursor_links(data))
         managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])

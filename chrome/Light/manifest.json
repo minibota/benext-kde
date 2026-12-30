@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Beryllium Light",
-  "version": "0.1.0",
+  "name": "BeNext Light",
+  "version": "0.8.1",
   "theme": {
     "colors": {
       "frame": [

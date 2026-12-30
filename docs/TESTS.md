@@ -75,3 +75,7 @@ En LibreOffice 25.2.3 se verificaron el registro con `unopkg`, las rutas de icon
 3. Reproduce audio, revisa el indicador y los controles de entrada y salida. Prueba una aplicación que solicite atención y comprueba si expone el contador de mensajes.
 4. Si usas SDDM, abre su modo de prueba con datos ficticios y confirma que se cargan la sesión y la distribución de teclado correctas. Comprueba el fondo en el gestor de acceso que uses.
 5. Ejecuta `python3 install.py --restore` y comprueba las preferencias y fondos de cada pantalla.
+
+## Cambio de nombre en 0.8.1
+
+Se comprobó la actualización desde 0.8.0 en un perfil temporal con `--skip-plugins` y una segunda instalación sin cambios. También se renderizaron de nuevo las vistas de inicio de sesión, carga, iconos y ofimática. El nombre visible es BeNext. Se conservaron las rutas del sistema y los identificadores de los temas para que Plasma pueda reconocer las preferencias existentes.

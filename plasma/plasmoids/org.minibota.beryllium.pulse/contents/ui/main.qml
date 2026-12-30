@@ -6,7 +6,7 @@ import "Pulse.js" as Pulse
 PlasmoidItem {
     id: applet
     preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Planar ? fullRepresentation : compactRepresentation
-    toolTipMainText: "Beryllium Pulse"
+    toolTipMainText: Plasmoid.title
     toolTipSubText: {
         const r = monitor.readings
         const v = Pulse.priority(r.volumes)

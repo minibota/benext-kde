@@ -15,7 +15,7 @@ def store(path, body):
     path.write_text(body, encoding="utf-8")
 
 
-def meta(folder, key, name, version="0.4.0", **more):
+def meta(folder, key, name, version="0.8.1", **more):
     content = {"KPlugin": {"Id": key, "Name": name, "Version": version}, **more}
     store(folder/"metadata.json", json.dumps(content, indent=2) + "\n")
 
@@ -62,7 +62,7 @@ def svg(parts, columns, rows):
 
 def build_style(mode):
     night = mode == "Dark"
-    label = f"Beryllium {mode}"
+    label = f"BeNext {mode}"
     ident = "Beryllium"+mode
     style = ROOT/"plasma/desktoptheme"/ident
     meta(style, ident, label, **{"X-Plasma-API": "5.0"})
@@ -117,13 +117,13 @@ enabled=false
 def build(mode):
     build_style(mode)
     night = mode == "Dark"
-    label = f"Beryllium {mode}"
+    label = f"BeNext {mode}"
     ident = "Beryllium"+mode
     key = "org.minibota.beryllium."+mode.lower()
     wall = ROOT/"wallpapers"/ident
-    meta(wall, ident, label + " · Folds", version="0.3.0", KPackageStructure="Wallpaper/Images")
+    meta(wall, ident, label + " · Folds", version="0.8.1", KPackageStructure="Wallpaper/Images")
     package = ROOT/"plasma/look-and-feel"/key
-    meta(package,key,label,version="0.8.0",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
+    meta(package,key,label,version="0.8.1",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
     content=package/"contents"
     store(content/"layouts/org.kde.plasma.desktop-layout.js", (HERE/"desktop-layout.js").read_text())
     store(content/"defaults",f"""[kdeglobals][KDE]

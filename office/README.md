@@ -1,15 +1,15 @@
-# Beryllium en LibreOffice y Apache OpenOffice
+# BeNext en LibreOffice y Apache OpenOffice
 
 El instalador con `--office` copia los recursos a `$XDG_DATA_HOME/beryllium/office/` (normalmente `~/.local/share/beryllium/office/`) e intenta registrar la extensión para el usuario actual de LibreOffice. Cierra la suite antes de instalar. También puedes utilizar directamente los archivos de esta carpeta.
 
 ## LibreOffice 25.2 o posterior
 
 1. Si no usaste `--office` o el instalador no confirmó el registro, abre `BerylliumIcons.oxt` desde el gestor de extensiones. Reinicia LibreOffice.
-2. En **Herramientas → Opciones → LibreOffice → Apariencia**, activa **Activar temas de la aplicación** si aparece. Elige **Beryllium Light** o **Beryllium Dark**. La extensión deja intactos el tema activo, el color del papel y los estilos de los documentos.
+2. En **Herramientas → Opciones → LibreOffice → Apariencia**, activa **Activar temas de la aplicación** si aparece. Elige **BeNext Light** o **BeNext Dark**. La extensión deja intactos el tema activo, el color del papel y los estilos de los documentos.
 3. Busca **Tema de iconos** en las opciones de LibreOffice y selecciona la misma variante. En 25.2 aparece en **Ver** y en otras versiones puede estar en **Apariencia**. Si los controles nativos de tu plataforma conservan otro fondo, escoge los iconos que contrasten con ese fondo. El nombre puede aparecer con guion bajo según la versión.
 4. Abre el selector de color del texto o de relleno. Las paletas **BerylliumLight** y **BerylliumDark** tienen 40 muestras cada una. Las diez primeras proceden de cada variante. Las otras treinta son comunes para compartir documentos.
 
-La extensión incluye 148 grupos de iconos para 257 nombres de órdenes UNO, incluidos los alias, con tamaños de 16, 24 y 32 píxeles. Cubre operaciones frecuentes de Writer, Calc e Impress. Las órdenes sin icono propio quedan a cargo de LibreOffice. Al alternar la apariencia de Plasma, comprueba los dos selectores de LibreOffice. Para desinstalar, vuelve a los valores automáticos y elimina Beryllium en el gestor de extensiones.
+La extensión incluye 148 grupos de iconos para 257 nombres de órdenes UNO, incluidos los alias, con tamaños de 16, 24 y 32 píxeles. Cubre operaciones frecuentes de Writer, Calc e Impress. Las órdenes sin icono propio quedan a cargo de LibreOffice. Al alternar la apariencia de Plasma, comprueba los dos selectores de LibreOffice. Para desinstalar, vuelve a los valores automáticos y elimina BeNext en el gestor de extensiones.
 
 ## Apache OpenOffice 4
 

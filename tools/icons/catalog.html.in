@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>Beryllium · Catálogo de iconos</title>
+<title>BeNext · Catálogo de iconos</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--text:#202630;--sub:#4c5c71;--paper:#f8f9fc;--chrome:#e7edf5;--border:#b2becd;--rule:#d8e0ec;--blue:#125aac;--hover:#dfecff;--edge:#374960;--sky:#3198f4;--sea:#063f8b}
@@ -67,7 +67,7 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 @media (max-width:730px){.controls{width:100%;gap:8px}.pair button{min-width:0;font-size:13px;padding:7px 7px}header{padding:12px;gap:10px}nav{padding:6px 10px;gap:0 12px}nav button{padding:8px 0 6px;font-size:13px}nav small{display:none}#grid{grid-template-columns:repeat(auto-fill,minmax(99px,1fr));padding:6px;gap:0}.tile{font-size:12px}.summary{padding:12px}footer{gap:4px}.sample figure{padding-inline:6px}h1{font-size:14px}}
 </style>
 <main>
-<h1><i></i>Beryllium · Iconos<i></i></h1>
+<h1><i></i>BeNext · Iconos<i></i></h1>
 <div class="window">
 <header>
 <label class="search">
@@ -84,7 +84,7 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 <div class="summary"><span id="count" role="status"></span><span>Selecciona un icono para comparar sus variantes y consultar sus alias.</span></div>
 <div id="grid"></div>
 <div id="empty" hidden>No hay coincidencias. Prueba otro nombre o formato.</div>
-<footer><span id="total"></span><span>Plasma 6 · Beryllium 0.8.0</span></footer>
+<footer><span id="total"></span><span>Plasma 6 · BeNext 0.8.1</span></footer>
 </div>
 </main>
 <dialog aria-labelledby="selected">

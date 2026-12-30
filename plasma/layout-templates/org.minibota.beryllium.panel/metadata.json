@@ -2,13 +2,13 @@
   "KPackageStructure": "Plasma/LayoutTemplate",
   "KPlugin": {
     "Id": "org.minibota.beryllium.panel",
-    "Name": "Beryllium Panels",
-    "Name[es]": "Paneles de Beryllium",
+    "Name": "BeNext Panels",
+    "Name[es]": "Paneles de BeNext",
     "Description": "Workspaces and Pulse above, tasks and the system tray below",
     "Description[es]": "Escritorios y Pulse arriba, tareas y bandeja del sistema abajo",
     "EnabledByDefault": true,
     "Icon": "start-here-kde",
-    "Version": "0.8.0"
+    "Version": "0.8.1"
   },
   "X-Plasma-ContainmentCategories": [
     "panel"
