@@ -18,7 +18,7 @@ DESCRIPTION = """<?xml version="1.0" encoding="UTF-8"?>
 <description xmlns="http://openoffice.org/extensions/description/2006"
              xmlns:lo="http://libreoffice.org/extensions/description/2011">
   <identifier value="org.minibota.beryllium.office"/>
-  <version value="0.8.2"/>
+  <version value="0.8.3"/>
   <dependencies>
     <lo:LibreOffice-minimal-version value="25.2" lo:name="LibreOffice 25.2"/>
   </dependencies>

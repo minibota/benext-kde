@@ -11,8 +11,8 @@ from beryllium import office_profile as profile
 from beryllium.office import detect as detect_real
 
 
-REGISTERED = """Identifier: org.minibota.beryllium.office
-  Version: 0.8.2
+REGISTERED = f"""Identifier: org.minibota.beryllium.office
+  Version: {office.VERSION}
   is registered: yes
   Media-Type: application/vnd.sun.star.package-bundle
 """
@@ -116,13 +116,22 @@ class Activation(unittest.TestCase):
         self.assertFalse(self.path.exists())
         self.assertFalse(self.backup.exists())
 
-    def test_disabled_extension_and_newer_version(self):
-        self.run.return_value = REGISTERED.replace("yes", "no")
-        with self.assertRaisesRegex(ValueError, "disabled"):
-            office.register(self.oxt, self.state, "Dark")
-        self.run.return_value = REGISTERED.replace("0.8.2", "1.2.0")
+    def test_upgrade_an_enabled_extension(self):
+        self.run.side_effect = [REGISTERED.replace(office.VERSION, "0.8.2"), "", REGISTERED]
         office.register(self.oxt, self.state, "Light")
-        self.assertEqual(self.run.call_count, 2)
+        self.assertEqual(self.run.call_args_list[1].args,
+                         ("unopkg", "add", "--suppress-license", "--force", str(self.oxt)))
+        self.assertEqual(self.run.call_count, 3)
+
+    def test_disabled_extension_and_newer_version(self):
+        for version in ("0.8.2", office.VERSION):
+            self.run.return_value = REGISTERED.replace("yes", "no").replace(office.VERSION, version)
+            with self.assertRaisesRegex(ValueError, "disabled"):
+                office.register(self.oxt, self.state, "Dark")
+        self.run.return_value = REGISTERED.replace(office.VERSION, "99.0.0")
+        office.register(self.oxt, self.state, "Light")
+        self.assertEqual(self.run.call_count, 3)
+        self.assertTrue(all(call.args == ("unopkg", "list") for call in self.run.call_args_list))
 
     def test_tampered_backup_never_controls_profile_path(self):
         office.register(self.oxt, self.state, "Dark")

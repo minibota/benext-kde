@@ -38,7 +38,16 @@ If Plasma editing is locked, required widgets are missing or a layout fails the 
 
 ## Task labels and clock
 
-Run `python3 install.py --refresh-ui --dry-run` to preview a focused update, then `python3 install.py --refresh-ui` to apply it. Install Noto Sans first. This operation keeps the panel layout, task manager, launchers, date and time format intact.
+![Task labels, window states and clock in Light and Dark](panels-preview.png)
+
+Install [Noto Sans](INSTALL.md#optional-fonts) first. Run the following commands from the download folder in your Plasma session. This update keeps the panel layout, task manager, launchers, date and time format intact.
+
+```sh
+python3 BeNext.pyz --refresh-ui --dry-run
+python3 BeNext.pyz --refresh-ui
+```
+
+In a source checkout, replace `BeNext.pyz` with `install.py`. Sign out and back in if Plasma still shows the previous font.
 
 The standard Task Manager inherits the Plasma Shell font. The update sets it to Noto Sans Semibold 11 pt in `plasmashellrc`. This weight applies to all task labels and other widgets that inherit the shell font. Application fonts stay unchanged.
 
@@ -46,7 +55,7 @@ New bottom panels and the first UI update use **Noto Sans Condensed Medium** for
 
 To adjust only the clock, right-click it and open **Configure Digital Clock → Appearance → Text display → Manual → Choose Style…**. Subsequent UI updates preserve manual adjustments, except for the previous BeNext 13 pt Semibold preset, which they upgrade automatically.
 
-The first update saves the shell and clock settings in `$XDG_STATE_HOME/beryllium/panel-fonts.json`. Run `python3 install.py --restore-panel-fonts` to undo these font changes. The update also refreshes window controls in installed BeNext icon themes. Quit and reopen GTK applications to pick up the icons. The font restore leaves the updated icons in place.
+The first update saves the shell and clock settings in `$XDG_STATE_HOME/beryllium/panel-fonts.json`. Run `python3 BeNext.pyz --restore-panel-fonts` to undo these font changes. The update also refreshes window controls in installed BeNext icon themes. Quit and reopen GTK applications to pick up the icons. The font restore leaves the updated icons in place.
 
 ## Restore the layout
 

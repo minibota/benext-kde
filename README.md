@@ -6,7 +6,7 @@
 
   <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest BeNext.pyz installer for Fedora KDE"></a></p>
 
-  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 0.8.2" src="https://img.shields.io/badge/BeNext-0.8.2-ffcd36?labelColor=263444"></a>
+  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 0.8.3" src="https://img.shields.io/badge/BeNext-0.8.3-ffcd36?labelColor=263444"></a>
   <a href="#install-on-fedora-kde"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
   <a href="#the-icon-collection"><img alt="945 icon designs" src="https://img.shields.io/badge/icon_designs-945-ffcd36?labelColor=263444"></a>
@@ -15,7 +15,7 @@
   <a href="LICENSE.md#software-and-configuration"><img alt="Code and configuration licensed under GPL v3 or later" src="https://img.shields.io/badge/code-GPLv3%2B-1769bc?labelColor=263444"></a>
   <a href="LICENSE.md#artwork-and-documentation"><img alt="Artwork and documentation licensed under CC BY-SA 4.0" src="https://img.shields.io/badge/art%20%26%20docs-CC%20BY--SA%204.0-ffcd36?labelColor=263444"></a>
 
-  <p><a href="#install-on-fedora-kde">Install</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
+  <p><a href="#install-on-fedora-kde">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
 </div>
 
 <picture>
@@ -37,25 +37,41 @@ The [previews](tools/preview/README.md) are rendered with Qt and Plasma componen
 
 ## Install on Fedora KDE
 
-Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and open Konsole in the download folder. Preview the changes, then run the installer as your regular user.
+Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and [verify the download](tools/release/README.md#verify-the-download). Close LibreOffice and open Konsole in the download folder. Preview the changes, then run the installer as your regular user.
 
 ```sh
 python3 BeNext.pyz --dry-run
 python3 BeNext.pyz
 ```
 
-The installer builds the window decoration and Qt widget style, installs both variants, activates **Light** with Noto fonts and sets up the panels. It asks for `sudo` to install missing packages and native plugins. Sign out and back in to reload Plasma. You can [verify the download](tools/release/README.md#verify-the-download) before running it.
+The installer builds the window decoration and Qt widget style, installs both variants, activates **Light** with Noto fonts and sets up the panels. It asks for `sudo` to install missing packages and native plugins. Sign out and back in to reload Plasma.
+
+The launcher also matches [LibreOffice 25.2 or later](office/README.md) to the selected variant when available. [Login screen assets](docs/INSTALL.md#login-screen) are optional and require a separate installation.
 
 The standalone installer targets Fedora KDE with DNF, a writable `/usr` and Plasma 6.3 or later. For a user-only installation, a custom selection of components or a different distribution, see [installing from source](docs/INSTALL.md).
 
+## Update an existing installation
+
+Download the latest installer and run the commands you need. These updates keep your current panel layout and leave the native plugins in place.
+
+| What to update | Command |
+| --- | --- |
+| GTK window buttons, Plasma task labels and bottom clock | `python3 BeNext.pyz --refresh-ui` |
+| Plasma styles, widgets and launcher defaults | `python3 BeNext.pyz --refresh-panels` |
+| LibreOffice colors and icons, with LibreOffice closed | `python3 BeNext.pyz --office` |
+
+Reopen Firefox and other GTK applications to refresh the icons. Sign out and back in to reload Plasma. For a full rebuild, follow the [source upgrade guide](docs/INSTALL.md#upgrading).
+
 ## Panels
+
+![Light and Dark task buttons, notification badge, audio indicator and clock](docs/panels-preview.png)
 
 | Panel | What it shows |
 | --- | --- |
 | Top | [Workspaces](docs/WORKSPACES.md) shows named or numbered virtual desktops. [Pulse](docs/PULSE.md) tracks CPU, memory and disk space. Open it for temperature and storage activity. |
 | Bottom | Kickoff, open windows, the system tray and a clock. Unread counts and audio controls depend on the application and task manager. |
 
-The [layout guide](docs/PANELS.md) explains how Plasma handles existing panels and how to place widgets manually.
+The [layout guide](docs/PANELS.md) covers existing panels, manual widget placement and the optional [task label and clock fonts](docs/PANELS.md#task-labels-and-clock).
 
 ## The icon collection
 
@@ -73,13 +89,13 @@ Run these commands from the folder containing the installer.
 | --- | --- |
 | Switch to Dark | `python3 BeNext.pyz --switch Dark` |
 | Return to Light | `python3 BeNext.pyz --switch Light` |
-| Restore the previous fonts | `python3 BeNext.pyz --restore-fonts` |
+| Restore the previous desktop fonts | `python3 BeNext.pyz --restore-fonts` |
+| Restore the previous Plasma and clock fonts | `python3 BeNext.pyz --restore-panel-fonts` |
+| Restore the previous LibreOffice appearance | `python3 BeNext.pyz --restore-office` |
 | Undo the panel setup | `python3 BeNext.pyz --restore-panels` |
 | Restore saved desktop settings | `python3 BeNext.pyz --restore` |
 
-For builds with `--office` and `--login` in `--help`, see [LibreOffice setup](office/README.md) and [login screen settings](docs/INSTALL.md#login-screen). Close LibreOffice before installing or switching themes so its colors and icons can follow BeNext.
-
-Restoring [saved settings](docs/INSTALL.md#restore-previous-settings) keeps the installed themes available.
+Close LibreOffice before switching variants or restoring its settings. Restoring [saved settings](docs/INSTALL.md#restore-previous-settings) keeps the installed themes and LibreOffice extension available.
 
 ## Make it yours
 

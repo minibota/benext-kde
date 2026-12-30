@@ -6,7 +6,7 @@
     "Description": "Workspaces and Pulse above, tasks and the system tray below",
     "EnabledByDefault": true,
     "Icon": "benext-launcher",
-    "Version": "0.8.2"
+    "Version": "0.8.3"
   },
   "X-Plasma-ContainmentCategories": [
     "panel"

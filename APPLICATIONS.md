@@ -1,6 +1,6 @@
 # BeNext KDE application guide
 
-The [full installer](docs/INSTALL.md) copies Light and Dark together. Paths below are relative to `$XDG_DATA_HOME`, usually `~/.local/share`. Switch the desktop with `python3 install.py --switch Dark` or `python3 install.py --switch Light`. Choose the appearance of each browser and Konsole profile separately.
+The [full installer](docs/INSTALL.md) copies Light and Dark together. Paths below are relative to `$XDG_DATA_HOME`, usually `~/.local/share`. Switch the desktop with `python3 BeNext.pyz --switch Dark` or `python3 BeNext.pyz --switch Light`. For a source checkout, replace `BeNext.pyz` with `install.py`. Choose the appearance of each browser and Konsole profile separately.
 
 ## Window decoration
 
@@ -45,6 +45,8 @@ Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked
 
 ## Firefox
 
+Firefox can draw its own title bar using GTK window buttons. To update the [minimize, maximize, restore and close icons](docs/ICONS.md#gtk-window-controls) on an existing installation, run `python3 BeNext.pyz --refresh-ui`. This also updates the [Plasma and clock fonts](docs/PANELS.md#task-labels-and-clock). Fully quit and reopen Firefox before testing the controls.
+
 Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json` in `beryllium/firefox/Light` or `beryllium/firefox/Dark`. Restarting Firefox ends the preview. The installer also builds two unsigned ZIP archives for submission to Mozilla.
 
 Both browsers use themes without JavaScript or requested permissions. Installing BeNext or switching the Plasma palette leaves browser profiles unchanged. Sandboxed browsers may need access to the theme files through their own file picker.
@@ -53,7 +55,9 @@ Both browsers use themes without JavaScript or requested permissions. Installing
 
 ![Light and Dark office palettes and toolbars](docs/office-preview.png)
 
-The [office guide](office/README.md) covers the LibreOffice 25.2+ extension and manual imports for Apache OpenOffice. Each variant includes a 40-color palette. Choosing an interface theme leaves document content and styles intact.
+Close LibreOffice before running the launcher. It detects LibreOffice 25.2 or later and selects matching colors and toolbar icons during installation and when you switch variants. Run `python3 BeNext.pyz --office` to synchronize separately or `python3 BeNext.pyz --restore-office` to restore the previous appearance.
+
+The [office guide](office/README.md) covers version-specific settings, the experimental Flatpak integration and manual imports for Apache OpenOffice. Each variant includes a 40-color palette. Choosing an interface theme leaves document content and styles intact.
 
 ## Plasma controls
 

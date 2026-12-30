@@ -84,7 +84,7 @@ a{font-weight:600;color:var(--blue);text-decoration:none;padding:4px 0}a:hover{t
 <div class="summary"><span id="count" role="status"></span><span>Select an icon to compare both variants and see its aliases.</span></div>
 <div id="grid"></div>
 <div id="empty" hidden>No matches. Try another name or format.</div>
-<footer><span id="total"></span><span>Plasma 6 · BeNext 0.8.2</span></footer>
+<footer><span id="total"></span><span>Plasma 6 · BeNext 0.8.3</span></footer>
 </div>
 </main>
 <dialog aria-labelledby="selected">

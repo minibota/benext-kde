@@ -40,7 +40,11 @@ Each option below runs independently of the full installation. Use `python3 BeNe
 | Undo the installed layout or merged widgets | `--restore-panels` |
 | Restore saved desktop settings | `--restore` |
 
-Run `--help` to see which options your download supports. The original v0.8.2 release predates the Office and login options. Preview either with `--dry-run` before installing.
+Use `--dry-run` on its own or with `--refresh-ui`, `--office`, `--restore-office` or `--login`. You can combine `--fonts` with `--refresh-panels`. Run the other actions separately.
+
+## Update from a previous release
+
+Download the new installer and checksum together. After verification, run `python3 BeNext.pyz --version` to confirm the version and source commit. For the 0.8.3 changes, run `--refresh-ui` in your Plasma session, then close LibreOffice and run `--office` if you use it. These actions preserve the layout. Use the [source upgrade instructions](../../docs/INSTALL.md#upgrading) to replace previously installed native plugins.
 
 ## Build from a commit
 
@@ -59,6 +63,8 @@ The packager checks each file against the selected commit and writes `BeNext.pyz
 
 ## Publish a release
 
-The [release workflow](../../.github/workflows/release.yml) runs on the upstream `main` branch. Maintainers set the version in the CMake project and launcher, then add release notes in `tools/release/notes/<version>.md`. To publish on push, the commit that adds the notes must have the exact subject `Release BeNext KDE <version>`. The workflow also supports manual dispatch with the version number.
+The [release workflow](../../.github/workflows/release.yml) runs on the upstream `main` branch. Keep the version consistent across CMake, the launcher, component metadata, generators and the LibreOffice extension. Record the hashes of superseded user assets in [previous.json](../../beryllium/previous.json) and test an upgrade from the previous release.
+
+Add release notes in `tools/release/notes/<version>.md`. To publish on push, the commit that adds the notes must have the exact subject `Release BeNext KDE <version>`. The workflow also supports manual dispatch with the version number.
 
 The workflow checks the version, tests the launcher, builds from the triggering commit and publishes the installer and checksum under the tag `v<version>`. It refuses to overwrite an existing tag. Keep the two asset names stable so links to the latest release work across versions.

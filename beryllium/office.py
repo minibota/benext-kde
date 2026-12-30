@@ -10,7 +10,7 @@ from . import office_profile as profile
 from .panels import _locked
 
 IDENTIFIER = "org.minibota.beryllium.office"
-VERSION = "0.8.2"
+VERSION = "0.8.3"
 FLATPAK = "org.libreoffice.LibreOffice"
 
 
@@ -110,9 +110,9 @@ def _package(app):
 def _install(app, extension):
     required = tuple(map(int, VERSION.split(".")))
     current = _package(app)
+    if current and not current[1]:
+        raise ValueError("The BeNext extension is disabled. Enable it in Tools → Extensions.")
     if current and current[0] >= required:
-        if not current[1]:
-            raise ValueError("The BeNext extension is disabled. Enable it in Tools → Extensions.")
         return
     if not extension.is_file() or extension.is_symlink():
         raise ValueError("Missing or invalid BeNext extension.")

@@ -2,7 +2,7 @@
   "KPlugin": {
     "Id": "org.minibota.beryllium.light",
     "Name": "BeNext Light",
-    "Version": "0.8.2"
+    "Version": "0.8.3"
   },
   "KPackageStructure": "Plasma/LookAndFeel",
   "X-Plasma-APIVersion": "2"

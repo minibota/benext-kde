@@ -30,6 +30,12 @@ python3 tools/icons/catalog.py icons.html
 
 Open `icons.html` locally. Search by name or alias, compare Light and Dark, and inspect directional variants at 16, 22, 24 or 64 px. Select a design to download its SVG. The gallery works offline.
 
+## GTK window controls
+
+The minimize, maximize, restore and close symbols use filled shapes with transparent cutouts. This keeps them legible when GTK recolors the title bar in Light and Dark. Applications with their own artwork may look different.
+
+To update the symbols and [Plasma fonts](PANELS.md#task-labels-and-clock), run `python3 BeNext.pyz --refresh-ui`. To update only the two icon themes from source, run `python3 install.py --icons-only`. Reopen affected applications to reload their icons.
+
 ## System tray
 
 ![Status, connectivity, battery and settings icons in both palettes](tray-preview.png)

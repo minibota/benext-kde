@@ -7,6 +7,7 @@ The repository includes the generated assets. Only run the [generators](#regener
 Start with the [Fedora KDE build packages](INSTALL.md#fedora-kde). On Debian 13, the native plugins require `build-essential cmake extra-cmake-modules qt6-base-dev qt6-qpa-plugins libkf6coreaddons-dev libkdecorations3-dev`.
 
 - Add KF6 Config and KSvg development packages for frame tests. Node.js enables the JavaScript panel cases in the Python suite.
+- Install GTK 3 and PyGObject for the symbolic window button rendering tests. The launcher tests require Python 3.11 or later, Git and Bash.
 - QML tests use Qt 6 Quick, Controls Basic, Layouts and QtTest. Plasma tests also use Plasma Components 3, Kirigami and KSvg.
 - Put Qt 6's `qmltestrunner` on your path or set `QMLTESTRUNNER` to its absolute path. Install the [Pulse sensor dependencies](PULSE.md#requirements) to use `--sensors`.
 
@@ -14,6 +15,7 @@ Start with the [Fedora KDE build packages](INSTALL.md#fedora-kde). On Debian 13,
 
 ```sh
 python3 -B -m unittest discover -s tests -v
+python3 -B tools/release/test_launch.py -v
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
@@ -43,6 +45,12 @@ mkdir -p build-qml
 
 ## What the tests cover
 
+### Installer and launcher
+
+- **Launcher** tests check option forwarding, invalid combinations, archive integrity and reproducible builds from a detached checkout. Follow [Build from a commit](../tools/release/README.md#build-from-a-commit) to test the release artifact.
+- **Updates** cover previous user assets, customized files, Plasma and clock font backups, repeat runs and restoration. Login checks exercise both display managers without installing system files.
+- **LibreOffice** tests use temporary profiles and simulated extension registration. They cover version-specific preferences, upgrades, locked profiles, disabled extensions and restoration. Use a disposable account for live application checks.
+
 ### Native plugins and Plasma controls
 
 - **Decoration** renders `build/preview.png` at several widths and scales from 100% to 200%. When the private KDecoration3 API is available, the test also loads the plugin through KPluginFactory with a simulated compositor.
@@ -52,6 +60,8 @@ mkdir -p build-qml
 - **Panels** use a simulated Plasma scripting API. QML tests supply virtual desktops, attention requests and sensor readings. The optional sensor test loads the installed module and tolerates missing readings.
 
 ### Icons
+
+GTK 3 tests render the four symbolic window buttons in both variants at 16, 20, 24 and 32 px. They check the foreground color and transparent areas after GTK recolors the SVGs.
 
 The Qt lookup test isolates both theme directories. It renders all 3,009 names at ten sizes from 16 to 256 px in each variant, totaling 60,180 renders. Each lookup must resolve by exact name, return the requested size, include visible pixels and belong to one family.
 
@@ -70,8 +80,9 @@ Use a disposable account in a Plasma session. Offscreen tests cover rendering an
 3. Switch and create desktops, trigger a window attention request and check unread counts where supported. Compare Pulse readings with KSystemStats. Play audio and test the input and output controls.
 4. Verify the [login screen](INSTALL.md#login-screen) in use. For SDDM, start in test mode with sample data and verify the keyboard layout and session list.
 5. Check [Dolphin](../APPLICATIONS.md#dolphin) emblems for clean, staged, modified and untracked files in a temporary Git repository. Verify sync status with a supported provider.
-6. Test [Office themes](../office/README.md) in both variants. Check extension registration, toolbar icons, palettes and appearance in LibreOffice. Verify manual palette and icon imports in Apache OpenOffice.
-7. Run `python3 install.py --restore`. Verify settings and wallpapers on each display. A [reused bottom panel](PANELS.md#restore-the-layout) should retain its settings.
+6. Run `python3 install.py --refresh-ui`. Reopen Firefox and check the window buttons in both variants. Inspect task labels and clock size after signing back in. Adjust the clock manually, repeat the update and verify the preference survives. Test `--restore-panel-fonts`.
+7. With LibreOffice closed, run `python3 install.py --office Light`. Open Writer to verify the theme and toolbar icons. Close it and repeat with Dark, then test `--restore-office`. Check [manual imports for Apache OpenOffice](../office/README.md#apache-openoffice-4) separately.
+8. Run `python3 install.py --restore`. Verify settings and wallpapers on each display. A [reused bottom panel](PANELS.md#restore-the-layout) should retain its settings.
 
 ## Regenerate assets
 

@@ -163,12 +163,27 @@ def greeter_files(manager):
             yield target / "metadata.desktop", meta.encode()
 
 
+def _same_login_asset(path, content):
+    installed = path.read_bytes()
+    if installed == content:
+        return True
+    # Leave an existing greeter in place if only the package version changed.
+    # Every other byte must match, including the theme name and identifier.
+    if path.name == "metadata.desktop":
+        version = rb"(?m)(?<=^Version=)\d+\.\d+\.\d+$"
+    elif path.name == "metadata.json":
+        version = rb'(?<="Version": ")\d+\.\d+\.\d+(?=")'
+    else:
+        return False
+    return re.subn(version, b"<version>", installed, count=1) == re.subn(version, b"<version>", content, count=1)
+
+
 def login_plan(manager):
     files = []
     for path, content in greeter_files(manager):
         if any(parent.is_symlink() for parent in path.parents):
             raise ValueError(f"The login theme path contains a symbolic link. Check the destination: {path}")
-        if path.is_symlink() or (path.exists() and path.read_bytes() != content):
+        if path.is_symlink() or (path.exists() and not _same_login_asset(path, content)):
             raise ValueError(f"A different login asset exists at {path}. Leaving it unchanged.")
         if not path.exists():
             files.append((path, content))

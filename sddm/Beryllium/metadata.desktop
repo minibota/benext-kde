@@ -2,7 +2,7 @@
 Name=BeNext
 Description=Compact sign-in screen for Plasma 6 with light and dark variants
 Type=sddm-theme
-Version=0.8.2
+Version=0.8.3
 MainScript=Main.qml
 Screenshot=preview.png
 ConfigFile=theme.conf

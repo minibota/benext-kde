@@ -6,7 +6,7 @@
         "Description": "CPU, temperature, memory, free disk space and I/O",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",
-        "Version": "0.8.2",
+        "Version": "0.8.3",
         "EnabledByDefault": true
     },
     "X-Plasma-API-Minimum-Version": "6.0"

@@ -1,34 +1,41 @@
 {
   "beryllium/chrome/Dark/manifest.json": [
     "c91200fde98bc9038e222012d92d2b530c35d3f1ee889ee06ec7a9747af66598",
-    "7956a96f0bfe06382dfec03a530bc571befab1181bd103d383ce2261bc8abbd0"
+    "7956a96f0bfe06382dfec03a530bc571befab1181bd103d383ce2261bc8abbd0",
+    "c2bde374f717c2217a755530e7cdfd70957672309b390d902d1b149735155511"
   ],
   "beryllium/chrome/Light/manifest.json": [
     "c095ef4a7d03016eff417a8f8d87ef4160d3b9158203501c31413004397fefd5",
-    "2b87437ce80e4ee892bcdccc0148c717201f85ab36cbe6082d0279787e2486ee"
+    "2b87437ce80e4ee892bcdccc0148c717201f85ab36cbe6082d0279787e2486ee",
+    "069e12fdd85cf4c6cd5c601ecac13c70701e6423ef091b31425709a8eeaa3409"
   ],
   "beryllium/firefox/Dark-unsigned.zip": [
     "85135953815e476982c08cc8eb45b7aefe0d9b148fdc5e0999b3538f3242ae49",
-    "ae488e8da98436b9a8edf061d36ae6306b6c5e35487153cd0cdb5f929fa7261c"
+    "ae488e8da98436b9a8edf061d36ae6306b6c5e35487153cd0cdb5f929fa7261c",
+    "ebb8f518e14cf96ebf4609a3c1d669de3bf4d07ac436c0f61c08922555d2687f"
   ],
   "beryllium/firefox/Dark/manifest.json": [
     "0de2f11e0394c230a04de64dafab4545b7174a6884a62932181c3bcb12c7fd7e",
-    "6a12fd963b7addf6ddea087ea1b3e046803b6c68fd4e70c0c1122928bdd77f50"
+    "6a12fd963b7addf6ddea087ea1b3e046803b6c68fd4e70c0c1122928bdd77f50",
+    "9c51f1fd66c56900a0d2102c2cd0521637dbc3f8e5a335cb10606d57798b72f5"
   ],
   "beryllium/firefox/Light-unsigned.zip": [
     "d78928ad3938c20d989931556ab272af8af9273b9cf9b2572b1def5ed7a29137",
-    "dfb9b6c639226fc0b615f185790a7d2d029576a11197a0c569782b61956f6660"
+    "dfb9b6c639226fc0b615f185790a7d2d029576a11197a0c569782b61956f6660",
+    "51991665c9f91bdecd4b706287c01f58d3f02e6033f5c5fc6644e264265b35b8"
   ],
   "beryllium/firefox/Light/manifest.json": [
     "59944b152916ec54d172c644eadc037a35b3dd5ee6b71e47888b93ce623126cf",
-    "5cb4732dbfaeba57519d7ac77ba04a767c522a997d7c9549c974c1e435986668"
+    "5cb4732dbfaeba57519d7ac77ba04a767c522a997d7c9549c974c1e435986668",
+    "df03b4f24bc332eb0f6e2b5408a5a7b6eda0428eabd3ddda5cedf9ab215ce215"
   ],
   "beryllium/office/BerylliumDark.soc": [
     "cd8059ccde36bfff779e6c5992b2497bd4ed3abf45bce83ad0cb6490684e5b22"
   ],
   "beryllium/office/BerylliumIcons.oxt": [
     "2ff71732cf834a3964da2de2f1297515ea8c8073b52976622b0c45c38713d044",
-    "5e1bdad452ee121a7c9c93b0ff0e49a36181cd5cde6087e39761f1f2ce955cba"
+    "5e1bdad452ee121a7c9c93b0ff0e49a36181cd5cde6087e39761f1f2ce955cba",
+    "a16e8eb4b72936bdb10d9535d4c530ba2156d714ee99b0472975005bd2870df2"
   ],
   "beryllium/office/BerylliumLight.soc": [
     "fd9b2411529f510b913d3f49f3149d233826ba0d78de949a64ed7aecb6a2deb9"
@@ -37,7 +44,8 @@
     "8e581168e698e17ef306dac1b8f3be2724d39f49aad755f2a41c4395967ced01",
     "bb7a09a06f2ef144c5a9b118eaa0cfa3d0f8ea025ac7a1ff5804285b02432f15",
     "43231688f4aec58510d222da15f4747bde45e440f4071916468e7c109845a736",
-    "4110794ee17cbe7071095e9d0d8be79927401cbc6bebb1108b08ebf7c26dbfac"
+    "4110794ee17cbe7071095e9d0d8be79927401cbc6bebb1108b08ebf7c26dbfac",
+    "28760cdea1a5fb4b9a5c716ccb9d8a2120735f2ded23ce3647e08dbdd33de0f9"
   ],
   "color-schemes/BerylliumDark.colors": [
     "9c576f3491836abec6d912559b4f1f98fac7c9994dc42729e57af35a9fbd2c7e"
@@ -689,7 +697,8 @@
   "plasma/desktoptheme/BerylliumDark/metadata.json": [
     "5c3876e051182f6d1a6c27e4dd7f0c02916072e0bc8b885eee751344a2c40e85",
     "ba826136bf1aae356f015e65cf7f757f45cf6efa2241a5236fb24f54aeb59155",
-    "62aba16d3f21ab83f747ecd1a67512b690e05fd8044ef5a3ca46cee0491de773"
+    "62aba16d3f21ab83f747ecd1a67512b690e05fd8044ef5a3ca46cee0491de773",
+    "88d2c1989f1d972233948d091519a017dfb6969c84e72070ed72e72a6ddced4c"
   ],
   "plasma/desktoptheme/BerylliumDark/widgets/tasks.svg": [
     "cb428e5afaa0ee5a67bfa1aa13cadc704301e3c593d9388ec9b00674479a1644"
@@ -703,7 +712,8 @@
   "plasma/desktoptheme/BerylliumLight/metadata.json": [
     "15f81185125e0fae3d765508faeb50496483553c04814b0ee7ae801056ed10ab",
     "8cae5f7fe4359b234a67041e0f614a5de900fc02a01c8fa078e68e87687c6fc9",
-    "72475d513592465c531a182cebcefe3c472649296b632c2dfeaa2c7a16f0353c"
+    "72475d513592465c531a182cebcefe3c472649296b632c2dfeaa2c7a16f0353c",
+    "74933cdda40fb3a8f3941ff06c86491803a2580473780ff10d86aac098cb4b71"
   ],
   "plasma/desktoptheme/BerylliumLight/widgets/tasks.svg": [
     "6b4ea9a0d1f329a4431c2bf4e80117dbda46ab5a91dd448276ccf69819aff923"
@@ -714,12 +724,14 @@
   "plasma/layout-templates/org.minibota.beryllium.panel/contents/layout.js": [
     "ac0e0fe23ea75b4e70dce4e8808b6c63abcfdb0ba25ab03990e512ca9b3784ea",
     "e3402fa63bfdbd49c0de640f340a1079fcca42738fa3c22e5c8b6ba5fd0542aa",
-    "567b9c0bfff296a3f27ddb5828217ecf8bc50563b37b0fefd5f5c02ae134aaa2"
+    "567b9c0bfff296a3f27ddb5828217ecf8bc50563b37b0fefd5f5c02ae134aaa2",
+    "7296be7334cb35bd2a95bca3afeff44a6c9a1871d922de6e8c70676737d2d9f1"
   ],
   "plasma/layout-templates/org.minibota.beryllium.panel/metadata.json": [
     "bb8723576c87fb8d6bb0f6eeb94321def67d82d193c8fcebb182b711849bfba6",
     "ef6c57ff6de585f28b7575816e085d8bbf69787685d2e7ee0c84296e98c7acc5",
-    "b6e273c2e3507b92651c41fe407c773aa9402684687c2b1abefc0067f8c501f7"
+    "b6e273c2e3507b92651c41fe407c773aa9402684687c2b1abefc0067f8c501f7",
+    "6096e831fcc1982bb7590a1bdf55401e7c191be7a7182dd319ac1a49f4b7cd9a"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.dark/contents/defaults": [
     "e666b338c9842dd61f2844b62c7b6d0af37d390ef95b270aee0e7b213a0bc5a0"
@@ -753,7 +765,8 @@
     "0eb81b7eccfdeaa4a8758210afd45a03818b220d85a6b29742c17bed9af1c49b",
     "91784e4c985a07e5b182276ddab52489e9d72b1be61a73c2487e408b4667c651",
     "3a9c576f9f1a19f5e4947b9c6960b293d03710402edeb12bd389b472f333744d",
-    "702d6d9af8700cd18ae57f3fa4b97696cc5efa8c6e3f50ffe36b7e65f5837e05"
+    "702d6d9af8700cd18ae57f3fa4b97696cc5efa8c6e3f50ffe36b7e65f5837e05",
+    "e5f9c8cb2f0ae5c81442c64455068fc24d1877e5da111d4c12634a67aba4ba6b"
   ],
   "plasma/look-and-feel/org.minibota.beryllium.light/contents/defaults": [
     "ff208085c0f12a7d014870b241a0f4ee5f81c25aab6e0697f421e2b2456b988e"
@@ -787,7 +800,8 @@
     "48a28c80c15a1fb9a16f023d61ac4517dda97728b9133491570cfdda96ae5182",
     "ad4f4d0e5e1884038c577d786e204cc0b5a0b6571efec9690761a433756481b4",
     "517d77471c48a33cdf96bbfc9bc55dd71a0b4e3f7f87d13d7758e52932b5ac43",
-    "653ac47d529b1cfb41ddfe4dff4643ae82c59222b5428a0a76e159dbc5a56286"
+    "653ac47d529b1cfb41ddfe4dff4643ae82c59222b5428a0a76e159dbc5a56286",
+    "b087ecf3097a06e57643f431efae03d2d62065b9369c70a5be1c8635a38ed130"
   ],
   "plasma/plasmoids/org.minibota.beryllium.pulse/contents/ui/Compact.qml": [
     "4ea393ac0258e1bbb4e53447fac7891f4fa942676e1d393a56a337f15e7fbdbc"
@@ -804,7 +818,8 @@
   ],
   "plasma/plasmoids/org.minibota.beryllium.pulse/metadata.json": [
     "4a7d6505ae9a3b89d179435497bc4187f27994366f67691c21e28cb38e7dc22f",
-    "edfd6402284913dff4ba878700c60d7785deb652e608921dad93804e4a1b6dbe"
+    "edfd6402284913dff4ba878700c60d7785deb652e608921dad93804e4a1b6dbe",
+    "12ee2be4a5f0aec9f5e334dbd6b2c65e78b1d86c270b8bd74d0f8d0ba6765f8b"
   ],
   "plasma/plasmoids/org.minibota.beryllium.workspaces/contents/config/main.xml": [
     "ee467d5d400af346521db96af73087f7c46c630ec5bd43c96027f618351af5d1"
@@ -817,14 +832,17 @@
   ],
   "plasma/plasmoids/org.minibota.beryllium.workspaces/metadata.json": [
     "4ee6c433f81f6f2623ab8f9e7261fc48c6014d9db5571107953a72c1e7bf51a5",
-    "5a349c19f0a12d984f0233a2902640413321151e251b0ba39370f4f94b020e30"
+    "5a349c19f0a12d984f0233a2902640413321151e251b0ba39370f4f94b020e30",
+    "9758e799937ee3aad292e9b717dce40411530bde3e417e6346de256a8b27014e"
   ],
   "wallpapers/BerylliumDark/metadata.json": [
     "bb07f470c4dac821f11513bacd0c71e14afa066fd3258ef92134bf9b570d4178",
-    "4be43caf355f079f64952c7ea8e87ddd5e08439c96eb6834cb882e941706be62"
+    "4be43caf355f079f64952c7ea8e87ddd5e08439c96eb6834cb882e941706be62",
+    "52dc689ecfd774634e5c2693fa8fb0a5b8e873919e2f24e3f897fa189f8ad9ee"
   ],
   "wallpapers/BerylliumLight/metadata.json": [
     "08f9ec1f7ba95859e79c03ad39f315ee72c84b2efead56e3e5c57b25dda2d9fc",
-    "46b91d593e41daa2c15b3b0dbfa9efc56d6eae6f3dd0fc988c8593637c3e1e4e"
+    "46b91d593e41daa2c15b3b0dbfa9efc56d6eae6f3dd0fc988c8593637c3e1e4e",
+    "9ea7b3d971026b807b31b82a7fe9adfcedf9f90e24830051eacf7391177a77b5"
   ]
 }

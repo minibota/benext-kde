@@ -6,7 +6,7 @@
 
 Close all LibreOffice windows first. The BeNext launcher detects LibreOffice, registers [BerylliumIcons.oxt](BerylliumIcons.oxt) for your account and selects the theme and icons during installation and when you run `--switch Light` or `--switch Dark`.
 
-To update LibreOffice without touching the desktop, run the launcher from your download folder. These options require a build that lists `--office` in `--help`. The original v0.8.2 launcher only copies the extension.
+To update LibreOffice independently of the desktop, download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) (version 0.8.3 or later). Run these commands from the download folder.
 
 ```sh
 python3 BeNext.pyz --office --dry-run
@@ -15,7 +15,9 @@ python3 BeNext.pyz --office
 
 With no variant specified, `--office` reads the BeNext color scheme from KDE and falls back to Light. Use `--office Light` or `--office Dark` for a specific variant. With a source checkout, use `python3 install.py --office` instead. For initial setup from source, add `--office` to `--apply`.
 
-The installer checks the native LibreOffice installation first and tries the standard Flatpak if no native installation is detected. It targets the standard user profile. Flatpak support is experimental. A missing, unsupported or locked installation does not block a desktop installation or switch. Close LibreOffice and retry with `--office`. Changing colors directly in Plasma System Settings does not trigger a sync.
+The installer checks the native LibreOffice installation first and tries the standard Flatpak if no native installation is detected. It targets the standard user profile. **Flatpak support is experimental.** If the extension was disabled, enable it in **Tools → Extensions** before retrying. An enabled older version is upgraded automatically.
+
+If LibreOffice is missing, unsupported or open, the desktop installation or switch can still finish. Close LibreOffice and retry with `--office` when a compatible version is available. Changing colors directly in Plasma System Settings does not trigger a sync.
 
 Use `--restore-office` to restore only the original LibreOffice appearance. BeNext saves the previous theme, icon set, application appearance and theming preference in `$XDG_STATE_HOME/beryllium/libreoffice.json` (usually under `~/.local/state`). Restore leaves the extension installed. Documents and templates are untouched.
 

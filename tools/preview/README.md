@@ -30,4 +30,6 @@ Look in `build-preview/` for the following images. Each desktop view has a `Ligh
 
 Qt Quick Test renders the panels and popups in temporary profiles with real KSvg frames and Plasma controls. Workspaces and Pulse use sample windows, desktops and sensor data. The compositor uses the decoration code and the compiled Qt style for selections and menus. The office sheet combines both SOC palettes, OpenOffice PNGs and icons extracted from the LibreOffice extension by `office.py`.
 
+The [bottom panel comparison](../../docs/panels-preview.png) uses sample task titles and the same time in both variants. The renderer fits Noto Sans Condensed Medium to the clock area with a 48 pt upper limit. For a close match, install the condensed face. Plasma also considers the available panel height and the date format. See [task labels and clock](../../docs/PANELS.md#task-labels-and-clock).
+
 The [icon tests](../../docs/TESTS.md#icons) produce the separate tray comparison sheet.

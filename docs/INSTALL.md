@@ -54,8 +54,10 @@ Choose one command based on what you want to update.
 | Set the fonts only | `python3 install.py --fonts` |
 | Install and activate Light with Noto | `python3 install.py --apply --fonts` |
 | Restore only the previous fonts | `python3 install.py --restore-fonts` |
+| Refresh GTK window controls, Plasma labels and the bottom clock | `python3 install.py --refresh-ui` |
+| Restore the previous Plasma and clock fonts | `python3 install.py --restore-panel-fonts` |
 
-The installer saves your previous font settings in `$XDG_STATE_HOME/beryllium/fonts.json`, usually `~/.local/state/beryllium/fonts.json`. Restart applications to pick up font changes.
+The installer saves your previous desktop fonts in `$XDG_STATE_HOME/beryllium/fonts.json`, usually `~/.local/state/beryllium/fonts.json`. Restart applications to pick up font changes. The separate [Plasma and clock update](PANELS.md#task-labels-and-clock) requires Noto Sans and keeps its own backup.
 
 ## Installer options
 
@@ -74,8 +76,11 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 | Check [launcher icon coverage](ICONS.md#missing-icons) | `python3 install.py --audit-icons` |
 | Install or update both icon themes only | `python3 install.py --icons-only` |
 | Install [office resources](../office/README.md) and activate matching LibreOffice colors and icons | `python3 install.py --office` |
+| Apply a specific variant to LibreOffice only | `python3 install.py --office Dark` or `python3 install.py --office Light` |
+| Restore the previous LibreOffice appearance | `python3 install.py --restore-office` |
+| Install login assets only for the detected manager | `python3 install.py --login-only auto` |
 | Install the desktop and both sets of login assets | `python3 install.py --apply --login both` |
-| Restore saved desktop preferences, panels and fonts | `python3 install.py --restore` |
+| Restore all saved preferences, including panels, fonts and LibreOffice | `python3 install.py --restore` |
 
 A full installation copies both widgets, the layout template, the [application themes](../APPLICATIONS.md) and the office files. In a source checkout, use `--layout` for the panels and `--office` for LibreOffice activation. Close LibreOffice before using `--office`. The following commands combine these steps with Light and the detected display manager’s assets.
 
@@ -84,18 +89,20 @@ python3 install.py --dry-run --apply --layout --office --login auto
 python3 install.py --apply --layout --office --login auto
 ```
 
-The installer applies the appearance before the panels. See [panel compatibility](PANELS.md#existing-panels) for layout requirements.
+The installer applies the appearance before the panels. See [panel compatibility](PANELS.md#existing-panels) for layout requirements. After LibreOffice setup, source installations with a saved LibreOffice backup also synchronize on `--switch`. The launcher requests synchronization on every switch.
 
 ## Upgrading
 
-Use an updated checkout. Review the plugin paths in a dry run before replacing the native plugins. Substitute `Dark` for `Light` to activate Dark.
+To update the UI or LibreOffice while keeping the current panels and native plugins, see [launcher updates](../tools/release/README.md#update-from-a-previous-release). From source, run `python3 install.py --refresh-ui` and, with LibreOffice closed, `python3 install.py --office` separately.
+
+For a full upgrade, use an updated checkout. Review the plugin paths in a dry run before replacing the native plugins. Substitute `Dark` for `Light` to activate Dark.
 
 ```sh
 python3 install.py Light --dry-run --apply --replace-plugins
 python3 install.py Light --apply --replace-plugins
 ```
 
-The installer reuses identical files and updates known versions of user assets using the hashes in [previous.json](../beryllium/previous.json). If it encounters a customized file or an unexpected symbolic link, it stops. Back up your changes and inspect the reported path before retrying. The optional login installation refuses to overwrite different system files.
+The installer reuses identical files and updates known versions of user assets using the hashes in [previous.json](../beryllium/previous.json). If it encounters a customized file or an unexpected symbolic link, it stops. Back up your changes and inspect the reported path before retrying. Login assets with only a metadata version change stay in place. The installer refuses to overwrite other differences in system login files.
 
 Sign out and back in to reload Plasma. The global themes appear as **BeNext Light** and **BeNext Dark**. Package IDs, plugin names and backup paths retain `beryllium` for compatibility.
 
@@ -114,18 +121,18 @@ readlink -f /etc/systemd/system/display-manager.service
 
 ### Install only the login assets
 
-From a source checkout, preview the file list and then install the assets for the detected manager.
-
-```sh
-python3 install.py --login-only auto --dry-run
-python3 install.py --login-only auto
-```
-
-With a launcher that lists `--login` in `--help`, use the following commands instead. The original v0.8.2 launcher did not expose this option.
+With [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) 0.8.3 or later, preview the file list and then install the assets for the detected manager.
 
 ```sh
 python3 BeNext.pyz --login auto --dry-run
 python3 BeNext.pyz --login auto
+```
+
+From a source checkout, use `--login-only` for the same operation.
+
+```sh
+python3 install.py --login-only auto --dry-run
+python3 install.py --login-only auto
 ```
 
 Both commands accept `sddm`, `plasmalogin` or `both` in place of `auto`. An unrecognized manager skips automatic installation. To include login assets in a full source installation, use `python3 install.py --apply --login auto`.
@@ -163,6 +170,7 @@ Use `--apply` for the first activation so the installer can save your previous s
 | `panels.json` | Identifiers and ownership information for [undoing the panel installation](PANELS.md#restore-the-layout). |
 | `libreoffice.json` | Original LibreOffice appearance settings. Close LibreOffice before using `--restore-office` or `--restore`. |
 | `fonts.json` | Font preferences saved when you opted into [Noto](#optional-fonts). Use `--restore-fonts` to restore them separately. |
+| `panel-fonts.json` | Plasma Shell and primary bottom clock settings saved by `--refresh-ui`. Use `--restore-panel-fonts` to restore them separately. |
 
 ```sh
 python3 install.py --restore

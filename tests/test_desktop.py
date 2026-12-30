@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -58,6 +59,27 @@ class Desktop(unittest.TestCase):
             with patch("builtins.print"):
                 r.publish_login("sddm", list(r.greeter_files("sddm")), True)
             run.assert_not_called()
+
+    def test_login_upgrade_keeps_existing_metadata_and_rejects_customizations(self):
+        with tempfile.TemporaryDirectory() as work:
+            for manager in ("sddm", "plasmalogin"):
+                files = [(Path(work) / path.relative_to("/usr/share"), data)
+                         for path, data in r.greeter_files(manager)]
+                with patch.object(r, "greeter_files", return_value=files):
+                    self.assertEqual(r.login_plan(manager), files)
+                    for path, data in files:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        if path.name.startswith("metadata."):
+                            data = re.sub(rb"\b\d+\.\d+\.\d+\b", b"0.8.2", data)
+                        path.write_bytes(data)
+                    self.assertEqual(r.login_plan(manager), [])
+                    metadata = next(path for path, _ in files if path.name.startswith("metadata."))
+                    self.assertIn(b"0.8.2", metadata.read_bytes())
+                    changed = metadata.read_bytes().replace(b"BeNext", b"Custom")
+                    metadata.write_bytes(changed)
+                    with self.assertRaisesRegex(ValueError, "different login asset"):
+                        r.login_plan(manager)
+                    self.assertEqual(metadata.read_bytes(), changed)
 
     def test_backups_survive_switch_and_partial_restore(self):
         with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="test"), \
