@@ -356,6 +356,25 @@ DOLPHIN = {aliases: data[1] for aliases, data in DOLPHIN_ITEMS.items()}
 
 ACTIONS = {**NAVIGATION, **FILE, **VIEWS, **SYSTEM, **ORGANIZATION, **MEDIA, **DEVELOPMENT, **DOLPHIN}
 
+# GTK paints symbolic SVG fills with the header foreground, even for
+# fill="none". Strokes can keep their original color. Use closed silhouettes
+# with real cutouts for client-side decorations, including Firefox on Linux.
+WINDOW_SYMBOLS = {
+    "window-minimize-symbolic": box(4.5, 15, 15, 3, 1.5, solid=True),
+    "window-maximize-symbolic": fill(
+        "M6 3.75H18Q20.25 3.75 20.25 6V18Q20.25 20.25 18 20.25H6"
+        "Q3.75 20.25 3.75 18V6Q3.75 3.75 6 3.75Z M6 6V18H18V6Z"),
+    "window-restore-symbolic": fill(
+        "M9 3H19Q21 3 21 5V15Q21 17 19 17H17V19Q17 21 15 21H5Q3 21 3 19V9"
+        "Q3 7 5 7H7V5Q7 3 9 3Z M9.25 5.25V7H15Q17 7 17 9V14.75H18.75V5.25Z"
+        "M5.25 9.25V18.75H14.75V9.25Z"),
+    "window-close-symbolic": fill(
+        "M4.6 6.4A1.27 1.27 0 0 1 6.4 4.6L12 10.2 17.6 4.6"
+        "A1.27 1.27 0 0 1 19.4 6.4L13.8 12 19.4 17.6"
+        "A1.27 1.27 0 0 1 17.6 19.4L12 13.8 6.4 19.4"
+        "A1.27 1.27 0 0 1 4.6 17.6L10.2 12Z"),
+}
+
 
 def names(aliases):
     for name in aliases.split():
@@ -370,10 +389,11 @@ def files():
     for theme, ink in (("Beryllium", "#202630"), ("BerylliumDark", "#e7ecf2")):
         dest = Path(theme) / "actions/symbolic"
         for aliases, drawing in ACTIONS.items():
-            body = f'''<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
+            for name in names(aliases):
+                shape = WINDOW_SYMBOLS.get(name, drawing)
+                body = f'''<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">
   <defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text {{color:{ink};}}</style></defs>
-  <g class="ColorScheme-Text" stroke-linecap="round" stroke-linejoin="round">{drawing}</g>
+  <g class="ColorScheme-Text" stroke-linecap="round" stroke-linejoin="round">{shape}</g>
 </svg>
 '''
-            for name in names(aliases):
                 yield dest / (name + ".svg"), body

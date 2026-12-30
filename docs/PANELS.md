@@ -36,6 +36,14 @@ The installer checks the primary display before changing the layout. Side panels
 
 If Plasma editing is locked, required widgets are missing or a layout fails the compatibility checks, the installer stops before adding panels. Use **Edit Mode** to adjust widget order or [place widgets manually](#manual-installation).
 
+## Task labels and clock
+
+Run `python3 install.py --refresh-ui --dry-run` to preview a focused update, then `python3 install.py --refresh-ui` to apply it. Install Noto Sans first. This operation keeps the panel layout, task manager, launchers, date and time format intact.
+
+The standard Task Manager inherits the Plasma Shell font. BeNext sets it to Noto Sans Semibold 11 pt in `plasmashellrc`. This weight applies to all task labels and other widgets that inherit the shell font. Application fonts stay unchanged. The primary bottom panel's Digital Clock uses 13 pt with the same weight. Plasma may scale the clock down when space is limited.
+
+The first update saves the shell and clock settings in `$XDG_STATE_HOME/beryllium/panel-fonts.json`. Run `python3 install.py --restore-panel-fonts` to undo these font changes. The update also refreshes window controls in installed BeNext icon themes. Quit and reopen GTK applications to pick up the icons. The font restore leaves the updated icons in place.
+
 ## Restore the layout
 
 ```sh

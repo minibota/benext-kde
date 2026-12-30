@@ -35,11 +35,11 @@ def _validate(data):
     return data["values"]
 
 
-def _check_families():
+def _check_families(families=("Noto Sans", "Noto Sans Mono")):
     if not shutil.which("fc-match"):
         raise ValueError("Install fontconfig to verify the BeNext font families.")
     missing = []
-    for family in ("Noto Sans", "Noto Sans Mono"):
+    for family in families:
         names = subprocess.check_output(["fc-match", "--format=%{family}", family], text=True)
         if family.casefold() not in {name.strip().casefold() for name in names.split(",")}:
             missing.append(family)
@@ -49,13 +49,15 @@ def _check_families():
 
 
 def _args(key):
+    if key == "shell":
+        return ["--file", "plasmashellrc", "--group", "General", "--key", "font"]
     return ["--file", "kdeglobals", "--group", "WM" if key == "activeFont" else "General", "--key", key]
 
 
-def _read(local):
+def _read(local, keys=FONTS):
     missing = secrets.token_hex(24)
     values = {}
-    for key in FONTS:
+    for key in keys:
         output = subprocess.check_output(["kreadconfig6", *_args(key), "--default", missing],
                                          text=True, env=local).removesuffix("\n")
         values[key] = None if output == missing else output

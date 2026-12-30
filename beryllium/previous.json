@@ -43,6 +43,18 @@
   "color-schemes/BerylliumLight.colors": [
     "1caa41cb498ca8b48578bbdb804b92ff8a65df932fc13f5d984e5ea9d3754e8f"
   ],
+  "icons/Beryllium/actions/symbolic/window-close-symbolic.svg": [
+    "333361abcfaf592839a383d65470aa0a08a60aa2b770832290b86c0064489712"
+  ],
+  "icons/Beryllium/actions/symbolic/window-maximize-symbolic.svg": [
+    "2b74d70a6070a8183070b4bd06c5e7135469276b805fed9bcf33595c39a90d67"
+  ],
+  "icons/Beryllium/actions/symbolic/window-minimize-symbolic.svg": [
+    "b7e18740186040d93c1194a422915dab4d9fc4583f8a94dfff83206de105b347"
+  ],
+  "icons/Beryllium/actions/symbolic/window-restore-symbolic.svg": [
+    "bd1693bcc27f7129da04c311661a22fbdf5510c94f20071913a8180f8fddb149"
+  ],
   "icons/Beryllium/index.theme": [
     "c9791a7fbc1f53714765dd6e5eabfb55256addac2c47ecce079a5ce888d8cf47",
     "5a7ee27cd0258f5322296d1e97cbb43d31f6861d794df1ae43c712e4b70fad17",
@@ -348,6 +360,18 @@
   "icons/BerylliumCursors/index.theme": [
     "61bae7a4e53846148fd11fd594b1490f1d47d349218d6fe71aebf372947b9219",
     "b7d4cddaa83827ffd56cff24eb09a91dc18f65711cb1ebc3a93b056c9efdf025"
+  ],
+  "icons/BerylliumDark/actions/symbolic/window-close-symbolic.svg": [
+    "96d5d13587e275da5b3f847cd9384306d76fe8873c51821b45388f913d9dd704"
+  ],
+  "icons/BerylliumDark/actions/symbolic/window-maximize-symbolic.svg": [
+    "456223385f0939ef7f0ffd4dc02f61c4cb9bae6c7086cda5495e8b4ff4c849f0"
+  ],
+  "icons/BerylliumDark/actions/symbolic/window-minimize-symbolic.svg": [
+    "188034fde413e191541d6bfb89d44891d4b9b80ef7f36eafb2fd648aab27b952"
+  ],
+  "icons/BerylliumDark/actions/symbolic/window-restore-symbolic.svg": [
+    "4579994d155a6480d1ed25ef10adabf63fdeb14301e83d4c3ecd1e940e17b33d"
   ],
   "icons/BerylliumDark/index.theme": [
     "7126907e6e2b65234dbbae2ddb27a090b1ba3129e1f679b692cc60b2a2cb9347",

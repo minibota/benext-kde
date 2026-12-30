@@ -5,11 +5,51 @@ import runpy
 import unittest
 from xml.etree import ElementTree
 
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, Gtk
+except (ImportError, ValueError):
+    Gtk = None
+
 ROOT = Path(__file__).resolve().parents[1]
 ACTIONS = runpy.run_path(str(ROOT / "tools/icons/actions.py"))
 
 
 class ActionIcons(unittest.TestCase):
+    def test_symbolic_window_controls_have_no_stroke_only_geometry(self):
+        controls = ACTIONS["WINDOW_SYMBOLS"]
+        self.assertEqual(set(controls), {f"window-{action}-symbolic" for action in
+                                        ("close", "minimize", "maximize", "restore")})
+        for path, svg in ACTIONS["files"]():
+            if path.stem in controls:
+                self.assertIn('fill="currentColor"', svg)
+                self.assertNotIn('fill="none"', svg)
+                self.assertNotIn('stroke="', svg)
+                self.assertEqual((ROOT / "icons" / path).read_text(), svg)
+
+    @unittest.skipUnless(Gtk, "Requires GTK 3 and PyGObject")
+    def test_gtk_titlebar_alpha_masks_and_foreground(self):
+        # Gtk.IconTheme.load_symbolic applies CSS that a generic SVG viewer misses.
+        for variant in ("Beryllium", "BerylliumDark"):
+            theme = Gtk.IconTheme.new()
+            theme.set_search_path([str(ROOT / "icons")])
+            theme.set_custom_theme(variant)
+            for name in ACTIONS["WINDOW_SYMBOLS"]:
+                for size in (16, 20, 24, 32):
+                    with self.subTest(theme=variant, name=name, size=size):
+                        icon = theme.lookup_icon(name, size, Gtk.IconLookupFlags.FORCE_SIZE)
+                        self.assertEqual(Path(icon.get_filename()).stem, name)
+                        pix, symbolic = icon.load_symbolic(Gdk.RGBA(.2, .6, .8, 1), None, None, None)
+                        self.assertTrue(symbolic)
+                        data = pix.get_pixels()
+                        solid = {tuple(data[i:i+3]) for i in range(0, len(data), 4) if data[i+3] == 255}
+                        self.assertEqual(solid, {(51, 153, 204)})
+                        center = size // 2 * (pix.get_rowstride() + 4)
+                        self.assertEqual(data[center+3] > 128, name == "window-close-symbolic")
+                        self.assertLess(sum(data[3::4]), size * size * 255 * 0.40)
+
     def test_action_ids_and_direction(self):
         glyphs = ACTIONS["ACTIONS"]
         self.assertEqual(len(glyphs), len(set(glyphs.values())))

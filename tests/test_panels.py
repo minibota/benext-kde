@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from beryllium import panels
+from beryllium import panels, panel_fonts
 import install
 
 API = """
@@ -115,6 +115,17 @@ class PanelResources(unittest.TestCase):
                 panels.apply(state, restore=True)
             evaluate.assert_not_called()
 
+    def test_panel_font_backup_rejects_unexpected_config_keys(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(panels, "evaluate") as evaluate:
+            path = Path(work) / panel_fonts.BACKUP
+            for clocks in ({"1:2": dict(panel_fonts.CLOCK, extra="bad")},
+                           {"1:2": dict(panel_fonts.CLOCK, fontSize="12")},
+                           {"arbitrary": panel_fonts.CLOCK}):
+                path.write_text(json.dumps({"version": 1, "shell": None, "clocks": clocks}))
+                with self.assertRaises(ValueError):
+                    panel_fonts.apply(path.parent, restore=True)
+            evaluate.assert_not_called()
+
 
 @unittest.skipUnless(shutil.which("node"), "Requires a JavaScript engine")
 class PanelSession(unittest.TestCase):
@@ -140,6 +151,63 @@ class PanelSession(unittest.TestCase):
         output = subprocess.check_output(["node", "-p", source], text=True)
         reply, self.bars = json.loads(output)
         return reply
+
+    def test_primary_bottom_clock_scope_and_rollback(self):
+        clock = dict(panel_fonts.DEFAULT, fontFamily="Example", fontWeight=400, fontSize=15,
+                     autoFontAndSize=False, showDate=True, use24hFormat=2, id=22, type=BOTTOM[-1])
+        self.bars[0]["items"].append(clock)
+        self.bars[2]["items"].append(dict(clock, id=23))
+        self.bars.append(top_panel())
+        before = copy.deepcopy(self.bars)
+        saved = panel_fonts._clocks()
+        self.assertEqual(list(saved), ["1:22"])
+        panel_fonts._clocks({"1:22": panel_fonts.CLOCK})
+        self.assertEqual(self.bars[1:], before[1:])
+        self.assertEqual(self.bars[0]["items"][-1], dict(clock, **panel_fonts.CLOCK))
+        panel_fonts._clocks(saved)
+        self.assertEqual(self.bars, before)
+        self.bars[0]["locked"] = True
+        with self.assertRaisesRegex(ValueError, "Unlock"):
+            panel_fonts._clocks({"1:22": panel_fonts.CLOCK})
+        self.bars[0].pop("locked")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            panel_fonts._clocks({"1:24": panel_fonts.CLOCK})
+        self.assertEqual(self.bars, before)
+
+    @unittest.skipUnless(shutil.which("kwriteconfig6") and shutil.which("kreadconfig6"), "Requires KDE CLI tools")
+    def test_refresh_ui_and_restore_keep_app_fonts_and_clock_format(self):
+        self.bars[0]["items"].append(dict(panel_fonts.DEFAULT, id=17, type=BOTTOM[-1],
+                                          showDate=True, showSeconds=1, use24hFormat=1))
+        before = copy.deepcopy(self.bars)
+        shell = self.state / "plasmashellrc"
+        global_config = self.state / "kdeglobals"
+        global_config.write_text("[General]\nfont=Example,10\n")
+        path = self.state / "beryllium" / panel_fonts.BACKUP
+        def run(*args):
+            with patch.object(sys, "argv", ["install.py", *args]):
+                install.main()
+        with patch.dict(os.environ, XDG_CONFIG_HOME=str(self.state), XDG_DATA_HOME=str(self.state / "share"),
+                        XDG_STATE_HOME=str(self.state), DBUS_SESSION_BUS_ADDRESS=""), \
+                patch.object(panel_fonts.fonts, "_check_families"), patch("os.geteuid", return_value=1000):
+            run("--refresh-ui", "--dry-run")
+            self.session.assert_not_called()
+            self.assertFalse(path.exists())
+            for original in (None, "Previous,12"):
+                shell.write_text("[General]\nother=unchanged\n" + (f"font={original}\n" if original else ""))
+                run("--refresh-ui")
+                self.assertIn("font=" + panel_fonts.SHELL, shell.read_text())
+                self.assertEqual(panel_fonts._clocks(), {"1:17": panel_fonts.CLOCK})
+                first = path.read_bytes()
+                self.assertEqual(json.loads(first)["shell"], original)
+                run("--refresh-ui")
+                self.assertEqual(path.read_bytes(), first)
+                run("--restore-panel-fonts")
+                self.assertFalse(path.exists())
+                self.assertEqual(self.bars, before)
+                self.assertIn("other=unchanged", shell.read_text())
+                self.assertEqual([s for s in shell.read_text().splitlines() if s.startswith("font=")],
+                                 [f"font={original}"] if original else [])
+                self.assertEqual(global_config.read_text(), "[General]\nfont=Example,10\n")
 
     def test_installer(self):
         def invoke(*options):

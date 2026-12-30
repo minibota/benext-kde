@@ -171,6 +171,30 @@ class InstallerTest(unittest.TestCase):
         for path, _ in install.assets(self.data):
             self.assertTrue(path.is_file())
 
+    def test_refresh_ui_updates_only_known_window_controls(self):
+        root = self.data / "icons/Beryllium"
+        root.mkdir(parents=True)
+        (root / "index.theme").write_text("unchanged")
+        controls = dict(install.window_controls(self.data))
+        self.assertEqual(len(controls), 4)
+        custom = next(iter(controls))
+        custom.parent.mkdir(parents=True)
+        custom.write_text("custom")
+        with patch.object(install.panel_fonts, "apply") as apply:
+            with self.assertRaisesRegex(ValueError, "Local changes"):
+                install.refresh_ui(self.data, False)
+            apply.assert_not_called()
+            self.assertEqual(custom.read_text(), "custom")
+            custom.unlink()
+            install.refresh_ui(self.data, True)
+            self.assertFalse(custom.exists())
+            install.refresh_ui(self.data, False)
+            self.assertEqual({p: p.read_bytes() for p in controls}, controls)
+            self.assertFalse(install.plan_assets(self.data, subset=install.window_controls(self.data)))
+        self.assertEqual((root / "index.theme").read_text(), "unchanged")
+        self.assertFalse((root.parent / "BerylliumDark").exists())
+        self.run_cmd.assert_not_called()
+
     def test_icon_update_is_idempotent_and_independent_of_plugins(self):
         def icons(*args):
             with patch.object(sys, "argv", ["install.py", "--icons-only", *args]):

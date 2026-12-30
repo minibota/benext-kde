@@ -54,6 +54,9 @@ class Launcher(unittest.TestCase):
             self.check_mode(["--switch", variant], [("--switch", variant)])
         self.check_mode(["--merge-panels"], [("--layout", "--merge-panels")])
         self.check_mode(["--refresh-panels"], [("--refresh-panels",)])
+        self.check_mode(["--refresh-ui"], [("--refresh-ui",)])
+        self.check_mode(["--refresh-ui", "--dry-run"], [("--refresh-ui", "--dry-run")])
+        self.check_mode(["--restore-panel-fonts"], [("--restore-panel-fonts",)])
         self.check_mode(["--refresh-panels", "--fonts"], [("--refresh-panels", "--fonts")])
         self.check_mode(["--fonts"], [("--fonts",)])
         self.check_mode(["--restore-fonts"], [("--restore-fonts",)])
@@ -64,6 +67,7 @@ class Launcher(unittest.TestCase):
 
     def test_options_are_exclusive_and_explicit(self):
         for argv in (["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"],
+                     ["--refresh-ui", "--fonts"], ["--dry-run", "--restore-panel-fonts"],
                      ["--switch", "Dark", "--fonts"], ["--panels", "--restore"]):
             with patch.object(sys, "argv", ["launcher", *argv]), self.assertRaises(SystemExit) as result:
                 launch.main()

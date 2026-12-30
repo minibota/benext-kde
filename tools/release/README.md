@@ -30,6 +30,8 @@ Each option below runs independently of the full installation. Use `python3 BeNe
 | Apply the panel layout | `--panels` |
 | Add missing widgets to an existing layout | `--merge-panels` |
 | Update panels and widgets in place | `--refresh-panels` |
+| Update installed window control icons and [Plasma and clock fonts](../../docs/PANELS.md#task-labels-and-clock) | `--refresh-ui` |
+| Restore the previous Plasma and clock fonts | `--restore-panel-fonts` |
 | Apply or restore desktop fonts | `--fonts` or `--restore-fonts` |
 | Undo the installed layout or merged widgets | `--restore-panels` |
 | Restore saved desktop settings | `--restore` |

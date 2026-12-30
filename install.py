@@ -15,8 +15,8 @@ import sys
 import tempfile
 import zipfile
 
-from beryllium import audit, fonts, office, panels, wallpaper
-from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, panel_assets, icon_assets, cursor_links,
+from beryllium import audit, fonts, office, panels, panel_fonts, wallpaper
+from beryllium.resources import (SOURCE, MODES, CURSOR, assets, extras, panel_assets, icon_assets, window_controls, cursor_links,
                                   detect_login, login_plan, publish_login)
 
 PLUGIN = "org.minibota.beryllium"
@@ -278,6 +278,22 @@ def activate_extras(args, data):
         panels.apply(backup_path().parent, dry_run=args.dry_run, merge=args.merge_panels)
 
 
+def refresh_ui(data, dry_run):
+    controls = list(window_controls(data))
+    pending = plan_assets(data, subset=controls)
+    if not controls:
+        print("No BeNext icon theme installed in the user profile. Skipping window controls.")
+    else:
+        print("BeNext window controls to update:", len(pending))
+        if not dry_run:
+            publish_assets(pending)
+            for root in {path.parents[2] for path in pending}:
+                # GTK uses the theme directory timestamp to invalidate its icon cache.
+                os.utime(root, follow_symlinks=False)
+            print("Fully quit and reopen Firefox and other GTK applications to reload the icons.")
+    panel_fonts.apply(backup_path().parent, dry_run=dry_run)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", choices=MODES,
@@ -293,6 +309,10 @@ def main():
                         help="Update the widgets, task buttons and original Kickoff icon without rebuilding panels")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview typography with Noto Sans and Noto Sans Mono")
     parser.add_argument("--restore-fonts", action="store_true", help="Restore only your previous desktop fonts")
+    parser.add_argument("--refresh-ui", action="store_true",
+                        help="Update BeNext window controls, the Plasma shell font and the primary bottom clock")
+    parser.add_argument("--restore-panel-fonts", action="store_true",
+                        help="Restore the Plasma shell and clock fonts without changing other settings")
     parser.add_argument("--restore-layout", action="store_true", help="Restore only the previous panel layout")
     parser.add_argument("--office", action="store_true", help="Register the LibreOffice extension and copy the OpenOffice assets")
     parser.add_argument("--keep-wallpaper", action="store_true", help="Keep the current wallpaper")
@@ -307,6 +327,9 @@ def main():
     icons.add_argument("--audit-icons", action="store_true",
                        help="Check icon coverage for local launchers without installing anything")
     args = parser.parse_args()
+    for option in ("refresh_ui", "restore_panel_fonts"):
+        if getattr(args, option) and any(v for k, v in vars(args).items() if k not in (option, "dry_run")):
+            parser.error("Use --" + option.replace("_", "-") + " on its own or with --dry-run.")
     if args.merge_panels and not args.layout:
         parser.error("Use --layout --merge-panels to keep your existing top and bottom panels.")
     optional = args.layout or args.office or args.refresh_panels or args.fonts
@@ -331,6 +354,12 @@ def main():
         parser.error("Run the installer as your regular user without sudo.")
     try:
         data = data_home()
+        if args.refresh_ui:
+            refresh_ui(data, args.dry_run)
+            return
+        if args.restore_panel_fonts:
+            panel_fonts.apply(backup_path().parent, restore=True, dry_run=args.dry_run)
+            return
         if args.audit_icons:
             audit.report(data)
             return
@@ -365,6 +394,9 @@ def main():
         if args.restore:
             state = backup_path().parent
             extras_saved = (state / "fonts.json").exists() or (state / "panels.json").exists()
+            if (state / panel_fonts.BACKUP).exists():
+                panel_fonts.apply(state, restore=True, dry_run=args.dry_run)
+                extras_saved = True
             if (state / "fonts.json").exists():
                 fonts.apply(state, restore=True, dry_run=args.dry_run)
             if (state / "panels.json").exists():

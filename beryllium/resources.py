@@ -31,6 +31,17 @@ def icon_assets(data):
         yield from tree(SOURCE / directory, data / directory, {".theme", ".svg"})
 
 
+def window_controls(data):
+    """Only update client-side window controls in installed BeNext themes."""
+    for theme in ("Beryllium", "BerylliumDark"):
+        root = Path("icons") / theme
+        if not (data / root / "index.theme").is_file():
+            continue
+        for action in ("minimize", "maximize", "restore", "close"):
+            path = root / "actions/symbolic" / f"window-{action}-symbolic.svg"
+            yield data / path, (SOURCE / path).read_bytes()
+
+
 def extras(data, *, layout=True, office=True):
     if layout:
         # A standalone panel installation also works with Breeze and other icon themes.
