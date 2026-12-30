@@ -73,11 +73,11 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 | Undo only the installer's panel changes | `python3 install.py --restore-layout` |
 | Check [launcher icon coverage](ICONS.md#missing-icons) | `python3 install.py --audit-icons` |
 | Install or update both icon themes only | `python3 install.py --icons-only` |
-| Install [office resources](../office/README.md) and try to register the LibreOffice extension | `python3 install.py --office` |
+| Install [office resources](../office/README.md) and activate matching LibreOffice colors and icons | `python3 install.py --office` |
 | Install the desktop and both sets of login assets | `python3 install.py --apply --login both` |
 | Restore saved desktop preferences, panels and fonts | `python3 install.py --restore` |
 
-A full installation copies both widgets, the layout template, the [application themes](../APPLICATIONS.md) and the office files. Applying the layout and registering the office extension are optional. Close LibreOffice before using `--office`. The following commands combine these steps with Light and the detected display manager’s assets.
+A full installation copies both widgets, the layout template, the [application themes](../APPLICATIONS.md) and the office files. In a source checkout, use `--layout` for the panels and `--office` for LibreOffice activation. Close LibreOffice before using `--office`. The following commands combine these steps with Light and the detected display manager’s assets.
 
 ```sh
 python3 install.py --dry-run --apply --layout --office --login auto
@@ -101,7 +101,36 @@ Sign out and back in to reload Plasma. The global themes appear as **BeNext Ligh
 
 ## Login screen
 
-The optional `--login auto` flag checks the target of `/etc/systemd/system/display-manager.service`. An unrecognized manager skips that step. You can also specify `--login sddm`, `--login plasmalogin` or `--login both`. The installer leaves the service, authentication settings, default session and automatic login unchanged. You choose the appearance in System Settings.
+The login screen belongs to the system display manager. Fedora KDE installations may use [Plasma Login Manager or SDDM](https://fedoraproject.org/wiki/Changes/PlasmaLoginManager), even on the same Fedora release. Check the configured manager before choosing a theme.
+
+```sh
+readlink -f /etc/systemd/system/display-manager.service
+```
+
+| Service | What BeNext provides | Where to select it in System Settings |
+| --- | --- | --- |
+| `plasmalogin.service` | Two Folds wallpapers for KDE's sign-in form | Search for **Login Screen** and open **Configure Appearance…** |
+| `sddm.service` | Two Qt 6 sign-in themes with their own form and background | Search for **Login Screen (SDDM)** |
+
+### Install only the login assets
+
+From a source checkout, preview the file list and then install the assets for the detected manager.
+
+```sh
+python3 install.py --login-only auto --dry-run
+python3 install.py --login-only auto
+```
+
+With a launcher that lists `--login` in `--help`, use the following commands instead. The original v0.8.2 launcher did not expose this option.
+
+```sh
+python3 BeNext.pyz --login auto --dry-run
+python3 BeNext.pyz --login auto
+```
+
+Both commands accept `sddm`, `plasmalogin` or `both` in place of `auto`. An unrecognized manager skips automatic installation. To include login assets in a full source installation, use `python3 install.py --apply --login auto`.
+
+Only missing assets require `sudo` and a writable `/usr`. The installer leaves the service, authentication settings, default session and automatic login unchanged. Select the theme or background separately and click **Apply**. This affects all accounts. Switching your desktop between Light and Dark leaves the sign-in screen unchanged.
 
 ### SDDM
 
@@ -121,7 +150,7 @@ Then select **BeNext Light** or **BeNext Dark** in the SDDM section of System Se
 
 ### Plasma Login Manager and screen locking
 
-Plasma Login Manager keeps the KDE form. Select a **BeNext Light · Folds** or **BeNext Dark · Folds** image in the [login wallpaper settings](../plasmalogin/README.md). Screen locking is independent. Choose the same background in your own lock screen settings if desired.
+Open **Login Screen → Configure Appearance…**. Set **Wallpaper type** to **Image** and choose **BeNext Light · Folds** or **BeNext Dark · Folds**. The [login wallpaper guide](../plasmalogin/README.md) lists the exact JPEG paths if the images are missing from the gallery. Screen locking is independent. Choose the same background in your own lock screen settings if desired.
 
 ## Restore previous settings
 
@@ -132,13 +161,14 @@ Use `--apply` for the first activation so the installer can save your previous s
 | `appearance.json` | Previous values of the settings changed by the installer. Color recovery uses the scheme name and falls back to Breeze Light if none was set. |
 | `wallpapers.json` | Previous image paths for each desktop reported by Plasma. Slideshows and other wallpaper plugins stay in place. |
 | `panels.json` | Identifiers and ownership information for [undoing the panel installation](PANELS.md#restore-the-layout). |
+| `libreoffice.json` | Original LibreOffice appearance settings. Close LibreOffice before using `--restore-office` or `--restore`. |
 | `fonts.json` | Font preferences saved when you opted into [Noto](#optional-fonts). Use `--restore-fonts` to restore them separately. |
 
 ```sh
 python3 install.py --restore
 ```
 
-This restores the saved panel layout, appearance, wallpapers and font preferences. If a display is disconnected, reconnect it and repeat the command to restore its pending backgrounds. Installed assets remain available. Undo manual changes to login, lock screen and application profiles in their respective settings.
+This restores the saved panel layout, appearance, wallpapers, LibreOffice appearance and font preferences. If a display is disconnected, reconnect it and repeat the command to restore its pending backgrounds. Installed assets remain available. Undo manual changes to login, lock screen and application profiles in their respective settings.
 
 ### Recovery from a text console
 

@@ -20,13 +20,17 @@ python3 BeNext.pyz --dry-run
 python3 BeNext.pyz
 ```
 
-The default installation offers to install missing RPM dependencies, builds the native plugins, applies Light with Noto fonts and requests the standard [panel layout](../../docs/PANELS.md). Dark is installed alongside Light. Sign out and back in to reload Plasma. The [source installer](../../docs/INSTALL.md) lets you select individual components.
+The default installation offers to install missing RPM dependencies, builds the native plugins, applies Light with Noto fonts and requests the standard [panel layout](../../docs/PANELS.md). Dark is installed alongside Light. Close LibreOffice before setup or switching variants. The launcher automatically selects the matching [LibreOffice theme and icons](../../office/README.md) when a compatible installation is available. Sign out and back in to reload Plasma. The [source installer](../../docs/INSTALL.md) lets you select individual components.
 
 Each option below runs independently of the full installation. Use `python3 BeNext.pyz --help` for the complete list.
 
 | Goal | Launcher option |
 | --- | --- |
 | Switch the active theme | `--switch Light` or `--switch Dark` |
+| Match LibreOffice to the active BeNext variant | `--office` |
+| Set only LibreOffice to Light or Dark | `--office Light` or `--office Dark` |
+| Restore the previous LibreOffice appearance | `--restore-office` |
+| Install [login assets](../../docs/INSTALL.md#login-screen) for manual selection | `--login auto`, `--login sddm`, `--login plasmalogin` or `--login both` |
 | Apply the panel layout | `--panels` |
 | Add missing widgets to an existing layout | `--merge-panels` |
 | Update panels and widgets in place | `--refresh-panels` |
@@ -35,6 +39,8 @@ Each option below runs independently of the full installation. Use `python3 BeNe
 | Apply or restore desktop fonts | `--fonts` or `--restore-fonts` |
 | Undo the installed layout or merged widgets | `--restore-panels` |
 | Restore saved desktop settings | `--restore` |
+
+Run `--help` to see which options your download supports. The original v0.8.2 release predates the Office and login options. Preview either with `--dry-run` before installing.
 
 ## Build from a commit
 

@@ -59,7 +59,8 @@ class InstallerTest(unittest.TestCase):
                 self.invoke("--skip-plugins", "--apply", "--layout", "--office")
                 theme.assert_called_once_with("Dark", False, False, keep_wallpaper=False)
                 panel.assert_called_once_with(install.backup_path().parent, dry_run=False, merge=False)
-                office.assert_called_once_with(self.data, dry_run=False)
+                office.assert_called_once_with(self.data / "beryllium/office/BerylliumIcons.oxt",
+                                               install.backup_path().parent, "Dark", dry_run=False, optional=True)
 
     def test_layout_only_includes_both_applets_without_legacy_assets(self):
         with patch.object(install.panels, "apply") as panel, patch.object(sys, "argv", ["install.py", "--layout"]):
@@ -80,34 +81,43 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(panel.call_count, 2)
 
     def test_office_only(self):
-        with patch.object(sys, "argv", ["install.py", "--office", "--dry-run"]):
-            install.main()
-        self.assertFalse(self.data.exists())
-        registered = """Identifier: org.minibota.beryllium.office
-  Version: 0.8.2
-  is registered: yes
-  Media-Type: application/vnd.sun.star.package-bundle
-"""
-        with patch.object(sys, "argv", ["install.py", "--office"]), patch.object(
-            install.office, "_run", side_effect=["LibreOffice 25.2.3.2", "", "", registered, "LibreOffice 25.2", registered]
-        ) as external:
-            install.main()
-            install.main()
-            calls = [c.args for c in external.call_args_list if c.args[1] == "add"]
-            self.assertEqual(calls, [("/usr/bin/mock", "add", "--suppress-license",
-                                      str(self.data / "beryllium/office/BerylliumIcons.oxt"))])
+        with patch.object(install.office, "register") as register:
+            with patch.object(sys, "argv", ["install.py", "--office", "--dry-run"]):
+                install.main()
+            self.assertFalse(self.data.exists())
+            register.assert_called_once_with(self.data / "beryllium/office/BerylliumIcons.oxt",
+                                             install.backup_path().parent, None, dry_run=True, optional=False)
+            with patch.object(sys, "argv", ["install.py", "--office", "Dark"]):
+                install.main()
+            self.assertEqual(register.call_args.args[-1], "Dark")
         self.assertEqual(list(self.data.iterdir()), [self.data / "beryllium"])
-        self.assertIn("Extension registered", self.output.getvalue())
+        self.assertTrue((self.data / "beryllium/office/BerylliumIcons.oxt").is_file())
+        self.run_cmd.assert_not_called()
 
-    def test_office_fallback(self):
-        with patch.object(install.office, "_run", return_value="OpenOffice 4") as external:
-            install.office.register(self.data)
-            external.assert_called_once()
-        with patch.object(install.office, "_run", side_effect=["LibreOffice 25.8", "", "", ""]):
-            install.office.register(self.data)
-        self.assertNotIn("Extension registered", self.output.getvalue())
-        self.assertIn("did not confirm", self.output.getvalue())
-        self.assertIn("BerylliumIcons.oxt", self.output.getvalue())
+    def test_switch_syncs_office_without_installing_panels(self):
+        self.invoke("--skip-plugins")
+        with patch.object(sys, "argv", ["install.py", "--switch", "Dark", "--office"]), \
+                patch.object(install.office, "register") as register, patch.object(install, "apply_theme") as theme:
+            install.main()
+            theme.assert_called_once_with("Dark", False, False, keep_wallpaper=False)
+            register.assert_called_once_with(install.SOURCE / "office/BerylliumIcons.oxt",
+                                             install.backup_path().parent, "Dark", dry_run=False, optional=True)
+
+    def test_login_assets_only(self):
+        for manager in ("sddm", "plasmalogin", None):
+            with patch.object(sys, "argv", ["install.py", "--login-only", "auto"]), \
+                    patch.object(install, "detect_login", return_value=manager), \
+                    patch.object(install, "login_plan", return_value=[]) as plan, \
+                    patch.object(install, "publish_login") as publish:
+                install.main()
+                if manager:
+                    plan.assert_called_once_with(manager)
+                    publish.assert_called_once_with(manager, [], False)
+                else:
+                    plan.assert_not_called()
+                    publish.assert_not_called()
+        self.assertFalse(self.data.exists())
+        self.run_cmd.assert_not_called()
 
     def test_incompatible_extra_options(self):
         for args in (["--office", "--icons-only"], ["--layout", "--audit-icons"],

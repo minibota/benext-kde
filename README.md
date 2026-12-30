@@ -77,6 +77,8 @@ Run these commands from the folder containing the installer.
 | Undo the panel setup | `python3 BeNext.pyz --restore-panels` |
 | Restore saved desktop settings | `python3 BeNext.pyz --restore` |
 
+For builds with `--office` and `--login` in `--help`, see [LibreOffice setup](office/README.md) and [login screen settings](docs/INSTALL.md#login-screen). Close LibreOffice before installing or switching themes so its colors and icons can follow BeNext.
+
 Restoring [saved settings](docs/INSTALL.md#restore-previous-settings) keeps the installed themes available.
 
 ## Make it yours

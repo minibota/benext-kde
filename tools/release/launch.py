@@ -109,8 +109,8 @@ def installer(repo, *args):
 
 
 def appearance(repo):
-    installer(repo, "Light", "--apply", "--fonts", "--dry-run")
-    installer(repo, "Light", "--apply", "--fonts")
+    installer(repo, "Light", "--apply", "--fonts", "--office", "--dry-run")
+    installer(repo, "Light", "--apply", "--fonts", "--office")
     for args, value in [(["--file", "kdeglobals", "--group", "General", "--key", "ColorScheme"], "BerylliumLight"),
                         (["--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key", "library"],
                          "org.minibota.beryllium")]:
@@ -132,11 +132,16 @@ def panels(repo, merge=False):
 def main():
     parser = argparse.ArgumentParser(
         description=f"BeNext KDE {VERSION} for Fedora KDE. By default, install both variants, "
-                    "activate Light with Noto fonts and apply the two-panel layout.", allow_abbrev=False)
+                    "activate Light with Noto fonts, match LibreOffice and apply the two-panel layout.", allow_abbrev=False)
     parser.add_argument("--version", action="version", version=f"BeNext KDE {VERSION} ({REV})")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview fonts alone or with --refresh-panels")
     group = parser.add_mutually_exclusive_group()
-    parser.add_argument("--dry-run", action="store_true", help="Preview installation or --refresh-ui without changes")
+    parser.add_argument("--dry-run", action="store_true", help="Preview installation, UI, Office or login changes")
+    group.add_argument("--office", nargs="?", choices=("Light", "Dark", "auto"), const="auto",
+                       help="Apply only the LibreOffice theme and icons. Default: follow BeNext")
+    group.add_argument("--restore-office", action="store_true", help="Restore only the previous LibreOffice appearance")
+    group.add_argument("--login", nargs="?", choices=("auto", "sddm", "plasmalogin", "both"), const="auto",
+                       help="Install only login assets for manual selection in System Settings")
     group.add_argument("--refresh-ui", action="store_true", help="Update BeNext window controls, Plasma labels and the primary bottom clock")
     group.add_argument("--restore-panel-fonts", action="store_true", help="Restore the previous Plasma and clock fonts")
     group.add_argument("--switch", choices=("Light", "Dark"), help="Switch between installed variants without rebuilding")
@@ -147,24 +152,33 @@ def main():
     group.add_argument("--restore-fonts", action="store_true", help="Restore only the previous desktop fonts")
     group.add_argument("--restore-panels", action="store_true", help="Restore only the saved panel layout")
     args = parser.parse_args()
-    if args.dry_run and any(v for k, v in vars(args).items() if k not in ("dry_run", "refresh_ui")):
-        parser.error("Use --dry-run alone or with --refresh-ui.")
+    if args.dry_run and any(v for k, v in vars(args).items()
+                            if k not in ("dry_run", "refresh_ui", "office", "restore_office", "login")):
+        parser.error("Use --dry-run alone or with --refresh-ui, --office, --restore-office or --login.")
     if args.fonts and any(v for k, v in vars(args).items() if k not in ("fonts", "refresh_panels")):
         parser.error("Use --fonts on its own or with --refresh-panels.")
     if not args.dry_run:
         require(os.geteuid() != 0, "Run this launcher as a regular user without sudo.")
-        session()
+        if not (args.office or args.restore_office or args.login):
+            session()
     with tempfile.TemporaryDirectory(prefix="benext-kde-") as tmp:
         repo = unpack(Path(tmp), payload())
-        if args.refresh_ui:
-            installer(repo, "--refresh-ui", *(["--dry-run"] if args.dry_run else []))
+        preview = ["--dry-run"] if args.dry_run else []
+        if args.office:
+            installer(repo, "--office", args.office, *preview)
+        elif args.restore_office:
+            installer(repo, "--restore-office", *preview)
+        elif args.login:
+            installer(repo, "--login-only", args.login, *preview)
+        elif args.refresh_ui:
+            installer(repo, "--refresh-ui", *preview)
         elif args.restore_panel_fonts:
             installer(repo, "--restore-panel-fonts")
         elif args.dry_run:
-            installer(repo, "Light", "--apply", "--layout", "--fonts", "--dry-run")
+            installer(repo, "Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")
             print("Fedora packages for BeNext:", " ".join(PACKAGES))
         elif args.switch:
-            installer(repo, "--switch", args.switch)
+            installer(repo, "--switch", args.switch, "--office")
         elif args.restore_fonts:
             installer(repo, "--restore-fonts")
         elif args.refresh_panels or args.fonts:

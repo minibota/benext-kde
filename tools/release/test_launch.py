@@ -41,17 +41,23 @@ class Launcher(unittest.TestCase):
              patch.object(launch, "output", side_effect=["BerylliumLight", "org.minibota.beryllium"]):
             launch.main()
             self.assertEqual(installer.call_args_list, [call(self.root, *args) for args in expected])
-            self.assertEqual(session.call_count, int("--dry-run" not in argv))
+            self.assertEqual(session.call_count, int(not set(argv).intersection({"--dry-run", "--office", "--restore-office", "--login"})))
             if full or "--fonts" in argv:
                 packages.assert_called_once_with((launch.PACKAGES if full else []) + ["test-fonts"])
             else:
                 packages.assert_not_called()
 
     def test_modes(self):
-        default = [("Light", "--apply", "--fonts", "--dry-run"), ("Light", "--apply", "--fonts"), ("--layout",)]
+        default = [("Light", "--apply", "--fonts", "--office", "--dry-run"), ("Light", "--apply", "--fonts", "--office"), ("--layout",)]
         self.check_mode([], default, full=True)
         for variant in ("Light", "Dark"):
-            self.check_mode(["--switch", variant], [("--switch", variant)])
+            self.check_mode(["--switch", variant], [("--switch", variant, "--office")])
+            self.check_mode(["--office", variant], [("--office", variant)])
+        self.check_mode(["--office"], [("--office", "auto")])
+        self.check_mode(["--office", "--dry-run"], [("--office", "auto", "--dry-run")])
+        self.check_mode(["--restore-office"], [("--restore-office",)])
+        self.check_mode(["--login"], [("--login-only", "auto")])
+        self.check_mode(["--login", "sddm", "--dry-run"], [("--login-only", "sddm", "--dry-run")])
         self.check_mode(["--merge-panels"], [("--layout", "--merge-panels")])
         self.check_mode(["--refresh-panels"], [("--refresh-panels",)])
         self.check_mode(["--refresh-ui"], [("--refresh-ui",)])
@@ -63,10 +69,11 @@ class Launcher(unittest.TestCase):
         self.check_mode(["--panels"], [("--layout",)])
         self.check_mode(["--restore-panels"], [("--restore-layout",)])
         self.check_mode(["--restore"], [("--restore",)])
-        self.check_mode(["--dry-run"], [("Light", "--apply", "--layout", "--fonts", "--dry-run")])
+        self.check_mode(["--dry-run"], [("Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")])
 
     def test_options_are_exclusive_and_explicit(self):
-        for argv in (["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"],
+        for argv in (["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"], ["--office", "Classic"],
+                     ["--login", "--office"], ["--restore-office", "--office"], ["--office", "--fonts"],
                      ["--refresh-ui", "--fonts"], ["--dry-run", "--restore-panel-fonts"],
                      ["--switch", "Dark", "--fonts"], ["--panels", "--restore"]):
             with patch.object(sys, "argv", ["launcher", *argv]), self.assertRaises(SystemExit) as result:
@@ -159,7 +166,7 @@ class Launcher(unittest.TestCase):
             help_text = run("--help")
             self.assertIn("--switch", help_text)
             self.assertNotIn("--publish", help_text)
-            self.assertIn("stub Light --apply --layout --fonts --dry-run", run("--dry-run"))
+            self.assertIn("stub Light --apply --layout --fonts --office --dry-run", run("--dry-run"))
 
 
 if __name__ == "__main__":

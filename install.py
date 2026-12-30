@@ -273,7 +273,11 @@ def activate_extras(args, data):
     if args.refresh_panels:
         panels.refresh(backup_path().parent, dry_run=args.dry_run)
     if args.office:
-        office.register(data, dry_run=args.dry_run)
+        variant = args.mode or ("Light" if args.apply else None)
+        if args.office != "auto":
+            variant = args.office
+        office.register(data / "beryllium/office/BerylliumIcons.oxt", backup_path().parent,
+                        variant, dry_run=args.dry_run, optional=args.apply)
     if args.layout:
         panels.apply(backup_path().parent, dry_run=args.dry_run, merge=args.merge_panels)
 
@@ -314,10 +318,14 @@ def main():
     parser.add_argument("--restore-panel-fonts", action="store_true",
                         help="Restore the Plasma shell and clock fonts without changing other settings")
     parser.add_argument("--restore-layout", action="store_true", help="Restore only the previous panel layout")
-    parser.add_argument("--office", action="store_true", help="Register the LibreOffice extension and copy the OpenOffice assets")
+    parser.add_argument("--office", nargs="?", const="auto", choices=(*MODES, "auto"),
+                        help="Install and activate LibreOffice colors and icons, defaulting to the active BeNext variant")
+    parser.add_argument("--restore-office", action="store_true", help="Restore only the previous LibreOffice appearance")
     parser.add_argument("--keep-wallpaper", action="store_true", help="Keep the current wallpaper")
     parser.add_argument("--login", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
                         help="Install system-wide login assets without changing the display manager or activating the assets")
+    parser.add_argument("--login-only", choices=["auto", "sddm", "plasmalogin", "both"], nargs="?", const="auto",
+                        help="Install only login assets. Keep the desktop and sign-in configuration unchanged")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--skip-decoration", "--skip-plugins", action="store_true", help="Skip the KWin and Qt style plugins. Installing login assets still requires sudo.")
     group.add_argument("--replace-decoration", "--replace-plugins", action="store_true", help="Replace existing versions of the native plugins")
@@ -327,7 +335,7 @@ def main():
     icons.add_argument("--audit-icons", action="store_true",
                        help="Check icon coverage for local launchers without installing anything")
     args = parser.parse_args()
-    for option in ("refresh_ui", "restore_panel_fonts"):
+    for option in ("refresh_ui", "restore_panel_fonts", "restore_office", "login_only"):
         if getattr(args, option) and any(v for k, v in vars(args).items() if k not in (option, "dry_run")):
             parser.error("Use --" + option.replace("_", "-") + " on its own or with --dry-run.")
     if args.merge_panels and not args.layout:
@@ -346,14 +354,20 @@ def main():
         parser.error("Use --icons-only or --audit-icons on its own, without desktop options.")
     if args.restore and args.keep_wallpaper:
         parser.error("--restore also restores saved wallpapers. Omit --keep-wallpaper.")
+    if args.office and args.office != "auto" and (args.apply or args.mode or args.switch):
+        parser.error("Use --office Light or --office Dark separately, or omit its variant to follow the desktop.")
     if args.restore or args.switch:
-        if ((args.restore and args.switch) or optional or args.mode or args.apply
+        if ((args.restore and args.switch) or args.layout or args.refresh_panels or args.fonts
+                or (args.restore and args.office) or args.mode or args.apply
                 or args.login or args.skip_decoration or args.replace_decoration):
             parser.error("Use --switch or --restore separately, without installation options.")
     if os.geteuid() == 0 and not (args.dry_run or args.audit_icons):
         parser.error("Run the installer as your regular user without sudo.")
     try:
         data = data_home()
+        if args.restore_office:
+            office.restore(backup_path().parent, dry_run=args.dry_run)
+            return
         if args.refresh_ui:
             refresh_ui(data, args.dry_run)
             return
@@ -377,7 +391,7 @@ def main():
         if args.restore_fonts:
             fonts.apply(backup_path().parent, restore=True, dry_run=args.dry_run)
             return
-        if optional and not (args.apply or args.mode or args.login or args.keep_wallpaper
+        if optional and not (args.apply or args.mode or args.switch or args.login or args.keep_wallpaper
                              or args.skip_decoration or args.replace_decoration):
             files = panel_assets(data) if args.refresh_panels else extras(data, layout=args.layout, office=args.office)
             pending = plan_assets(data, subset=files)
@@ -387,13 +401,23 @@ def main():
             activate_extras(args, data)
             return
         detected = detect_login()
-        manager = detected if args.login == "auto" else args.login
+        requested = args.login_only or args.login
+        manager = detected if requested == "auto" else requested
         print("Display manager:", detected or "not detected", "(unchanged)")
-        if args.login and not manager:
-            print("Skipping login assets. Specify --login sddm or --login plasmalogin if appropriate.")
+        if requested and not manager:
+            print("No supported login manager detected. Choose sddm or plasmalogin explicitly if appropriate.")
+        managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])
+        greeters = {name: login_plan(name) for name in managers}
+        if args.login_only:
+            for name, files in greeters.items():
+                publish_login(name, files, args.dry_run)
+            return
         if args.restore:
             state = backup_path().parent
             extras_saved = (state / "fonts.json").exists() or (state / "panels.json").exists()
+            if (state / office.profile.BACKUP).exists():
+                office.restore(state, dry_run=args.dry_run)
+                extras_saved = True
             if (state / panel_fonts.BACKUP).exists():
                 panel_fonts.apply(state, restore=True, dry_run=args.dry_run)
                 extras_saved = True
@@ -412,12 +436,14 @@ def main():
             if not all(path.is_file() for path in required):
                 raise ValueError("Run python3 install.py to install both variants before switching.")
             apply_theme(args.switch, False, args.dry_run, keep_wallpaper=args.keep_wallpaper)
+            state = backup_path().parent
+            if args.office or (state / office.profile.BACKUP).exists():
+                office.register(SOURCE / "office/BerylliumIcons.oxt", state, args.switch,
+                                dry_run=args.dry_run, optional=True)
             return
         print("Included variants: BeNext Light and BeNext Dark")
         pending = plan_assets(data)
         links = list(cursor_links(data))
-        managers = ("sddm", "plasmalogin") if manager == "both" else ([manager] if manager else [])
-        greeters = {name: login_plan(name) for name in managers}
         if not args.skip_decoration:
             build_plugins(args.replace_decoration, args.dry_run)
         updates = sum(old is not None for _, old in pending.values())

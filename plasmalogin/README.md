@@ -2,13 +2,15 @@
 
 BeNext supplies the wallpaper. KDE keeps its own sign-in form and authentication settings.
 
-Run this command from the repository root to install both wallpapers for the login manager and copy the theme resources to your account. It skips compilation of the native plugins.
+Run this command from the repository root to install only the two login wallpapers.
 
 ```sh
-python3 install.py --skip-plugins --login plasmalogin
+python3 install.py --login-only plasmalogin
 ```
 
-In System Settings, find Plasma Login, choose an image background and select **BeNext Light · Folds** or **BeNext Dark · Folds**. If the gallery has not refreshed, select a JPEG directly.
+Launchers with the `--login` option also support `python3 BeNext.pyz --login plasmalogin`.
+
+In System Settings, search for **Login Screen → Configure Appearance…**, set **Wallpaper type** to **Image** and select **BeNext Light · Folds** or **BeNext Dark · Folds**. If the gallery has not refreshed, select a JPEG directly.
 
 | Variant | Wallpaper |
 | --- | --- |

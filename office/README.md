@@ -2,21 +2,30 @@
 
 ## LibreOffice 25.2 and later
 
-### Install the extension
+### Automatic setup
 
-The full BeNext `.pyz` installation copies [BerylliumIcons.oxt](BerylliumIcons.oxt) to `$XDG_DATA_HOME/beryllium/office/`. This single extension contains both themes, both icon sets and both color palettes. The launcher leaves activation to LibreOffice.
+Close all LibreOffice windows first. The BeNext launcher detects LibreOffice, registers [BerylliumIcons.oxt](BerylliumIcons.oxt) for your account and selects the theme and icons during installation and when you run `--switch Light` or `--switch Dark`.
 
-1. In Writer or Calc, open **Tools → Extensions** (`Ctrl+Alt+E`). If **BeNext Light and Dark · Icons and colors** is already enabled, skip to [Choose the theme and icons](#choose-the-theme-and-icons).
-2. Click **Add** and select `~/.local/share/beryllium/office/BerylliumIcons.oxt` or the file you downloaded. If you set a custom `XDG_DATA_HOME`, use that directory in place of `~/.local/share`.
-3. If prompted, install for your account. Close all LibreOffice windows and reopen Writer or Calc.
-
-**From a source checkout** you can instead close LibreOffice and run the following command from the repository root as your desktop user.
+To update LibreOffice without touching the desktop, run the launcher from your download folder. These options require a build that lists `--office` in `--help`. The original v0.8.2 launcher only copies the extension.
 
 ```sh
-python3 install.py --office
+python3 BeNext.pyz --office --dry-run
+python3 BeNext.pyz --office
 ```
 
-The source installer copies the office files and tries to register the extension with `unopkg`. If it cannot confirm registration, use **Tools → Extensions** in the LibreOffice installation you normally run. The `--office` option is available only in `install.py`.
+With no variant specified, `--office` reads the BeNext color scheme from KDE and falls back to Light. Use `--office Light` or `--office Dark` for a specific variant. With a source checkout, use `python3 install.py --office` instead. For initial setup from source, add `--office` to `--apply`.
+
+The installer checks the native LibreOffice installation first and tries the standard Flatpak if no native installation is detected. It targets the standard user profile. Flatpak support is experimental. A missing, unsupported or locked installation does not block a desktop installation or switch. Close LibreOffice and retry with `--office`. Changing colors directly in Plasma System Settings does not trigger a sync.
+
+Use `--restore-office` to restore only the original LibreOffice appearance. BeNext saves the previous theme, icon set, application appearance and theming preference in `$XDG_STATE_HOME/beryllium/libreoffice.json` (usually under `~/.local/state`). Restore leaves the extension installed. Documents and templates are untouched.
+
+### Manual installation
+
+The full installation copies both themes, icon sets and palettes in a single extension. If automatic setup is unavailable, install it from LibreOffice.
+
+1. In Writer or Calc, open **Tools → Extensions** (`Ctrl+Alt+E`). If **BeNext Light and Dark · Icons and colors** is already enabled, skip to [Choose the theme and icons](#choose-the-theme-and-icons).
+2. Click **Add** and select `~/.local/share/beryllium/office/BerylliumIcons.oxt` or the downloaded file. For a custom `XDG_DATA_HOME`, use that directory in place of `~/.local/share`.
+3. If prompted, install for your account. Close all LibreOffice windows and reopen Writer or Calc.
 
 ### Choose the theme and icons
 
@@ -34,7 +43,7 @@ Click **OK**. If the names are missing, check **Help → About LibreOffice** for
 
 The document palettes are optional. Choose one in a text or fill color picker to use the swatches in a document. Each has ten variant colors and thirty shared colors.
 
-The extension provides 148 icon groups covering 257 UNO command names, including aliases, at 16, 24 and 32 px. LibreOffice supplies icons for other commands. Installing the extension preserves your current theme, page color and document styles. After switching your Plasma theme, check both selectors in LibreOffice.
+The extension provides 148 icon groups covering 257 UNO command names, including aliases, at 16, 24 and 32 px. LibreOffice supplies icons for other commands. Installing the OXT manually leaves the current selection unchanged. The launcher selects both settings for you.
 
 To remove the extension, switch the appearance and icon settings back to automatic and remove BeNext in the Extension Manager.
 
@@ -52,7 +61,7 @@ Run these commands from the repository root with `rsvg-convert` on your path. Th
 
 ```sh
 python3 tools/office/generate.py
-python3 -B -m unittest discover -s tests -p test_office.py
+python3 -B -m unittest discover -s tests -p 'test_office*.py'
 ```
 
 For details, see the LibreOffice guides to [bundling icon themes](https://design.blog.documentfoundation.org/2017/10/23/how-to-bundle-icon-themes/) and [appearance](https://help.libreoffice.org/latest/en-US/text/shared/optionen/01012000.html) and the Apache OpenOffice guides to [color palettes](https://wiki.openoffice.org/wiki/Documentation/AOO4_User_Guides/Getting_Started/Getting_Started_with_Draw/Choosing_and_Defining_Colors) and [toolbar icons](https://wiki.openoffice.org/wiki/Documentation/AOO4_User_Guides/Writer_Guide/Customizing_Writer/Customizing_Toolbars/Choosing_Icons_for_Toolbar_Commands).
