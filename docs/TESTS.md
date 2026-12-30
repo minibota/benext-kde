@@ -2,7 +2,7 @@
 
 The repository includes the generated assets. Only run the [generators](#regenerate-assets) when editing those assets. Run the tests from the repository root.
 
-The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies. Native and live desktop tests are separate.
+The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies. A second job builds the native plugins on Debian 13 and runs CTest with a private D-Bus session. Live desktop tests remain separate.
 
 ## Dependencies
 
@@ -56,6 +56,8 @@ mkdir -p build-qml
 ### Native plugins and Plasma controls
 
 - **Decoration** renders `build/preview.png` at several widths and scales from 100% to 200%. When the private KDecoration3 API is available, the test also loads the plugin through KPluginFactory with a simulated compositor.
+- **Activity** uses `dbus-run-session` with simulated Konsole objects and synthetic audio streams. It checks foreground activity, exit status, attention and Focus mode. The default test skips the audio server. On a system with PulseAudio and its command-line tools, run `sh tests/playback.sh "$PWD/build/activity-test"` as a regular user to verify two independent playback streams, mute, unmute and teardown on a private null sink.
+- **Arrange** uses Node.js to test shortcut dispatch, geometry, desktop and output selection, window exclusions and restore behavior.
 - **KSvg** produces `build-frames/preview.png`. It checks 430 frame combinations across five scales and 720 additional edge cases. The `hint-stretch-borders` hint prevents a one-pixel repeat outside the border at fractional scales.
 - **Menus and Dolphin** load the Qt plugin and check selection, keyboard navigation and toolbar states in both text directions. The Dolphin test covers both palettes.
 - **Controls** cover 330 frames and 80 slider elements. The mixer test uses two independent Plasma Components 3 sliders with simulated levels, testing keyboard and mouse input, limits and disabled states.
@@ -77,9 +79,9 @@ The installer suite checks that `--icons-only` skips compilation, limits changes
 
 Use a disposable account in a Plasma session. Offscreen tests cover rendering and simulated input. Live authentication, KWin behavior, session services and application integrations require separate checks.
 
-1. Run `python3 install.py --dry-run --apply --login auto`. Check the detected display manager and native plugin paths. Install with `python3 install.py --apply --layout` in the test account and verify that repeating `python3 install.py --layout` preserves the layout.
-2. Switch Light → Dark → Light. Inspect focus, long titles, maximized windows, KWin shadows and panel edges on displays at different scales.
-3. Switch and create desktops, trigger a window attention request and check unread counts where supported. Compare Pulse readings with KSystemStats. Play audio and test the input and output controls.
+1. Run `python3 install.py --dry-run --apply --login auto`. Check the detected display manager and native plugin paths. Install with `python3 install.py --apply` in the test account and verify that repeating `python3 install.py --layout` preserves the layout.
+2. Switch Light → Dark → Light. Test Shift-drag, Shift-double-click, ordinary moves, button presses, compact maximized frames and fractional scales. Enable [BeNext Arrange](ARRANGE.md), test every shortcut and restore original positions.
+3. Switch and create desktops, trigger a window attention request and check unread counts where supported. Compare Pulse readings with KSystemStats. Play audio in two applications and mute one from its tab. Check the mixer, focus toggle and Konsole loop. Try `python3 BeNext.pyz --run sleep 6` and a failing command.
 4. Verify the [login screen](INSTALL.md#login-screen) in use. For SDDM, start in test mode with sample data and verify the keyboard layout and session list.
 5. Check [Dolphin](../APPLICATIONS.md#dolphin) emblems for clean, staged, modified and untracked files in a temporary Git repository. Verify sync status with a supported provider.
 6. Run `python3 install.py --refresh-ui`. Reopen Firefox and check the window buttons in both variants. Inspect task labels and clock size after signing back in. Adjust the clock manually, repeat the update and verify the preference survives. Test `--restore-panel-fonts`.

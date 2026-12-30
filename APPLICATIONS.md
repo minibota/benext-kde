@@ -8,7 +8,11 @@ The [full installer](docs/INSTALL.md) copies Light and Dark together. Paths belo
 
 The Qt 6 decoration follows the window palette. Close is on the left, and maximize or restore is on the right. KWin hides unavailable actions and keeps the remaining ones in the window menu. Long titles lose text in the middle so you can still see both ends.
 
-Maximized windows and desktops without transparency get a full-width title bar. The transparent area beside a short tab is still part of the rectangular frame and can intercept clicks. Applications that draw their own title bars may keep them.
+Hold **Shift** and drag the title text to slide a short tab along the top edge. It snaps near the left, center and right. **Shift + double-click** the title to reset it. A normal drag still moves the window. The tab keeps its relative position across resizing and restoring. Focus changes take 100 ms. Turning off KDE animations disables fades and stops the moving progress line.
+
+When an application plays audio, click the speaker on its tab to mute or unmute its matching streams. BeNext watches playback events via `pactl` and uses the process ID or the application identity when available. It never records audio. Some browsers and multi-window apps share streams across several windows. A missing PulseAudio-compatible server or an unidentifiable stream leaves the button hidden.
+
+Maximized windows use a shorter full-width title bar and drop their side and bottom borders. Desktops without transparency also use a full-width title bar. The transparent area beside a short tab is still part of the rectangular frame and can intercept clicks. Applications that draw their own title bars may keep them. The sliding and audio controls require a KWin-drawn tab. [BeNext Arrange](docs/ARRANGE.md) can stagger independent windows to expose their titles.
 
 To limit the width of the yellow tab, set the following value in `~/.config/berylliumrc` and reopen the windows. The default is 460 logical pixels. Values from 160 to 1,200 are supported.
 
@@ -19,7 +23,7 @@ MaxTabWidth=380
 
 ## Qt menus
 
-The `berylliumstyle.so` plugin draws Qt 6 Widgets menus using Breeze as its base, with Fusion as a fallback. Qt handles shortcuts, keyboard navigation and accessibility. Plasma uses the desktop theme's SVG assets. GTK applications and custom menus may look different.
+The `berylliumstyle.so` plugin draws Qt 6 Widgets menus using Breeze as its base, with Fusion as a fallback. Shortcut labels use IBM Plex Mono when available, then Noto Sans Mono or the system monospace fallback. Qt handles shortcuts, keyboard navigation and accessibility. Plasma uses the desktop theme's SVG assets. GTK applications and custom menus may look different.
 
 To keep the window decoration and restore the usual Qt controls, select **Breeze** under **Application Style** in System Settings and reopen the applications.
 
@@ -38,6 +42,16 @@ Browse the [icon catalog and launcher audit](docs/ICONS.md) for additional names
 ## Konsole
 
 Open **Settings → Edit Current Profile → Appearance** and choose **BeNext Light** or **BeNext Dark**. The color schemes live in `konsole/`. The installer leaves your shell prompt and profile settings unchanged.
+
+The BeNext title tab can show a continuous moving line for a foreground process lasting several seconds. It compares shell and foreground process IDs over the local session bus. It never reads command lines, titles or terminal output. Long-running interactive applications can also trigger it. The line stops when the shell resumes. KWin can mark an inactive window for attention.
+
+For a green success or red failure flash, launch a command from a Konsole session using the downloaded launcher. Adjust the path if you saved it elsewhere.
+
+```sh
+python3 ~/Downloads/BeNext.pyz --run make test
+```
+
+This runs the specified program directly, returns its exit code and sends only the Konsole service, session path and result on the local session bus. It leaves shell startup files alone. Without the wrapper, BeNext cannot infer success from a disappearing process. Monitoring needs Konsole's D-Bus interface and one window per Konsole process. It follows the selected terminal session and skips ambiguous windows. Very short jobs can finish before the first sample. Focus mode hides tab activity.
 
 ## Chrome
 
@@ -63,7 +77,7 @@ The [office guide](office/README.md) covers version-specific settings, the exper
 
 - **Notifications** have a yellow header edge and distinct read, pending and do-not-disturb icons. Applications and Plasma settings determine actions, contents, position and timeout.
 - **Audio** uses yellow handles and blue tracks for native input and output sliders. The same assets style other Plasma sliders. Device routing, mute and level controls remain in the native mixer. Installation preserves volume levels.
-- **Tasks** have [nine visual states](docs/frames.png), including attention and progress. Dark uses a yellow focus line. Badges and playback indicators require support from the application and task manager. The optional [panel layout](docs/PANELS.md) includes task labels.
+- **Tasks** have [nine visual states](docs/frames.png), including attention and progress. Dark uses a yellow focus line. Badges and playback indicators require support from the application and task manager. A new [bottom panel](docs/PANELS.md) includes task labels.
 
 ## Cursors and backgrounds
 

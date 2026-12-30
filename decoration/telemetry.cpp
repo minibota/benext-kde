@@ -36,8 +36,10 @@ public:
     {
         QDBusConnection::sessionBus().registerObject("/org/minibota/BeNext", this,
                                                      QDBusConnection::ExportScriptableSlots);
-#ifdef BENEXT_TEST_NO_PACTL
-        return;
+#ifdef BENEXT_ACTIVITY_TEST
+        // Tests never touch the desktop's audio server.
+        if (qEnvironmentVariable("BENEXT_PRIVATE_PLAYBACK") != "1")
+            return;
 #endif
         if (!QFileInfo(QString::fromLatin1(pactl)).isExecutable())
             return;

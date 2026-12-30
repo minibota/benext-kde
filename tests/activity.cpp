@@ -7,6 +7,7 @@
 #include <QDBusMessage>
 #include <QElapsedTimer>
 #include <QThread>
+#include <QProcess>
 
 class Session final : public QObject
 {
@@ -41,9 +42,42 @@ static void expect(auto condition, const char *description, int timeout = 1000)
     }
 }
 
+static void verifyPlayback()
+{
+    // Two generic players, independent of any MPRIS implementation.
+    QProcess first, second;
+    auto play = [](QProcess &player, const QString &name) {
+        player.start("pacat", {"--playback", "--raw", "--client-name=" + name, "/dev/zero"});
+        if (!player.waitForStarted(2000))
+            qFatal("Could not start silent test player");
+    };
+    QObject appA, appB, windowA(&appA), windowB(&appB);
+    play(first, "BeNextTestA");
+    play(second, "BeNextTestB");
+    appA.setProperty("pid", int(first.processId()));
+    appB.setProperty("pid", int(second.processId()));
+    BeNextTelemetry a(nullptr, &windowA), b(nullptr, &windowB);
+    expect([&] { return a.audio() && b.audio(); }, "detect independent streams", 5000);
+    a.toggleMute();
+    expect([&] { return a.muted() && !b.muted(); }, "mute one stream", 3500);
+    a.toggleMute();
+    expect([&] { return !a.muted() && !b.muted(); }, "unmute one stream", 3500);
+    first.kill();
+    expect([&] { return !a.audio() && b.audio(); }, "remove a finished stream", 3500);
+    second.kill();
+    expect([&] { return !b.audio(); }, "hide the last speaker", 3500);
+    qInfo("Verified playback, mute, unmute and removal with two independent streams");
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
+    if (qEnvironmentVariable("BENEXT_PRIVATE_PLAYBACK") == "1") {
+        if (!qEnvironmentVariable("PULSE_SERVER").startsWith("unix:/tmp/benext-audio."))
+            qFatal("The playback test needs a disposable virtual server");
+        verifyPlayback();
+        return 0;
+    }
     const QJsonArray inputs{
         QJsonObject{{"index", 5}, {"mute", true}, {"properties", QJsonObject{{"application.process.id", "100"}}}},
         QJsonObject{{"index", 6}, {"mute", false}, {"properties", QJsonObject{{"application.name", "Firefox"}}}},

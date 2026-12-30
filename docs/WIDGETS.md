@@ -13,7 +13,7 @@ Sign out and back in to load the new widgets. BeNext 1.0 uses [one bottom panel]
 | [Workspaces](WORKSPACES.md) | Beside the B launcher. Switch desktops, see attention indicators or right-click to add a desktop. |
 | [Pulse](PULSE.md) | On the desktop for detailed readings and in the panel for a quick CPU, RAM and low-space check. |
 
-In **Focus** mode, Workspaces hides its attention indicators and the panel monitor replaces CPU and RAM readings with a **Focus** label. Low disk space warnings stay visible. Click the label for details. The desktop monitor stays available.
+Enable [BeNext Arrange](ARRANGE.md) and press **Meta + Ctrl + Alt + F** to toggle Focus with a BeNext-decorated window open. In **Focus** mode, Workspaces hides its attention indicators and the panel monitor replaces CPU and RAM readings with a **Focus** label. Low disk space warnings stay visible. Click the label for details. The desktop monitor stays available.
 
 To move or resize the desktop monitor, enter **Edit Mode**. To add another instance, choose **Add Widgets** and search for **BeNext**. Each instance works independently.
 
