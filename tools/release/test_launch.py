@@ -51,7 +51,7 @@ class Launcher(unittest.TestCase):
                 deps.assert_not_called()
 
     def test_modes(self):
-        default = [("Light", "--apply", "--fonts", "--office", "--dry-run"), ("Light", "--apply", "--fonts", "--office"), ("--layout",)]
+        default = [("Light", "--apply", "--fonts", "--office", "--dry-run"), ("Light", "--apply", "--fonts", "--office")]
         self.check_mode([], [("--update",), *default], fresh=True)
         self.check_mode([], [("--update",)])
         self.check_mode(["--update"], [("--update",)])
@@ -89,6 +89,38 @@ class Launcher(unittest.TestCase):
                 finally:
                     run.assert_called_once_with(self.root, "--update")
                     deps.assert_not_called()
+
+    def test_existing_native_preflight(self):
+        state = self.root / ".local/state/beryllium"
+        state.mkdir(parents=True)
+        (state / "appearance.json").write_text('{"WidgetStyle":"Breeze","library":"breeze"}')
+        with patch.object(launch, "installer") as installer, patch.object(launch, "dependencies") as deps:
+            launch.install_or_update(self.root)
+            deps.assert_called_once_with(dry_run=False)
+            self.assertEqual(installer.call_args_list, [call(self.root, "--update", "--dry-run"),
+                                                       call(self.root, "--update")])
+
+    def test_dependency_exit_code_is_not_an_install_request(self):
+        state = self.root / ".local/state/beryllium"
+        state.mkdir(parents=True)
+        (state / "native.json").write_text("{}")
+        with patch.object(launch, "installer") as installer, \
+                patch.object(launch, "dependencies", side_effect=sp.CalledProcessError(3, "dnf")), \
+                patch.object(launch, "appearance") as reset, self.assertRaises(sp.CalledProcessError):
+            try:
+                launch.install_or_update(self.root)
+            finally:
+                installer.assert_called_once_with(self.root, "--update", "--dry-run")
+                reset.assert_not_called()
+
+    def test_job_status_only(self):
+        with patch.dict(os.environ, KONSOLE_DBUS_SERVICE=":1.55", KONSOLE_DBUS_SESSION="/Sessions/3"), \
+                patch.object(launch.shutil, "which", return_value="/usr/bin/gdbus"), \
+                patch.object(sp, "call", return_value=2) as job, patch.object(sp, "run") as signal:
+            self.assertEqual(launch.run_job(["make", "test"]), 2)
+            job.assert_called_once_with(["make", "test"])
+            self.assertEqual(signal.call_args.args[0][-3:], [":1.55", "/Sessions/3", "2"])
+            self.assertNotIn("make", str(signal.call_args))
 
     def test_dependencies_by_distribution(self):
         for distro, manager, compiler, font in (

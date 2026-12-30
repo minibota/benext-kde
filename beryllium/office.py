@@ -10,7 +10,7 @@ from . import office_profile as profile
 from .panels import _locked
 
 IDENTIFIER = "org.minibota.beryllium.office"
-VERSION = "0.8.3"
+VERSION = "1.0.0"
 FLATPAK = "org.libreoffice.LibreOffice"
 RESTORED = "libreoffice-restored"
 

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import platform
@@ -12,15 +13,15 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = "0.8.3"
+VERSION = "1.0.0"
 REV = "__REVISION__"
 DIGEST = "__SOURCE_SHA256__"
 SOURCE = "source.zip"
 FEDORA = ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
-            "kf6-kcoreaddons-devel", "kdecoration-devel", "libksysguard", "ksystemstats", "glib2"]
+            "kf6-kcoreaddons-devel", "kdecoration-devel", "libksysguard", "ksystemstats", "glib2", "pulseaudio-utils", "plasma-systemmonitor"]
 DEBIAN = ["build-essential", "cmake", "extra-cmake-modules", "qt6-base-dev",
           "libkf6coreaddons-dev", "libkdecorations3-dev", "qml6-module-org-kde-ksysguard",
-          "ksystemstats", "libglib2.0-bin"]
+          "ksystemstats", "libglib2.0-bin", "pulseaudio-utils", "plasma-systemmonitor"]
 # Only this exit code from install.py --update permits a first installation.
 NOT_INSTALLED = 3
 
@@ -146,21 +147,33 @@ def installer(repo, *args):
 
 def install_or_update(repo, *, update_only=False, dry_run=False):
     preview = ["--dry-run"] if dry_run else []
+    state = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "beryllium"
+    # Check the existing installation before asking for build dependencies.
+    # Older full installations stored the original KWin settings only.
+    managed = (state / "native.json").is_file()
+    backup = state / "appearance.json"
+    if not managed and backup.is_file() and not backup.is_symlink():
+        saved = json.loads(backup.read_text())
+        managed = isinstance(saved, dict) and {"library", "WidgetStyle"} <= saved.keys()
     try:
-        installer(repo, "--update", *preview)
-        return
+        installer(repo, "--update", *(["--dry-run"] if managed else preview))
     except sp.CalledProcessError as error:
         # Never reset the desktop in response to an update error.
         if error.returncode != NOT_INSTALLED:
             raise
         require(not update_only, "No BeNext desktop installation found. Run without --update to install.")
+    else:
+        if managed:
+            dependencies(dry_run=dry_run)
+            if not dry_run:
+                installer(repo, "--update")
+        return
     print("First installation of BeNext KDE.", flush=True)
     dependencies(dry_run=dry_run)
     if dry_run:
         installer(repo, "Light", "--apply", "--layout", "--fonts", "--office", "--dry-run")
     else:
         appearance(repo)
-        panels(repo)
 
 
 def appearance(repo):
@@ -184,16 +197,32 @@ def panels(repo, merge=False):
         raise
 
 
+def run_job(command):
+    """Run an explicitly supplied command with an optional local result signal."""
+    require(command, "Use --run followed by the command and its arguments.")
+    status = sp.call(command)
+    service, path = (os.getenv(key) for key in ("KONSOLE_DBUS_SERVICE", "KONSOLE_DBUS_SESSION"))
+    if service and path and shutil.which("gdbus"):
+        try:
+            sp.run(["gdbus", "emit", "--session", "--object-path", "/org/minibota/BeNext",
+                    "--signal", "org.minibota.BeNext.Result", service, path, str(status if status >= 0 else 128 - status)],
+                   capture_output=True, timeout=2)
+        except (OSError, sp.SubprocessError):
+            pass
+    return status if status >= 0 else 128 - status
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=f"BeNext KDE {VERSION} for KDE Plasma 6. Update an existing installation in place. On first install, "
-                    "install both variants, activate Light with Noto fonts, match LibreOffice and set up panels.", allow_abbrev=False)
+                    "install both variants, activate Light and set up a single bottom panel and desktop Pulse.", allow_abbrev=False)
     parser.add_argument("--version", action="version", version=f"BeNext KDE {VERSION} ({REV})")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview fonts alone or with --refresh-panels")
     group = parser.add_mutually_exclusive_group()
     parser.add_argument("--dry-run", action="store_true", help="Preview installation, updates, UI, Office or login changes")
+    group.add_argument("--run", nargs=argparse.REMAINDER, help="Run a Konsole command and report its exit status on the title tab")
     group.add_argument("--update", action="store_true",
-                       help="Only update an existing BeNext desktop. Keep customizations and layout")
+                       help="Update an existing desktop and migrate its BeNext panel")
     group.add_argument("--office", nargs="?", choices=("Light", "Dark", "auto"), const="auto",
                        help="Apply only the LibreOffice theme and icons. Default: follow BeNext")
     group.add_argument("--restore-office", action="store_true", help="Restore only the previous LibreOffice appearance")
@@ -204,11 +233,15 @@ def main():
     group.add_argument("--switch", choices=("Light", "Dark"), help="Switch between installed variants without rebuilding")
     group.add_argument("--restore", action="store_true", help="Restore saved preferences, panels and wallpapers")
     group.add_argument("--panels", action="store_true", help="Apply only the panel layout")
-    group.add_argument("--merge-panels", action="store_true", help="Add missing widgets to an existing top panel")
+    group.add_argument("--merge-panels", action="store_true", help=argparse.SUPPRESS)
     group.add_argument("--refresh-panels", action="store_true", help="Refresh the BeNext launcher, task buttons and widgets in place")
     group.add_argument("--restore-fonts", action="store_true", help="Restore only the previous desktop fonts")
     group.add_argument("--restore-panels", action="store_true", help="Restore only the saved panel layout")
     args = parser.parse_args()
+    if args.run is not None:
+        if args.dry_run or args.fonts:
+            parser.error("Use --run on its own.")
+        raise SystemExit(run_job(args.run))
     if args.dry_run and any(v for k, v in vars(args).items()
                             if k not in ("dry_run", "update", "refresh_ui", "office", "restore_office", "login")):
         parser.error("Use --dry-run alone or with --update, --refresh-ui, --office, --restore-office or --login.")

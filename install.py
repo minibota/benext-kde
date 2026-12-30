@@ -161,7 +161,30 @@ def deploy_plugin(source, target, replace):
     print("Plugin installed:", target)
 
 
-def build_plugins(replace, dry_run, *, managed=None):
+def save_legacy_plugins(plugins):
+    """0.x activation recorded ownership of both settings but no build receipt."""
+    directory = backup_path().parent / "legacy-plugins"
+    for src, dst in plugins:
+        if not dst.exists() or dst.is_symlink() or not dst.is_file():
+            raise ValueError(f"Missing or nonstandard legacy plugin: {dst}. Check the system installation.")
+        content = dst.read_bytes()
+        marker = b"BerylliumFactory" if dst.name == PLUGIN_FILE else b"BerylliumStylePlugin"
+        if not content.startswith(b"\x7fELF") or marker not in content:
+            raise ValueError(f"Unrecognized native plugin at {dst}. Keeping both plugins.")
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if directory.is_symlink():
+            raise ValueError("Invalid legacy backup directory.")
+        backup = directory / dst.name
+        if backup.exists() or backup.is_symlink():
+            if backup.is_symlink() or (content != src.read_bytes() and content != backup.read_bytes()):
+                raise ValueError(f"Legacy plugin changed since backup: {dst}")
+        else:
+            with backup.open("xb") as out:
+                out.write(content)
+    print("Saved the previous native plugins to", directory)
+
+
+def build_plugins(replace, dry_run, *, managed=None, legacy=False):
     if dry_run:
         print("Dry run: CMake would build the BeNext plugins as your current user.")
         for name, folder in DESTINATIONS.items():
@@ -175,6 +198,9 @@ def build_plugins(replace, dry_run, *, managed=None):
         run(["cmake", "--build", build, "--target", "beryllium", "berylliumstyle", "--parallel", "2"])
         run(["cmake", "--install", build], env={**os.environ, "DESTDIR": str(stage)})
         plugins = [staged_plugin(stage, name) for name in DESTINATIONS]
+        if legacy:
+            save_legacy_plugins(plugins)
+            replace = True
         if managed is not None:
             # A user record can identify a previous build, never select a system path.
             for src, dst in plugins:
@@ -299,7 +325,10 @@ def activate_extras(args, data):
         office.register(data / "beryllium/office/BerylliumIcons.oxt", backup_path().parent,
                         variant, dry_run=args.dry_run, optional=args.apply)
     if args.layout:
-        panels.apply(backup_path().parent, dry_run=args.dry_run, merge=args.merge_panels)
+        state = backup_path().parent
+        panels.apply(state, dry_run=args.dry_run, merge=args.merge_panels)
+        if args.apply and args.fonts:
+            panel_fonts.apply(state, dry_run=args.dry_run, preserve=True, bottom=panels.owned_bottom(state))
 
 
 def refresh_ui(data, dry_run):
@@ -321,7 +350,11 @@ def refresh_ui(data, dry_run):
 def update_plugins(state, dry_run):
     receipt = upgrade.native_receipt(state, DESTINATIONS)
     if not receipt:
-        print("No managed native plugin record. Leaving legacy or user-only installations in place.")
+        if {"library", "WidgetStyle"} <= saved_appearance().keys():
+            print("Migrating the previous BeNext native plugins with a backup.")
+            build_plugins(False, dry_run, legacy=True)
+        else:
+            print("No managed native installation. Leaving system plugins in place.")
     elif receipt["source"] == upgrade.native_source():
         print("Native plugin sources unchanged. No rebuild needed.")
     else:
@@ -329,6 +362,7 @@ def update_plugins(state, dry_run):
 
 
 def update_panels(state, active, dry_run):
+    panels.apply(state, dry_run=dry_run)
     bottom = panels.owned_bottom(state)
     if bottom:
         panels.refresh(state, dry_run=dry_run, owner=bottom["owner"])
@@ -349,7 +383,7 @@ def update_login(dry_run):
 
 
 def update(data, dry_run):
-    """Refresh a desktop in place without reapplying a global theme or a layout."""
+    """Refresh a desktop in place without resetting the active appearance."""
     state = backup_path().parent
     if not upgrade.installed(data, state):
         # Reserved for the launcher. Every other failure must stop automatic setup.
@@ -385,8 +419,9 @@ def update(data, dry_run):
         office.register(SOURCE / "office/BerylliumIcons.oxt", state, active,
                         dry_run=dry_run, optional=True, preserve=True)
 
-    # Optional integrations have independent prerequisites. A locked panel, for
-    # example, must not prevent the remaining components from being updated.
+    # Try all components even if Plasma is locked. Never treat a partial
+    # migration as success or let the launcher fall back to a clean install.
+    incomplete = []
     for name, action, args in (("Plasma panels", update_panels, (state, active)),
                                ("Native plugins", update_plugins, (state,)),
                                ("Login assets", update_login, ())):
@@ -394,6 +429,10 @@ def update(data, dry_run):
             action(*args, dry_run=dry_run)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"{name} update incomplete: {error}", file=sys.stderr)
+            if name != "Login assets":
+                incomplete.append(name)
+    if incomplete:
+        raise ValueError("Incomplete update (" + ", ".join(incomplete) + "). Fix the error and rerun the installer.")
     if not dry_run:
         print("Desktop assets updated. Reopen applications and sign out and back in to reload Plasma.")
 
@@ -408,9 +447,9 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Show planned actions without building, copying or applying anything")
     parser.add_argument("--update", action="store_true",
                         help="Update an installed desktop in place and preserve local customizations")
-    parser.add_argument("--layout", action="store_true", help="Set up Workspaces and Pulse at the top, tasks and the system tray at the bottom")
+    parser.add_argument("--layout", action="store_true", help="Install the BeNext bottom panel and desktop Pulse")
     parser.add_argument("--merge-panels", action="store_true",
-                        help="With --layout, add missing widgets to an existing top panel and preserve the bottom panel")
+                        help="Compatibility alias used with --layout")
     parser.add_argument("--refresh-panels", action="store_true",
                         help="Update the widgets, task buttons and original Kickoff icon without rebuilding panels")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview typography with Noto Sans and Noto Sans Mono")
@@ -441,7 +480,9 @@ def main():
         if getattr(args, option) and any(v for k, v in vars(args).items() if k not in (option, "dry_run")):
             parser.error("Use --" + option.replace("_", "-") + " on its own or with --dry-run.")
     if args.merge_panels and not args.layout:
-        parser.error("Use --layout --merge-panels to keep your existing top and bottom panels.")
+        parser.error("Use --layout for the BeNext bottom panel.")
+    if args.apply:
+        args.layout = True
     optional = args.layout or args.office or args.refresh_panels or args.fonts
     if args.restore_fonts and any(v for k, v in vars(args).items() if k not in ("restore_fonts", "dry_run")):
         parser.error("Use --restore-fonts on its own.")
@@ -567,7 +608,7 @@ def main():
         print("LibreOffice and OpenOffice", data / "beryllium/office")
         print("Workspaces and Pulse", data / "plasma/plasmoids")
         if not args.layout:
-            print("Use --layout to activate the two-panel layout.")
+            print("Use --apply to activate BeNext or --layout to set up the bottom panel.")
         if args.apply:
             apply_theme(args.mode or "Light", not args.skip_decoration, args.dry_run, keep_wallpaper=args.keep_wallpaper)
         activate_extras(args, data)

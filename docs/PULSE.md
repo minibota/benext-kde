@@ -1,24 +1,26 @@
 # BeNext Pulse
 
-Pulse shows CPU load, memory use and free disk space at the right end of the [top panel](PANELS.md). Click the widget or focus it and press Space or Enter to open the detail view. Colors follow the Plasma theme.
+Pulse lives on the desktop and in the [bottom panel](PANELS.md). The compact view shows CPU and RAM use. An amber **!** appears when any monitored volume has less than 10% free. Hover to see the volume with the lowest free percentage. Click or press Space or Enter to open the full view over other windows.
 
 ## Reading the meters
 
 | Metric | What it shows |
 | --- | --- |
-| CPU | Overall utilization and up to eight bars in the panel or 24 in the detail view. On machines with more logical CPUs, each bar averages a group. |
-| Temperature | The highest current CPU temperature reported by the system, when available. |
-| Memory | Used physical memory in binary units such as GiB. The detail view also shows total capacity. |
-| Disk space | Available space on the volume with the **lowest percentage free**. A yellow warning appears below 10% free. |
-| Read and write | Combined storage throughput in decimal bytes per second. |
+| CPU | Overall utilization, peak current CPU temperature and up to 24 bars. On larger machines each bar averages a group of logical CPUs. |
+| RAM | Used and total physical memory in binary units such as GiB. |
+| Disk space | Available, used and total space per volume in decimal units such as GB. Scroll to see additional volumes. |
+| Disk read and write | Combined storage throughput in bytes per second. |
+| Download and upload | Aggregate network traffic reported by KSystemStats in bytes per second. |
 
-Open Pulse to compare used, free and total capacity across volumes. Disk capacities use decimal units such as GB and TB. Scroll the list to see more than two volumes. A larger drive can have more gigabytes left but a lower percentage free, so it can still take priority on the panel.
+Line charts show up to 60 seconds of readings in memory. CPU and RAM use a 0–100% scale. Each transfer chart scales to its own peak. Missing readings leave gaps. An unavailable value appears as **N/A**. The disk list skips volumes without valid capacity and free space measurements.
+
+- Select **Top CPU** to replace the CPU bars with up to three busy processes. A process using a full logical CPU shows 100% and a multithreaded process can exceed 100%. Select it again to return to the bars and stop collecting process names.
+- Select **Monitor ↗** to open Plasma System Monitor through KDE's registered application shortcut. This requires Plasma System Monitor and the global shortcut service.
+- To move or resize the desktop view, enter Plasma's **Edit Mode**.
 
 ## Requirements
 
-Install the [panel layout](PANELS.md#install) or add **BeNext Pulse** in Plasma's **Add Widgets** menu after installing the theme. The widget needs Plasma 6, Kirigami, the `org.kde.ksysguard.sensors` QML module and the local `ksystemstats` service. On Debian 13 the sensor packages are `qml6-module-org-kde-ksysguard` and `ksystemstats`. See the [Fedora package list](INSTALL.md#fedora-kde) for Fedora KDE.
-
-Pulse subscribes to KDE sensors, keeps readings in memory and refreshes the list when drives appear or disappear. An unavailable reading appears as `N/A`. Pulse omits volumes with missing or invalid space measurements. KSystemStats may supply a label or identifier without a mount point, so Pulse does not guess which volume contains the OS or whether the drive is an SSD.
+Run `python3 BeNext.pyz` to install or update, then sign out and back in. Pulse uses Kirigami, Plasma's workspace D-Bus module, the KSysGuard sensors QML module and KSystemStats. **Top CPU** also needs the KSysGuard process QML module. On Debian 13, install `qml6-module-org-kde-ksysguard`, `ksystemstats` and `plasma-systemmonitor`. See the [installation guide](INSTALL.md) for other dependencies.
 
 ## Tests
 
@@ -29,4 +31,4 @@ sh tests/pulse/run.sh
 sh tests/pulse/run.sh --sensors
 ```
 
-The first command renders Light and Dark offscreen with sample CPU, memory and disk data. The second also loads the installed sensor module and accepts a session with no readings. To check live values, compare Pulse with Plasma System Monitor, then connect and safely unmount a removable drive.
+The first command tests history, readings and Light and Dark rendering with sample data. The second also loads the sensor and process modules and accepts a session without live readings. To verify integration, open **Monitor ↗**, compare the readings and check that connecting and safely unmounting a removable drive updates the volume list.

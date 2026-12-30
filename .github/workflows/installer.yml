@@ -40,3 +40,27 @@ jobs:
           test ! -e "$XDG_DATA_HOME"
           python3 "$GITHUB_WORKSPACE/install.py" --skip-plugins
           python3 BeNext.pyz --update --dry-run
+
+  native:
+    name: Native plugins on Plasma 6.3
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 12
+    steps:
+      - name: Install build tools and the private test bus
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git build-essential cmake extra-cmake-modules qt6-base-dev \
+            libkf6coreaddons-dev libkdecorations3-dev qt6-qpa-plugins dbus-daemon fonts-noto-core \
+            pulseaudio pulseaudio-utils util-linux
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build and test decoration, activity and Qt controls
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Verify playback controls with two silent streams
+        run: runuser -u nobody -- sh tests/playback.sh "$PWD/build/activity-test"

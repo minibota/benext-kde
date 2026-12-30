@@ -1,4 +1,4 @@
-"""Install the unified Plasma layout, preserving an existing task panel."""
+"""Install one bottom panel and desktop Pulse through the live Plasma session."""
 from contextlib import contextmanager
 import fcntl
 import json
@@ -78,7 +78,7 @@ function refreshLauncher(state) {
         return {launcher: "Keeping the existing panel's launcher."}
     var items = lower[0].widgets().filter(function (w) { return w.type === "org.kde.plasma.kickoff" })
     if (items.length !== 1) return {launcher: "No unique Kickoff widget found. Launcher unchanged."}
-    var item = items[0], config = berylliumBars.bottom.widgets[0][1]
+    var item = items[0], config = layoutItems[0][1]
     item.currentConfigGroup = ["General"]
     var icon = item.readConfig("icon", ""), label = item.readConfig("menuLabel", "")
     if (icon === config.icon && label === config.menuLabel)
@@ -104,15 +104,24 @@ function refreshLauncher(state) {
 function manage(op, state) {
     if (locked) throw new Error("Plasma widgets are locked.")
     if (op === "refresh") return refreshLauncher(state)
-    if (op === "plan-merge") return mergePlan().plan
-    if (op === "merge") return mergePanels(state)
-    if (op === "restore" && state.version === 3) return restoreMerge(state)
-    if (op === "restore") return restore(state)
-    var reuse = berylliumPlan()
-    if (op === "plan") return {reuse: reuse}
-    if (op !== "install" || state.reuse !== reuse)
-        throw new Error("The panel layout changed during setup.")
-    return {created: berylliumCreate(reuse, state.owner)}
+    if (op === "restore") {
+        if (state.version === 4) return restoreSingle(state)
+        if (state.version === 3) {
+            var remove = oldTop(state, false)
+            if (remove) remove()
+            return {restored: true}
+        }
+        return restore(state)
+    }
+    if (op === "plan") {
+        var live = berylliumPlan()
+        checkBottom(state.previous, live.bar)
+        oldTop(state.previous, true)
+        return live.plan
+    }
+    if (op === "install") return installSingle(state)
+    if (op === "recover") return recoverSingle(state)
+    throw new Error("Unknown layout operation.")
 }
 try {
     print(JSON.stringify(manage(operation, snapshot)))
@@ -139,6 +148,53 @@ def _validate(state):
     if not isinstance(state, dict) or not isinstance(state.get("owner"), str) or not re.fullmatch(
             "[0-9a-f]{32}", state["owner"]):
         raise invalid
+    if state.get("version") == 4:
+        if set(state) != {"version", "owner", "plan", "previous", "created"}:
+            raise invalid
+        previous = state["previous"]
+        if previous is not None:
+            if not isinstance(previous, dict) or previous.get("version") == 4:
+                raise invalid
+            _validate(previous)
+        plan = state["plan"]
+        if (not isinstance(plan, dict) or set(plan) != {"reuse", "desktop", "menu", "missing", "monitor"}
+                or type(plan["monitor"]) is not bool or not isinstance(plan["missing"], list)
+                or not _valid_id(plan["desktop"]) or (plan["reuse"] is not None and not _valid_id(plan["reuse"]))):
+            raise invalid
+        menu = plan["menu"]
+        if menu is not None and (not plan["reuse"] or not isinstance(menu, dict)
+                or set(menu) != {"id", "icon", "label"} or not _valid_id(menu["id"])
+                or menu["icon"] not in ("start-here-kde-symbolic", "start-here-kde", "")
+                or menu["label"] not in ("Menu", "Men\u00fa", "")):
+            raise invalid
+        types = {TOP_WIDGETS[0], TOP_WIDGETS[2], "org.kde.plasma.kickoff", "org.kde.plasma.digitalclock"}
+        if not plan["reuse"]:
+            types.update({"org.kde.plasma.taskmanager", "org.kde.plasma.systemtray",
+                          "org.kde.plasma.marginsseparator"})
+        if (not all(isinstance(item, str) and item in types for item in plan["missing"])
+                or len(set(plan["missing"])) != len(plan["missing"])
+                or (not plan["reuse"] and set(plan["missing"]) != types)):
+            raise invalid
+        created = state["created"]
+        if created is not None:
+            if (not isinstance(created, dict) or set(created) != {"id", "pulse", "widgets"}
+                    or (created["pulse"] is not None) != plan["monitor"]
+                    or not _valid_id(created["id"]) or (plan["reuse"] and plan["reuse"] != created["id"])
+                    or (created["pulse"] is not None and not _valid_id(created["pulse"]))
+                    or not isinstance(created["widgets"], list)):
+                raise invalid
+            types = set(plan["missing"])
+            ids = set()
+            for item in created["widgets"]:
+                if (not isinstance(item, dict) or set(item) != {"id", "type"}
+                        or not _valid_id(item["id"]) or item["id"] in ids
+                        or not isinstance(item["type"], str) or item["type"] not in types):
+                    raise invalid
+                types.remove(item["type"])
+                ids.add(item["id"])
+            if types:
+                raise invalid
+        return state
     if state.get("version") == 3:
         if (set(state) != {"version", "owner", "target", "bottom", "plugins", "created"}
                 or not _valid_id(state["target"]) or not _valid_id(state["bottom"])
@@ -202,9 +258,8 @@ def clock_family():
 
 
 def _call(operation, state):
-    merge_script = MERGE.read_text(encoding="utf-8") if (
-        operation == "plan-merge" or state.get("version") == 3) else ""
-    family = clock_family() if operation == "install" and not state["reuse"] else None
+    merge_script = MERGE.read_text(encoding="utf-8")
+    family = clock_family() if operation == "install" else None
     script = ("(function (operation, snapshot) {\nvar berylliumInstaller = true\n"
               + "var berylliumClockFamily = " + json.dumps(family) + "\n"
               + TEMPLATE.read_text(encoding="utf-8") + "\n" + merge_script + "\n" + MANAGE
@@ -237,9 +292,17 @@ def owned_bottom(state):
     if path.is_symlink() or not path.is_file():
         return None
     snapshot = _validate(json.loads(path.read_text(encoding="utf-8")))
+    if snapshot.get("version") == 4:
+        created = snapshot["created"]
+        if not created:
+            return None
+        if not snapshot["plan"]["reuse"]:
+            return {"id": created["id"], "owner": snapshot["owner"],
+                    "edge": "bottom", "widgets": sorted(entry["id"] for entry in created["widgets"])}
+        snapshot = snapshot["previous"] or {}
     if snapshot.get("version") == 2 and not snapshot["reuse"] and snapshot["created"]:
         return {**snapshot["created"][0], "owner": snapshot["owner"]}
-    if "version" not in snapshot and snapshot["created"]:
+    if "version" not in snapshot and snapshot.get("created"):
         return {**snapshot["created"], "owner": snapshot["owner"]}
     return None
 
@@ -256,55 +319,59 @@ def refresh(state, dry_run=False, *, owner=None):
         print("Sign out and back in to reload the Plasma widgets and task button frames.")
 
 
+def _revert_plan(path, previous):
+    if previous:
+        write_backup(path, previous)
+    else:
+        path.unlink()
+
+
 def apply(state, restore=False, dry_run=False, merge=False):
+    """Install or upgrade in one pass. The former merge flag is a compatibility alias."""
     path = state / "panels.json"
     if dry_run:
-        if merge:
-            print("Dry run: add missing Workspaces and Pulse widgets to the existing top panel. "
-                  "Keep the bottom panel untouched.")
-            return
-        print("Dry run: restore the previous panel layout." if restore else
-              "Dry run: add Workspaces and Pulse to a 40 px top panel. Keep a compatible bottom panel "
-              "or create a 54 px bottom panel.")
+        print("Dry run: remove managed BeNext panels and widgets." if restore else
+              "Dry run: use one bottom panel and desktop Pulse. Migrate the previous BeNext layout.")
         return
     with _locked(state):
         if path.is_symlink():
             raise ValueError("The panel layout backup must not be a symbolic link.")
-        if path.exists():
-            snapshot = _validate(json.loads(path.read_text(encoding="utf-8")))
-            if not restore:
-                if "version" not in snapshot:
-                    raise ValueError("Found a layout from 0.7.0. Run --restore-layout first, then --layout.")
-                if not snapshot["created"]:
-                    raise ValueError("Found an unconfirmed layout. Check your panels and run --restore-layout.")
-                print("A layout backup already exists. Use --restore-layout before reinstalling the panels.")
+        previous = _validate(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
+        if previous and previous.get("version") == 4 and previous["created"] is None:
+            result = _call("recover", previous)
+            if result.get("retry") is True:
+                previous = previous["previous"]
+                _revert_plan(path, previous)
+            elif result.get("created"):
+                previous["created"] = result["created"]
+                write_backup(path, _validate(previous))
+            else:
+                raise ValueError("Plasma could not confirm the layout. The backup has been kept.")
+        if restore:
+            if previous is None:
+                print("No BeNext panel changes to undo.")
                 return
-            if _call("restore", snapshot).get("restored") is not True:
+            if _call("restore", previous).get("restored") is not True:
                 raise ValueError("Plasma did not confirm the restore. The backup has been kept.")
             path.unlink()
             print("Previous panel layout restored.")
-        elif restore:
-            print("No BeNext panel changes to undo.")
-        else:
-            plan = _call("plan-merge" if merge else "plan", {})
-            required = {"target", "bottom", "plugins"} if merge else {"reuse"}
-            if set(plan) != required:
-                raise ValueError("Plasma did not confirm the current panel layout.")
-            if merge and plan["plugins"] == []:
-                print("Workspaces and Pulse are already on the top panel. Nothing was changed.")
-                return
-            snapshot = _validate(dict(version=3 if merge else 2, owner=secrets.token_hex(16),
-                                      created=None, **plan))
-            # Persist the planned layout and a unique owner before modifying Plasma.
-            write_backup(path, snapshot)
-            result = _call("merge" if merge else "install", snapshot)
-            if not result.get("created"):
-                raise ValueError("Plasma did not confirm the new layout. The backup has been kept.")
-            snapshot["created"] = result["created"]
-            write_backup(path, _validate(snapshot))
-            if merge:
-                print("Added", len(snapshot["created"]), "widget(s) to the top panel. Undo record saved to", path)
-            else:
-                print("BeNext layout installed. Backup saved to", path)
-            if merge or snapshot["reuse"]:
-                print("Your existing bottom panel and its settings are unchanged.")
+            return
+        if previous and previous.get("version") == 4:
+            print("The single-panel layout is already installed. Keeping your changes.")
+            return
+        if previous and not previous["created"]:
+            raise ValueError("Unconfirmed 0.x layout. Check the panels and run --restore-layout first.")
+        plan = _call("plan", {"previous": previous})
+        snapshot = _validate(dict(version=4, owner=secrets.token_hex(16),
+                                  plan=plan, previous=previous, created=None))
+        # Persist the original IDs and ownership token before the live operation.
+        write_backup(path, snapshot)
+        result = _call("install", snapshot)
+        if result.get("rolledBack"):
+            _revert_plan(path, previous)
+            raise ValueError(result["rolledBack"])
+        if not result.get("created"):
+            raise ValueError("Plasma did not confirm the layout. The backup has been kept.")
+        snapshot["created"] = result["created"]
+        write_backup(path, _validate(snapshot))
+        print("BeNext bottom panel and desktop Pulse installed. Backup saved to", path)

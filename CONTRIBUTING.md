@@ -17,6 +17,8 @@ Use sample data in screenshots. Remove private workspace names, file paths, noti
 3. For visual changes, show **Light and Dark** at the same scale. Check small icons at their actual display size. The [preview tools](tools/preview/README.md) can render both variants offscreen.
 4. For installer changes, preserve existing user settings and the legacy Beryllium package IDs. Test upgrades, a second run and restoration in a disposable profile.
 
+The protected `main` branch requires a pull request, a passing **BeNext installer** check, resolved conversations and linear history. Use squash or rebase when merging.
+
 Run both Python suites from the repository root. Install Node.js for the Plasma panel scripting tests and GTK 3 with PyGObject for the window button tests.
 
 ```sh

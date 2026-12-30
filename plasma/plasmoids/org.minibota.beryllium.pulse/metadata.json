@@ -3,10 +3,10 @@
     "KPlugin": {
         "Id": "org.minibota.beryllium.pulse",
         "Name": "BeNext Pulse",
-        "Description": "CPU, temperature, memory, free disk space and I/O",
+        "Description": "CPU, memory, disk space, storage and network activity",
         "Icon": "utilities-system-monitor",
         "Category": "System Information",
-        "Version": "0.8.3",
+        "Version": "1.0.0",
         "EnabledByDefault": true
     },
     "X-Plasma-API-Minimum-Version": "6.0"

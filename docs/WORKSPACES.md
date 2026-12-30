@@ -1,32 +1,29 @@
 # BeNext Workspaces
 
-Workspaces shows your KWin virtual desktops in order at the left of the [top panel](PANELS.md). A yellow tab marks the current desktop. Click a tab, focus it and press Enter, or use your regular KWin shortcuts. KWin continues to manage window placement.
+Workspaces sits beside the **B** launcher on the [bottom panel](PANELS.md). The yellow button marks the current virtual desktop.
 
-## Desktop names and navigation
+## Navigation
 
-- Open **System Settings → Window Management → Virtual Desktops** to rename and reorder desktops. The widget follows KWin's list. Installation leaves it unchanged.
-- Right-click the widget to choose **Show numbers only** or **Show numbers and names**. This is the only preference the widget saves in Plasma.
-- When space runs low, labels shorten and then switch to numbers. Hover over a shortened tab to see its full name. If the numbers no longer fit, scroll or drag the row. The current tab scrolls into view when you change desktops.
-- Select **+** to ask KWin to append a desktop with the default system name. This control appears when there is room, the session permits desktop management and there are fewer than 20 desktops.
+- Click a number or focus it and press Enter. KWin's keyboard shortcuts still work.
+- Hover over a number for the desktop name. Right-click and select **Show numbers and names** to display names when space permits.
+- Scroll or drag a crowded row to reveal other desktops. The active desktop scrolls into view automatically.
+- Right-click and choose **Add virtual desktop**. This action is available when KWin reports fewer than 20 desktops and the session permits desktop management.
+- Use **System Settings → Window Management → Virtual Desktops** to rename or reorder desktops.
 
 ## Attention indicators
 
-A red dot marks a desktop containing a window that requests attention in the current activity. A window on multiple desktops can mark several tabs. Workspaces skips windows visible on all desktops. An unread message triggers a dot only if the application requests attention.
+An amber bar marks a desktop containing a window that requests attention in the current activity. A window on multiple desktops can light several bars. Workspaces skips windows shown on every desktop.
 
-Desktop names stay local but can appear in the panel and tooltips. Before sharing a screenshot, switch to numbers only and move the pointer off the tabs. The widget does not log window titles or export names.
+The indicator follows Plasma's attention flag. An unread message only lights the bar if its application requests attention. The widget does not read message contents or log window titles.
 
-## How it works
+## Installation and testing
 
-The widget uses Qt Quick, Qt Quick Controls, Kirigami and Plasma 6's `org.kde.taskmanager`, `org.kde.config` and `org.kde.plasma.workspace.dbus` QML modules. It follows the system palette and needs no external service.
+Run `python3 BeNext.pyz` to install or update, then sign out and back in. See the [widget guide](WIDGETS.md) for placement. Workspaces uses Plasma's task manager, KConfig and workspace D-Bus QML modules.
 
-[VirtualDesktopInfo](https://invent.kde.org/plasma/plasma-workspace/-/blob/Plasma/6.3/libtaskmanager/virtualdesktopinfo.h) and Plasma's task model supply the displayed state. KWin's [setCurrentDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.xml) accepts a one-based desktop number. Its [createDesktop](https://invent.kde.org/plasma/kwin/-/blob/Plasma/6.3/src/org.kde.KWin.VirtualDesktopManager.xml) accepts a zero-based insertion position. The selected tab follows the state Plasma reports.
-
-## Tests
-
-Run this command from the repository root with Qt 6 and Kirigami installed.
+With Qt 6 and Kirigami installed, run the offscreen tests from the repository root.
 
 ```sh
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests/workspaces
 ```
 
-The tests use sample data without calling KWin. In a live session, switch desktops using both a tab and a system shortcut, check attention indicators across activities and narrow the panel. Test **+** in a profile where you can create a real desktop.
+The tests use sample data. To verify integration, switch desktops using both a button and a KWin shortcut, check attention across activities and narrow the panel. Adding a desktop in a live session changes KWin's desktop list.

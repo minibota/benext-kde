@@ -44,7 +44,12 @@ function attach(p) {
         while (p.widgetById(id)) ++id
         var item = {id: id, type: type}
         attachWidget(item)
-        if (x === 0 && y === 0 && width === 1 && height === 1) p.items.unshift(item)
+        if (p === desktop) item.geometry = {x:x, y:y, width:width, height:height}
+        var index = x === undefined ? -1 : p.items.findIndex(function (w) {
+            return w.geometry && x < w.geometry.x + w.geometry.width / 2
+        })
+        if (index >= 0) p.items.splice(index, 0, item)
+        else if (x === 0 && y === 0) p.items.unshift(item)
         else p.items.push(item)
         return item
     }
@@ -52,6 +57,10 @@ function attach(p) {
     return p
 }
 all.forEach(attach)
+attach(desktop)
+function desktopForScreen(n) { return n === 0 ? desktop : null }
+function desktopById(id) { return desktop.id === id ? desktop : null }
+function screenGeometry(n) { return {x: 400, y: 120, width: 1920, height: 1080} }
 function panels() { return all.slice() }
 function Panel() {
     var p = attach({id: 20 + all.length, type: "org.kde.panel", screen: 1, items: []})
@@ -64,6 +73,7 @@ BOTTOM = ["org.kde.plasma." + suffix for suffix in (
     "kickoff", "taskmanager", "marginsseparator", "systemtray", "digitalclock")]
 TOP = ["org.minibota.beryllium.workspaces", "org.kde.plasma.panelspacer", "org.minibota.beryllium.pulse"]
 WIDGETS = BOTTOM + TOP
+SINGLE = [BOTTOM[0], TOP[0], BOTTOM[1], BOTTOM[2], TOP[-1], BOTTOM[3], BOTTOM[-1]]
 
 
 def existing(id_=1, edge="bottom", screen=0):
@@ -145,6 +155,7 @@ class PanelSession(unittest.TestCase):
         self.path = self.state / "panels.json"
         self.bars = [existing(), existing(2, "left"), existing(3, screen=1)]
         self.widgets = WIDGETS
+        self.desktop = {"id": 100, "screen": 0, "items": []}
         self.failure = None
         self.visibility = 0
         self.locked = False
@@ -153,12 +164,12 @@ class PanelSession(unittest.TestCase):
         self.session = session.start()
 
     def evaluate(self, script):
-        values = dict(all=self.bars, knownWidgetTypes=self.widgets, locked=self.locked,
+        values = dict(all=self.bars, desktop=self.desktop, knownWidgetTypes=self.widgets, locked=self.locked,
                       failure=self.failure, visibilityMode=self.visibility)
         inputs = "".join(f"var {key} = {json.dumps(value)};\n" for key, value in values.items())
-        source = inputs + API + "\n" + script + "\n;JSON.stringify([reply,all])"
+        source = inputs + API + "\n" + script + "\n;JSON.stringify([reply,all,desktop])"
         output = subprocess.check_output(["node", "-p", source], text=True)
-        reply, self.bars = json.loads(output)
+        reply, self.bars, self.desktop = json.loads(output)
         return reply
 
     def test_primary_bottom_clock_scope_and_rollback(self):
@@ -302,16 +313,18 @@ class PanelSession(unittest.TestCase):
                 package = data / "plasma/plasmoids" / key
                 self.assertEqual(json.loads((package / "metadata.json").read_text())["KPlugin"]["Id"], key)
                 self.assertTrue((package / "contents/ui/main.qml").is_file())
-            self.assertEqual(len(self.bars), len(before) + 1)
+            self.assertEqual(len(self.bars), len(before))
+            self.assertEqual(len(self.desktop["items"]), 1)
             invoke("--restore-layout")
             self.assertEqual(self.bars, before)
+            self.assertEqual(self.desktop["items"], [])
 
             self.bars.append(top_panel())
             before = copy.deepcopy(self.bars)
             invoke("--layout", "--merge-panels")
             self.assertEqual(len(self.bars), len(before))
-            self.assertEqual(self.bars[-1]["items"][1:-1], before[-1]["items"])
-            self.assertEqual(json.loads((self.state / "beryllium/panels.json").read_text())["version"], 3)
+            self.assertEqual(self.bars[-1], before[-1])
+            self.assertEqual(json.loads((self.state / "beryllium/panels.json").read_text())["version"], 4)
             invoke("--restore-layout")
             self.assertEqual(self.bars, before)
             build.assert_not_called()
@@ -319,22 +332,21 @@ class PanelSession(unittest.TestCase):
     def test_round_trip(self):
         before = copy.deepcopy(self.bars)
         panels.apply(self.state)
-        self.assertEqual(self.bars[:-1], before)
-        bar = self.bars[-1]
-        self.assertEqual((bar["screen"], bar["location"], bar["height"]), (0, "top", 40))
-        self.assertFalse(bar["floating"])
-        self.assertEqual(bar["opacity"], "opaque")
-        self.assertEqual(bar["lengthMode"], "fill")
-        self.assertEqual([w["type"] for w in bar["items"]], TOP)
-        self.assertTrue(bar["items"][1]["expanding"])
+        self.assertEqual(self.bars[1:], before[1:])
+        self.assertEqual([w["type"] for w in self.bars[0]["items"]].count(TOP[0]), 1)
+        self.assertEqual([w["type"] for w in self.bars[0]["items"]].count(TOP[2]), 1)
+        monitor, = self.desktop["items"]
+        self.assertEqual(monitor["type"], TOP[2])
+        self.assertEqual(monitor["geometry"], {"x": 1524, "y": 16, "width": 380, "height": 520})
         original = self.path.read_bytes()
-        self.assertEqual(json.loads(original)["reuse"], before[0]["id"])
+        self.assertEqual(json.loads(original)["plan"]["reuse"], before[0]["id"])
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
         panels.apply(self.state)
         self.assertEqual(self.session.call_count, 2)
         self.assertEqual(self.path.read_bytes(), original)
         panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, before)
+        self.assertFalse(self.desktop["items"])
         self.assertFalse(self.path.exists())
 
     def test_empty_primary(self):
@@ -342,12 +354,13 @@ class PanelSession(unittest.TestCase):
         before = copy.deepcopy(self.bars)
         with patch.object(panels, "clock_family", return_value="Noto Sans Condensed Medium"):
             panels.apply(self.state)
-        self.assertEqual(len(self.bars), 4)
-        lower, upper = self.bars[-2:]
+        self.assertEqual(len(self.bars), 3)
+        lower = self.bars[-1]
         self.assertEqual((lower["screen"], lower["location"], lower["height"]), (0, "bottom", 54))
         self.assertFalse(lower["floating"])
-        self.assertEqual([w["type"] for w in lower["items"]], BOTTOM)
-        menu, tasks, _, _, clock = lower["items"]
+        self.assertEqual([w["type"] for w in lower["items"]], SINGLE)
+        menu, desktops, tasks, _, _, _, clock = lower["items"]
+        self.assertTrue(desktops["compact"])
         self.assertEqual(menu["menuLabel"], "")
         self.assertEqual(menu["icon"], "benext-launcher")
         self.assertTrue(tasks["interactiveMute"])
@@ -357,21 +370,22 @@ class PanelSession(unittest.TestCase):
         self.assertEqual({key: clock[key] for key in panel_fonts.CLOCK},
                          dict(panel_fonts.CLOCK, fontFamily="Noto Sans Condensed Medium"))
         self.assertFalse(clock["showDate"])
-        self.assertEqual(upper["Owner"], lower["Owner"])
-        self.assertNotEqual(lower["id"], upper["id"])
+        self.assertTrue(all(w["Owner"] == lower["Owner"] for w in lower["items"]))
         panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, before)
 
     def test_reuse_native_task_panel(self):
-        self.bars[0]["items"][0]["type"] = "org.kde.plasma.icontasks"
+        self.bars[0]["items"][0].update(type="org.kde.plasma.icontasks", launchers=["custom.desktop"])
         self.bars[0]["items"].append({"id": 41, "type": "custom", "color": "blue"})
-        self.bars[0]["locked"] = True  # Never write settings on a reused panel.
-        self.widgets = TOP
+        self.desktop["items"].append({"id": 102, "type": TOP[-1], "mine": True})
         before = copy.deepcopy(self.bars)
         panels.apply(self.state)
-        self.assertEqual(self.bars[:-1], before)
+        self.assertEqual(self.bars[1:], before[1:])
+        self.assertEqual(len(self.desktop["items"]), 1)
+        self.assertIn(before[0]["items"][0], self.bars[0]["items"])
         panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, before)
+        self.assertTrue(self.desktop["items"][0]["mine"])
 
     def test_refresh_existing_layout(self):
         self.bars = []
@@ -418,118 +432,113 @@ class PanelSession(unittest.TestCase):
             self.assertEqual(self.bars, bottom)
             self.assertFalse(self.path.exists())
 
-    def test_merge_round_trip(self):
-        # A merge never writes to the bottom panel or any other display.
-        self.bars[0].update(locked=True, items=[])
-        self.bars.extend([top_panel(5, screen=1), top_panel()])
-        before = copy.deepcopy(self.bars)
-        panels.apply(self.state, merge=True)
-        merged = copy.deepcopy(self.bars)
-        upper = merged[-1]
-        first, *middle, last = upper["items"]
-        self.assertEqual(merged[:-1], before[:-1])
-        self.assertEqual(dict(upper, items=middle), before[-1])
-        self.assertEqual([first["type"], last["type"]], [TOP[0], TOP[-1]])
-        backup = json.loads(self.path.read_text())
-        self.assertRegex(backup["owner"], r"^[0-9a-f]{32}$")
-        for item in (first, last):
-            self.assertEqual(item["Owner"], backup["owner"])
-        self.assertEqual(backup, dict(version=3, owner=backup["owner"], target=upper["id"],
-                                     bottom=before[0]["id"], plugins=[TOP[0], TOP[-1]],
-                                     created=[{"id": w["id"], "type": w["type"]} for w in (first, last)]))
-        panels.apply(self.state, merge=True)
-        self.assertEqual(self.bars, merged)
-        self.assertEqual(json.loads(self.path.read_text()), backup)
+    def _old_layout(self, merged=False, reuse=False, personal=False):
+        owner = "a" * 32
+        menu = dict(icon="start-here-kde-symbolic", menuLabel="Menu", favorites=["custom.desktop"])
+        bottom = dict(existing(), items=[dict(id=i, type=key, geometry={"x": i * 50, "width": 50})
+                                         for i, key in enumerate(BOTTOM, 1)])
+        bottom["items"][0].update(menu)
+        bottom["items"][-1].update(fontSize=35, fontFamily="Custom", use24hFormat=1)
+        upper = dict(top_panel(), items=[dict(id=i, type=name) for i, name in enumerate(TOP, 40)])
+        self.bars = [bottom, upper, top_panel(9, screen=1)]
+        if merged:
+            if personal:
+                upper["items"].pop(1)  # v3 added no spacer to non-empty panels
+            previous = dict(version=3, owner=owner, target=4, bottom=1,
+                            plugins=[w["type"] for w in upper["items"]],
+                            created=copy.deepcopy(upper["items"]))
+            for widget in upper["items"]:
+                widget.update(Owner=owner)
+        else:
+            upper.update(Owner=owner)
+            records = [dict(id=4, edge="top", widgets=[40, 41, 42])]
+            if not reuse:
+                records.insert(0, dict(id=1, edge="bottom", widgets=[1, 2, 3, 4, 5]))
+                bottom.update(Owner=owner)
+            previous = dict(version=2, owner=owner, reuse=1 if reuse else None, created=records)
+        if personal:
+            upper["items"].append({"id": 1000, "type": "custom", "color": "blue"})
+        self.path.write_text(json.dumps(previous))
+
+    def test_upgrade_v2_and_v3_round_trip(self):
+        for merged, reuse in ((False, False), (False, True), (True, True)):
+            with self.subTest(merged=merged, reuse=reuse):
+                self._old_layout(merged, reuse)
+                bottom, _, secondary = copy.deepcopy(self.bars)
+                panels.apply(self.state)
+                self.assertEqual(len(self.bars), 2)
+                self.assertEqual(self.bars[-1], secondary)
+                items = self.bars[0]["items"]
+                self.assertEqual([w["type"] for w in items], SINGLE)
+                self.assertEqual(items[0]["icon"], "benext-launcher")
+                self.assertEqual(items[0]["favorites"], ["custom.desktop"])
+                self.assertEqual(items[-1], bottom["items"][-1])
+                self.assertEqual(bool(panels.owned_bottom(self.state)), not reuse)
+                installed = copy.deepcopy(self.bars)
+                panels.apply(self.state)
+                self.assertEqual(self.bars, installed)
+                self.assertEqual(len(self.desktop["items"]), 1)
+                panels.apply(self.state, restore=True)
+                self.assertEqual(self.bars, [bottom, secondary] if reuse else [secondary])
+                self.assertFalse(self.desktop["items"])
+
+    def test_upgrade_retains_personal_top_widgets(self):
+        for merged, reuse in ((False, False), (False, True), (True, True)):
+            with self.subTest(merged=merged, reuse=reuse):
+                self._old_layout(merged, reuse=reuse, personal=True)
+                expected = copy.deepcopy(self.bars)
+                expected[1]["items"] = expected[1]["items"][-1:]
+                panels.apply(self.state)
+                self.assertEqual(self.bars[1:], expected[1:])
+                panels.apply(self.state, restore=True)
+                self.assertEqual(self.bars, expected if reuse else expected[1:])
+
+    def test_upgrade_requires_positive_ownership(self):
+        for merged in (False, True):
+            self._old_layout(merged)
+            if merged:
+                self.bars[1]["items"][0]["Owner"] = "someone-else"
+            else:
+                self.bars[1]["Owner"] = "someone-else"
+            original = self.path.read_bytes()
+            before = copy.deepcopy(self.bars)
+            with self.assertRaises(ValueError):
+                panels.apply(self.state)
+            self.assertEqual(self.bars, before)
+            self.assertEqual(self.path.read_bytes(), original)
+
+    def test_restore_v3_unmodified_without_migration(self):
+        self._old_layout(merged=True, personal=True)
+        wanted = copy.deepcopy(self.bars)
+        wanted[1]["items"] = wanted[1]["items"][-1:]
         panels.apply(self.state, restore=True)
-        self.assertEqual(self.bars, before)
-        self.assertFalse(self.path.exists())
+        self.assertEqual(self.bars, wanted)
 
-    def test_merge_empty_top_includes_spacer(self):
-        self.bars.append(dict(top_panel(), items=[]))
-        before = copy.deepcopy(self.bars)
-        panels.apply(self.state, merge=True)
-        items = self.bars[-1]["items"]
-        self.assertEqual([w["type"] for w in items], TOP)
-        self.assertTrue(items[1]["expanding"])
-        self.assertEqual(json.loads(self.path.read_text())["plugins"], TOP)
+    def test_preserve_manual_widgets_and_launcher_edits(self):
+        self._old_layout(merged=True, personal=True)
+        self.bars[0]["items"].insert(1, dict(id=50, type=TOP[0], compact=False))
+        self.bars[0]["items"].insert(3, dict(id=51, type=TOP[-1]))
+        self.bars[0]["items"][0].update(icon="custom", menuLabel="Go")
+        before = copy.deepcopy(self.bars[0])
+        panels.apply(self.state)
+        self.assertEqual(self.bars[0], before)
+        self.bars[0]["items"].append({"type": "custom", "id": 80})
+        expected = copy.deepcopy(self.bars)
         panels.apply(self.state, restore=True)
-        self.assertEqual(self.bars, before)
+        self.assertEqual(self.bars, expected)
 
-    def test_merge_preserves_manual_widgets(self):
-        self.bars.append(top_panel())
-        self.bars[-1]["items"].insert(0, {"type": TOP[0], "id": 45, "showNames": True})
-        before = copy.deepcopy(self.bars)
-        panels.apply(self.state, merge=True)
-        items = self.bars[-1]["items"]
-        self.assertEqual(items[:-1], before[-1]["items"])
-        self.assertEqual(items[-1]["type"], TOP[-1])
-        self.assertEqual(json.loads(self.path.read_text())["plugins"], [TOP[-1]])
-        panels.apply(self.state, restore=True)
-        self.assertEqual(self.bars, before)
-
-        self.bars[-1]["items"].append({"type": TOP[-1], "id": 46})
-        before = copy.deepcopy(self.bars)
-        panels.apply(self.state, merge=True)
-        self.assertEqual(self.bars, before)
-        self.assertFalse(self.path.exists())
-
-    def test_merge_verifies_all_markers_before_removing_any_widgets(self):
-        self.bars.append(top_panel())
-        panels.apply(self.state, merge=True)
-        self.bars[-1]["items"][-1]["Owner"] = "manual"
+    def test_restore_checks_all_ownership_before_deleting(self):
+        panels.apply(self.state)
+        self.desktop["items"][0]["Owner"] = "foreign"
         before = copy.deepcopy(self.bars)
         with self.assertRaises(ValueError):
             panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, before)
         self.assertTrue(self.path.exists())
 
-    def test_merge_restore_keeps_later_user_edits(self):
-        self.bars.append(top_panel())
-        expected = copy.deepcopy(self.bars)
-        panels.apply(self.state, merge=True)
-        for top in (self.bars[-1], expected[-1]):
-            top["height"] = 48
-            top["items"].insert(0, {"type": "custom", "id": 80})
-        panels.apply(self.state, restore=True)
-        self.assertEqual(self.bars, expected)
-
-    def test_merge_rejects_locked_or_ambiguous_targets(self):
-        for bars in ([existing()], [top_panel()], [existing(), top_panel(screen=1)],
-                     [existing(), top_panel(), top_panel(5)], [existing(), existing(2), top_panel()],
-                     [existing(), dict(top_panel(), locked=True)],
-                     [existing(), dict(top_panel(), type="custom")],
-                     [dict(existing(), type="custom"), top_panel()]):
-            with self.subTest(bars=bars):
-                self.bars = copy.deepcopy(bars)
-                with self.assertRaises(ValueError):
-                    panels.apply(self.state, merge=True)
-                self.assertEqual(self.bars, bars)
-                self.assertFalse(self.path.exists())
-
-        self.bars = [existing(), top_panel()]
-        self.locked = True
-        with self.assertRaises(ValueError):
-            panels.apply(self.state, merge=True)
-        self.assertEqual(self.bars, [existing(), top_panel()])
-        self.assertFalse(self.path.exists())
-
-    def test_merge_creation_failure_rolls_back_only_new_widgets(self):
-        for top, failure in ((top_panel(), TOP[-1]), (dict(top_panel(), items=[]), TOP[1])):
-            with self.subTest(failure=failure):
-                self.bars = [existing(), copy.deepcopy(top)]
-                self.failure = failure
-                with self.assertRaises(ValueError):
-                    panels.apply(self.state, merge=True)
-                self.assertEqual(self.bars, [existing(), top])
-                self.assertIsNone(json.loads(self.path.read_text())["created"])
-                panels.apply(self.state, restore=True)
-                self.assertFalse(self.path.exists())
-                self.assertEqual(self.bars, [existing(), top])
-
     def test_never_remove_modified_or_unmarked_panel(self):
         self.bars = []
         panels.apply(self.state)
-        original = copy.deepcopy(self.bars)
         bar = self.bars[-1]
         for altered in (dict(bar, Owner="manual"), dict(bar, screen=1), dict(bar, locked=True),
                         dict(bar, location="left"), dict(bar, items=bar["items"] + [{"id": 88, "type": "custom"}])):
@@ -537,14 +546,16 @@ class PanelSession(unittest.TestCase):
             with self.assertRaises(ValueError):
                 panels.apply(self.state, restore=True)
             self.assertTrue(self.path.exists())
-            self.assertEqual(self.bars, [original[0], altered])
-        self.bars.pop()  # User manually removed one of the two panels.
+            self.assertEqual(self.bars, [altered])
+            self.assertTrue(self.desktop["items"])
+        self.bars.pop()  # User manually removed the managed panel.
         panels.apply(self.state, restore=True)
         self.assertEqual(self.bars, [])
+        self.assertFalse(self.desktop["items"])
 
     def test_no_room_locked_or_missing_plugin(self):
-        for bars in ([existing(), existing(2, "top")], [existing(), existing(2)],
-                     [dict(existing(), items=[])], [dict(existing(), Owner="manual")]):
+        for bars in ([existing(), existing(2)], [dict(existing(), items=[])],
+                     [dict(existing(), locked=True)], [dict(existing(), type="custom")]):
             self.bars = copy.deepcopy(bars)
             with self.assertRaises(ValueError):
                 panels.apply(self.state)
@@ -563,28 +574,46 @@ class PanelSession(unittest.TestCase):
             self.assertFalse(self.bars)
 
     def test_lost_confirmation_and_duplicate(self):
+        self.bars = []
         panels.apply(self.state)
         snapshot = json.loads(self.path.read_text())
         self.path.write_text(json.dumps(dict(snapshot, created=None)))
-        with self.assertRaisesRegex(ValueError, "unconfirmed"):
-            panels.apply(self.state)
         before = copy.deepcopy(self.bars)
-        with self.assertRaises(ValueError):
-            panels.apply(self.state, restore=True)
+        panels.apply(self.state)
+        self.assertEqual(snapshot, json.loads(self.path.read_text()))
         self.assertEqual(self.bars, before)
-        self.path.write_text(json.dumps(snapshot))
         self.bars.append(dict(self.bars[-1], id=55))
         with self.assertRaises(ValueError):
             panels.apply(self.state, restore=True)
         self.assertEqual(len(self.bars), len(before) + 1)
         self.assertTrue(self.path.exists())
 
+    def test_interrupted_before_first_write_can_retry(self):
+        self._old_layout(merged=True)
+        previous = json.loads(self.path.read_text())
+        plan = panels._call("plan", {"previous": previous})
+        self.path.write_text(json.dumps(dict(version=4, owner="d" * 32, plan=plan, previous=previous, created=None)))
+        panels.apply(self.state)
+        self.assertEqual(len(self.bars), 2)
+        self.assertEqual(len(self.desktop["items"]), 1)
+        self.assertEqual(json.loads(self.path.read_text())["previous"], previous)
+
+    def test_partial_ownership_after_lost_reply_stops_safely(self):
+        panels.apply(self.state)
+        snapshot = json.loads(self.path.read_text())
+        self.path.write_text(json.dumps(dict(snapshot, created=None)))
+        self.desktop["items"][0]["Owner"] = "elsewhere"
+        before = copy.deepcopy(self.bars)
+        with self.assertRaisesRegex(ValueError, "Unconfirmed"):
+            panels.apply(self.state)
+        self.assertEqual(self.bars, before)
+
     def test_plan_changed(self):
         plan = panels._call("plan", {})
         self.bars[0]["id"] = 80
         before = copy.deepcopy(self.bars)
-        with self.assertRaisesRegex(ValueError, "changed"):
-            panels._call("install", dict(version=2, owner="a" * 32, reuse=plan["reuse"], created=None))
+        result = panels._call("install", dict(version=4, owner="a" * 32, plan=plan, previous=None, created=None))
+        self.assertIn("changed", result["rolledBack"])
         self.assertEqual(self.bars, before)
 
     def test_failed_widget_creation(self):
@@ -594,22 +623,30 @@ class PanelSession(unittest.TestCase):
             with self.assertRaises(ValueError):
                 panels.apply(self.state)
             self.assertEqual(self.bars, bars)
-            self.assertIsNone(json.loads(self.path.read_text())["created"])
-            panels.apply(self.state, restore=True)
-            self.assertEqual(self.bars, bars)
+            self.assertFalse(self.path.exists())
+            self.assertFalse(self.desktop["items"])
+        self._old_layout()
+        before = copy.deepcopy(self.bars)
+        snapshot = json.loads(self.path.read_text())
+        self.failure = TOP[-1]
+        with self.assertRaises(ValueError):
+            panels.apply(self.state)
+        self.assertEqual(self.bars, before)
+        self.assertEqual(json.loads(self.path.read_text()), snapshot)
+        self.failure = None
+        panels.apply(self.state)
+        self.assertEqual(len(self.bars), 2)
 
     def test_manual_template_does_not_move_or_duplicate_panels(self):
         for bars in ([], [existing()], [existing(1, "top")]):
             self.bars = copy.deepcopy(bars)
             for _ in range(2):
                 self.evaluate(panels.TEMPLATE.read_text())
-            self.assertEqual(self.bars[:len(bars)], bars)
+            self.assertEqual(len([p for p in self.bars if p["location"] == "bottom"]), 1)
+            self.assertEqual(len(self.desktop["items"]), 1)
             if bars and bars[0]["location"] == "top":
-                self.assertEqual(self.bars, bars)
-            else:
-                self.assertEqual(len(self.bars), 2)
-                self.assertEqual(self.bars[-1]["location"], "top")
-                self.assertEqual(self.bars[-1]["Owner"], "manual")
+                self.assertEqual(self.bars[0], bars[0])
+            self.assertEqual([w["type"] for w in self.bars[-1]["items"]].count(TOP[0]), 1)
 
     def test_manual_missing_components_leave_a_native_fallback(self):
         self.widgets = BOTTOM
@@ -623,10 +660,8 @@ class PanelSession(unittest.TestCase):
         snapshot = dict(owner=owner, old=dict(id=1, hiding="windowsgobelow"),
                         created=dict(id=8, widgets=[13, 14]))
         self.path.write_text(json.dumps(snapshot))
-        before = copy.deepcopy(self.bars)
-        with self.assertRaisesRegex(ValueError, "--restore-layout"):
-            panels.apply(self.state)
-        self.assertEqual(self.bars, before)
+        panels.apply(self.state)
+        self.assertEqual([w["type"] for w in self.bars[1]["items"]].count(TOP[0]), 1)
         self.bars.append(existing(55))
         with self.assertRaises(ValueError):
             panels.apply(self.state, restore=True)

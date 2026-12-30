@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "benext-arrange",
+        "Name": "BeNext Arrange",
+        "Description": "Tile, stack or restore windows on the current screen. Use Meta+Ctrl+Alt with T, D, S, N, R or F for focus.",
+        "Version": "1.0.0",
+        "License": "GPL-3.0-or-later",
+        "EnabledByDefault": false
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

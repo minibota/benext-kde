@@ -78,7 +78,8 @@ class Update(unittest.TestCase):
         self.enterContext(patch.object(install, "detect_login", return_value="sddm"))
         self.enterContext(patch.object(install, "login_plan", return_value=["files"]))
         login = self.enterContext(patch.object(install, "publish_login"))
-        for owner, name in [(install, "apply_theme"), (install.panels, "apply"), (install, "build_plugins"),
+        layout = self.enterContext(patch.object(install.panels, "apply"))
+        for owner, name in [(install, "apply_theme"), (install, "build_plugins"),
                             (install.fonts, "apply"), (install.wallpaper, "apply")]:
             self.enterContext(patch.object(owner, name, side_effect=AssertionError(name)))
         before = self.meta.read_bytes()
@@ -96,10 +97,13 @@ class Update(unittest.TestCase):
         office.assert_called_with(install.SOURCE / "office/BerylliumIcons.oxt", *arguments,
                                   dry_run=False, optional=True, preserve=True)
         fonts.assert_called_with(self.state, dry_run=False, preserve=True, bottom={"owner": "abcd"})
+        layout.assert_called_with(self.state, dry_run=False)
         refresh.assert_called_with(self.state, dry_run=False, owner="abcd")
         with patch.object(install.panels, "refresh", side_effect=ValueError("locked")), \
                 patch.object(install, "publish_assets") as publish:
-            self.invoke()
+            with self.assertRaises(SystemExit) as incomplete:
+                self.invoke()
+            self.assertEqual(incomplete.exception.code, 1)
             publish.assert_called_once_with({})
             self.assertIn("locked", self.output.getvalue())
             self.assertEqual(login.call_count, 3)
@@ -117,7 +121,8 @@ class Update(unittest.TestCase):
         with patch.object(install, "assets", return_value=files), \
                 patch.object(install.office, "desktop_variant", return_value=None), \
                 patch.object(install.office, "register") as office, patch.object(install, "detect_login", return_value=None):
-            self.invoke()
+            with patch.object(install.panels, "apply"):
+                self.invoke()
             office.assert_not_called()
         self.assertEqual(extension.read_bytes(), b"custom")
         self.assertEqual(list(external.iterdir()), [])
@@ -130,6 +135,20 @@ class Update(unittest.TestCase):
         self.assertNotIn((alias, dest), list(install.cursor_links(self.data, preserve=kept)))
         self.assertIn(alias, kept)
         self.assertEqual(os.readlink(alias), "custom")
+
+    def test_native_083_migration_and_backup(self):
+        self.state.mkdir(parents=True)
+        (self.state / "appearance.json").write_text('{"ColorScheme":"Breeze","library":"breeze","WidgetStyle":"breeze"}')
+        with patch.object(install, "build_plugins") as build:
+            install.update_plugins(self.state, False)
+            build.assert_called_once_with(False, False, legacy=True)
+        target = self.home / install.PLUGIN_FILE
+        target.write_bytes(b"\x7fELF BerylliumFactory")
+        install.save_legacy_plugins([(target, target)])
+        self.assertEqual((self.state / "legacy-plugins" / target.name).read_bytes(), target.read_bytes())
+        target.write_bytes(b"unknown")
+        with self.assertRaises(ValueError):
+            install.save_legacy_plugins([(target, target)])
 
     def test_native_build_is_conditional_and_rejects_modified_binaries(self):
         self.state.mkdir(parents=True)

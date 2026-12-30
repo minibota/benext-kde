@@ -22,13 +22,13 @@ Look in `build-preview/` for the following images. Each desktop view has a `Ligh
 
 | Option | File | Contents |
 | --- | --- | --- |
-| Default | `beryl-desktop-Light.png` | Both panels, Dolphin and a sample terminal at 1536 × 864 |
+| Default | `beryl-desktop-Light.png` | Single bottom panel, desktop Pulse, Dolphin and a sample terminal at 1536 × 864 |
 | Default | `beryl-office.png` | Office palettes and toolbar buttons in both variants |
 | `--apps` | `beryl-apps-Light.png` | Dolphin, a Qt 6 context menu and the volume mixer |
 | `--settings` | `beryl-settings-Light.png` | System Settings |
 | `--files` | `beryl-files-Light.png` | A larger file manager view |
 
-Qt Quick Test renders the panels and popups in temporary profiles with real KSvg frames and Plasma controls. Workspaces and Pulse use sample windows, desktops and sensor data. The compositor uses the decoration code and the compiled Qt style for selections and menus. The office sheet combines both SOC palettes, OpenOffice PNGs and icons extracted from the LibreOffice extension by `office.py`.
+The default run also produces `panels-preview.png` and `fullscreen-Light.jpg` / `fullscreen-Dark.jpg`. Qt Quick Test renders the panel widgets and popups in temporary profiles with real KSvg frames and Plasma controls. Workspaces and Pulse use sample windows, desktops and sensor data. The compositor uses the decoration code and the compiled Qt style for selections and menus. The office sheet combines both SOC palettes, OpenOffice PNGs and icons extracted from the LibreOffice extension by `office.py`.
 
 The [bottom panel comparison](../../docs/panels-preview.png) uses sample task titles and the same time in both variants. The renderer fits Noto Sans Condensed Medium to the clock area with a 48 pt upper limit. For a close match, install the condensed face. Plasma also considers the available panel height and the date format. See [task labels and clock](../../docs/PANELS.md#task-labels-and-clock).
 

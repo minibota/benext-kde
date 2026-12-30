@@ -72,13 +72,14 @@ void window(QPainter &desktop, const QRect &box, const QString &caption, const S
 {
     const auto f = font(16, true);
     const auto margins = frameMargins(f, 1, false, false);
-    const auto l = layout(box.size(), margins, f, caption, true, true, false, true, 430);
+    const auto l = layout(box.size(), margins, f, caption, true, true, false, true, 430, caption == "Konsole" ? .5 : 0);
     QImage layer(box.size(), QImage::Format_ARGB32_Premultiplied);
     layer.fill(Qt::transparent);
     QPainter p(&layer);
     paintFrame(p, box.size(), margins, l, style);
     paintButton(p, l.close, true, style, {});
     paintButton(p, l.zoom, false, style, {});
+    if (caption == "Konsole") paintProgress(p, l.tab, -2, .47);
     const QRect inside = layer.rect().marginsRemoved(margins.toMargins());
     p.translate(inside.topLeft());
     p.setClipRect(QRect(QPoint(), inside.size()));
@@ -102,8 +103,8 @@ void dolphin(QPainter &desktop, const QSettings &scheme, bool dark, bool apps, b
     const auto muted = color(scheme, "Colors:View/ForegroundInactive");
     const auto accent = color(scheme, "Colors:Selection/BackgroundNormal");
     const auto line = dark ? QColor("#465261") : QColor("#bdc6d3");
-    window(desktop, apps ? QRect(50,90,904,635) : tiled ? QRect(32,68,1050,424) : QRect(44,68,1024,674),
-           apps ? "Applications — Dolphin" : "Projects — Dolphin", {true, dark}, [&](QPainter &p, QSize size) {
+    window(desktop, apps ? QRect(50,90,904,635) : tiled ? QRect(32,32,1050,460) : QRect(44,68,1024,674),
+           apps ? "Applications — Dolphin" : "Projects — Dolphin", {!tiled, dark}, [&](QPainter &p, QSize size) {
         const int w = size.width(), h = size.height();
         p.fillRect(QRect(QPoint(), size), base);
         p.fillRect(0, 0, w, 52, chrome);
@@ -252,10 +253,9 @@ void terminal(QPainter &desktop, const QString &mode, bool dark)
         p.drawText(24,98,"On branch main");
         p.drawText(24,139,"$ make test");
         p.setPen(color(palette, "Color2/Color"));
-        p.drawText(24,166,"24 tests passed");
+        p.drawText(24,166,"[12/24] Running tests…");
         p.setPen(text);
-        p.drawText(24,202,"$");
-        p.fillRect(46,185,10,20,QColor("#ffcc2d"));
+
     });
 }
 
@@ -347,7 +347,7 @@ void preferences(QPainter &desktop, const QSettings &scheme, bool dark)
     });
 }
 
-void panel(QPainter &p, const QString &theme, QColor ink, bool settings)
+void panel(QPainter &p, const QString &theme, QColor ink, bool settings, bool tiled)
 {
     const auto root = "plasma/desktoptheme/" + theme + "/widgets/";
     const auto tasks = load(root + "tasks.svg");
@@ -357,13 +357,13 @@ void panel(QPainter &p, const QString &theme, QColor ink, bool settings)
     p.drawPixmap(11,819,launcher);
     const QStringList names{settings ? "Settings" : "Dolphin", "Konsole", "Google Chat", "Elisa"};
     const QStringList ids{settings ? "systemsettings" : "dolphin", "konsole", "google-chat", "elisa"};
-    const int states[]{1,0,7,0};
+    const int states[]{tiled ? 0 : 1, tiled ? 1 : 0,7,0};
     for (int i=0;i<4;i++) {
-        const int x = 58 + 188*i;
+        const int x = 210 + 188*i;
         // Adjacent cells share no external gap. The real task SVG supplies the inset.
         nineSlice(p, {x,814,188,46}, tasks,{states[i]*48,0,36,36},6,6);
         icon(p,ids[i],x+10,821,32);
-        p.setFont(font(15, i==0 || i==2));
+        p.setFont(font(15, states[i] != 0));
         p.setPen(ink);
         p.drawText(x+51,843,names[i]);
         if (i==2) {
@@ -479,6 +479,7 @@ int main(int argc, char **argv)
     QCoreApplication::addLibraryPath(QDir(argv[2]).absolutePath());
     if (!QApplication::setStyle("Beryllium")) qFatal("Build the Qt widget style first");
     const QDir output(argv[1]);
+    QImage panels(1536,108,QImage::Format_RGB32);
     QImage sheet(1512,786,QImage::Format_RGB32);
     QIcon::setThemeSearchPaths({QDir("icons").absolutePath()});
     for (const auto &mode : {QStringLiteral("Light"), QStringLiteral("Dark")}) {
@@ -495,11 +496,13 @@ int main(int argc, char **argv)
         else
             dolphin(p,scheme,dark,apps,tiled);
         if (tiled) terminal(p,mode,dark);
-        p.drawImage(0,0,load(output.filePath("workspaces-"+mode+".png")));
-        panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"),settings);
-        overlay(p,load(output.filePath("notification-"+mode+".png")),1108,tiled ? 600 : 61);
+        panel(p,theme,color(scheme,"Colors:Window/ForegroundNormal"),settings,tiled);
+        const QImage widgets = load(output.filePath("workspaces-"+mode+".png"));
+        for (const QRect &slice : {QRect(54,2,154,50), QRect(968,2,126,50)})
+            p.drawImage(slice.topLeft()+QPoint(0,810), widgets, slice);
+        overlay(p,load(output.filePath("notification-"+mode+".png")),1108,tiled ? 588 : 44);
         if (tiled) {
-            overlay(p,load(output.filePath("pulse-"+mode+".png")),1108,63);
+            overlay(p,load(output.filePath("pulse-"+mode+".png")),1116,32);
             QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,{506,371,28,28});
         } else if (settings) {
             overlay(p,load(output.filePath("tray-"+mode+".png")),1108,412);
@@ -510,7 +513,14 @@ int main(int argc, char **argv)
             QIcon("cursors/BerylliumCursors/cursors_scalable/default/default-00.svg").paint(&p,apps ? QRect(896,625,28,28) : QRect(506,402,28,28));
         }
         p.end();
+        if (tiled) {
+            QPainter strip(&panels);
+            strip.drawImage(QPoint(0, dark ? 54 : 0), desktop, QRect(0,810,1536,54));
+            if (!desktop.save(output.filePath("fullscreen-" + mode + ".jpg"), "JPG", 94))
+                qFatal("Cannot write fullscreen preview");
+        }
         if (!desktop.save(output.filePath((settings ? "beryl-settings-" : apps ? "beryl-apps-" : files ? "beryl-files-" : "beryl-desktop-")+mode+".png"))) qFatal("Cannot write desktop preview");
     }
+    if (tiled && !panels.save(output.filePath("panels-preview.png"))) qFatal("Cannot write panel sheet");
     if (tiled && !sheet.save(output.filePath("beryl-office.png"))) qFatal("Cannot write office preview");
 }

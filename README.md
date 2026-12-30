@@ -2,12 +2,13 @@
   <img src="docs/benext.svg" width="72" height="72" alt="">
   <h1>BeNext KDE</h1>
   <p><strong>A BeOS-inspired desktop for KDE Plasma 6.</strong><br>
-  Yellow window tabs, blue folders and two panels that keep your work in view.</p>
+  Sliding yellow title tabs, one bottom panel and a live system monitor.</p>
 
   <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest stable BeNext.pyz installer"></a></p>
 
-  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 0.8.3" src="https://img.shields.io/badge/BeNext-0.8.3-ffcd36?labelColor=263444"></a>
+  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.0.0" src="https://img.shields.io/badge/BeNext-1.0.0-ffcd36?labelColor=263444"></a>
   <a href="#install-on-kde-plasma"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
+  <a href="https://github.com/minibota/benext-kde/actions/workflows/installer.yml"><img alt="Installer and native checks" src="https://github.com/minibota/benext-kde/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
   <a href="#the-icon-collection"><img alt="945 icon designs" src="https://img.shields.io/badge/icon_designs-945-ffcd36?labelColor=263444"></a>
   <a href="https://github.com/minibota/benext-kde/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/minibota/benext-kde?color=1769bc"></a>
@@ -20,12 +21,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/preview.png">
-  <img alt="BeNext desktop with Dolphin, Konsole, workspace tabs and an expanded Pulse monitor" src="plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png" width="100%">
+  <img alt="BeNext desktop with Dolphin, Konsole, numbered desktops and Pulse" src="plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png" width="100%">
 </picture>
 
 [View Light](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png) · [View Dark](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/preview.png) · [Window details](docs/preview.png)
 
-The active window gets a short yellow title tab. The same yellow marks your current workspace and active task. A red dot tells you when a window on another desktop needs attention.
+The active window gets a short yellow title tab. The same yellow marks your current workspace and active task. An amber bar marks a desktop that needs attention.
 
 **Light and Dark install together.** Both include a C++ KWin decoration, a Qt 6 widget style, Plasma and Dolphin artwork, cursors, wallpapers, and matching themes for Konsole, Firefox and Chromium browsers. Light is the default.
 
@@ -33,41 +34,40 @@ The active window gets a short yellow title tab. The same yellow marks your curr
 | --- | --- |
 | [![Dolphin, a context menu and audio controls in Light](docs/desktop-apps-Light.png)](docs/desktop-apps-Light.png) | [![Dolphin, a context menu and audio controls in Dark](docs/desktop-apps-Dark.png)](docs/desktop-apps-Dark.png) |
 
-The [previews](tools/preview/README.md) are rendered with Qt and Plasma components using sample data. KWin controls window placement. You can arrange windows freely or use your own tiling setup.
+The [previews](tools/preview/README.md) are rendered with Qt and Plasma components using sample data. KWin controls window placement. Use normal window placement, your own tiling setup or [BeNext Arrange](docs/ARRANGE.md).
 
 ## Install on KDE Plasma
 
-BeNext targets Linux desktops running **Plasma 6.3 or later** with Qt 6.7+ and KDecoration3. The current launcher can install missing dependencies with DNF on Fedora and APT on Debian and Ubuntu, including Kubuntu. On other distributions, install the [build dependencies](docs/INSTALL.md#requirements) first. A full installation needs a writable `/usr`. For a user-only setup, see [installing from source](docs/INSTALL.md#user-only-installation).
+Use Linux with **KDE Plasma 6.3+**, Qt 6.7+, Python 3.10+ and a writable `/usr`. BeNext can install missing build packages with DNF on Fedora and APT on Debian and Ubuntu, including Kubuntu. On other distributions, install the [dependencies](docs/INSTALL.md#requirements) first.
 
-> **Which installer do I have?** The download button points to the latest [stable release](https://github.com/minibota/benext-kde/releases/latest). The published v0.8.3 launcher uses DNF and predates automatic updates. For APT support and one-command updates, [build the launcher from main](tools/release/README.md#build-from-a-commit). Check that `python3 BeNext.pyz --help` lists `--update`.
-
-Close LibreOffice, open Konsole in the download folder and run as your regular user. The first command previews the changes. The second installs or updates BeNext.
+1. Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz). Close LibreOffice and open Konsole in the download folder.
+2. Run this command as your regular user. It works for **both installation and updates**.
 
 ```sh
-python3 BeNext.pyz --dry-run
 python3 BeNext.pyz
 ```
 
-On first installation, BeNext builds both native plugins, installs Light and Dark, activates **Light** with Noto fonts and sets up the panels. The launcher can also match [LibreOffice 25.2 or later](office/README.md). It requests `sudo` for missing packages and system files. Sign out and back in to reload Plasma.
+Sign out and back in once to load the new plugins and widgets. On first installation, BeNext installs both variants, activates **Light**, sets up Noto fonts and the panel, and matches [LibreOffice 25.2+](office/README.md) when available. It asks for `sudo` for system packages and native plugins. To switch later, run `python3 BeNext.pyz --switch Dark` or `--switch Light`.
+
+[Verify your download](tools/release/README.md#verify-the-download) · [Preview changes with --dry-run](tools/release/README.md#use-the-launcher) · [Install from source or without system plugins](docs/INSTALL.md#user-only-installation)
 
 ## Update an existing installation
 
-Run **`python3 BeNext.pyz`** with a newer launcher. It detects the installed desktop and refreshes the theme, icons, cursors, application resources, panel widgets and supported integrations in one pass. It keeps the active variant, panel layout, custom fonts, wallpaper and locally edited files. To rule out a first installation, run `python3 BeNext.pyz --update`.
+Download the latest installer and run the same command. **1.0 automatically replaces the old BeNext two-panel layout.** It moves the BeNext widgets to the bottom, adds Pulse to the desktop and preserves unrelated panels and personal widgets. A reused panel keeps its task manager and pinned apps. See [existing panel behavior](docs/PANELS.md#existing-panels).
 
-The updater checks LibreOffice and installs missing [login assets](docs/INSTALL.md#login-screen) for the detected display manager. Choosing a login theme remains a separate step in System Settings. Review any skipped files or integrations in the output, reopen GTK applications and sign back in to reload Plasma.
+Updates preserve the selected appearance, wallpaper, manual fonts and locally edited assets. If an integration is busy, close the affected application and repeat the same command. Use `--update` only if you want to rule out a first installation.
 
-[Update behavior and individual commands](tools/release/README.md#update-from-a-previous-release) · [Native plugin upgrades](docs/INSTALL.md#upgrading) · [Verify a release download](tools/release/README.md#verify-the-download)
+[Upgrade details](docs/INSTALL.md#upgrading) · [Login screen](docs/INSTALL.md#login-screen) · [Launcher options](tools/release/README.md#use-the-launcher)
 
 ## Panels
 
-![Light and Dark task buttons, notification badge, audio indicator and clock](docs/panels-preview.png)
+![Single bottom panel with desktops, task labels, audio, Pulse and the clock in Light and Dark](docs/panels-preview.png)
 
-| Panel | What it shows |
-| --- | --- |
-| Top | [Workspaces](docs/WORKSPACES.md) shows named or numbered virtual desktops. [Pulse](docs/PULSE.md) tracks CPU, memory and disk space. Open it for temperature and storage activity. |
-| Bottom | Kickoff, open windows, the system tray and a clock. Unread counts and audio controls depend on the application and task manager. |
-
-The [layout guide](docs/PANELS.md) covers existing panels, manual widget placement and the optional [task label and clock fonts](docs/PANELS.md#task-labels-and-clock).
+- **[Workspaces](docs/WORKSPACES.md)** sits beside the B launcher. Click a number to switch desktops or hover to see its name.
+- **[Pulse](docs/PULSE.md)** shows CPU and RAM in the panel. The desktop widget adds disk space, temperatures, network traffic and a minute of history.
+- **[Window tabs](APPLICATIONS.md#window-decoration)** slide with Shift + drag. Shift + double-click resets the position. Click a tab's speaker to mute or unmute matching playback streams.
+- **[Konsole](APPLICATIONS.md#konsole)** shows an animated line during a long foreground job. For a green or red result, try `python3 BeNext.pyz --run make test` from your project, using the path to your downloaded installer.
+- **[BeNext Arrange](docs/ARRANGE.md)** adds optional shortcuts for tiling, stacking, leaving space for Pulse and switching Focus mode on or off.
 
 ## The icon collection
 

@@ -1,6 +1,6 @@
 # Install BeNext KDE from source
 
-The [standalone launcher](../tools/release/README.md#use-the-launcher) bundles the source and handles the default installation. Use `install.py` from a source checkout to select individual components, choose a variant or customize the layout.
+The [standalone launcher](../tools/release/README.md#use-the-launcher) bundles the source and handles the default installation. For the simplest setup, download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and run `python3 BeNext.pyz` in Konsole for either a first installation or an upgrade. Use the source commands below for individual components.
 
 The source installer includes Light and Dark. Light is the default with `--apply`. Run the commands from the repository root in a Plasma session.
 
@@ -8,12 +8,12 @@ The source installer includes Light and Dark. Light is the default with `--apply
 
 ## Requirements
 
-The full build targets Plasma 6.3 or later with KDecoration3, Qt 6.7 or later, KF6 CoreAddons, CMake 3.22 or later, Extra CMake Modules and a C++20 compiler. The full installation requires a writable `/usr`. Keep Breeze installed for fallback icons and Qt controls. The panel installer needs `gdbus`, and Pulse needs the KSysGuard sensor module and KSystemStats.
+The full build targets Plasma 6.3 or later with KDecoration3, Qt 6.7 or later, KF6 CoreAddons, CMake 3.22 or later, Extra CMake Modules and a C++20 compiler. The full installation requires a writable `/usr`. Keep Breeze installed for fallback icons and Qt controls. The panel installer needs `gdbus`, and Pulse needs the KSysGuard sensor module and KSystemStats. Install Plasma System Monitor for the Monitor button. The title tab audio control uses `pactl` with PulseAudio or the PipeWire PulseAudio server. The decoration uses Qt DBus for local activity signals.
 
 ### Fedora KDE
 
 ```sh
-sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel libksysguard ksystemstats glib2
+sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kcoreaddons-devel kdecoration-devel libksysguard ksystemstats glib2 pulseaudio-utils plasma-systemmonitor
 ```
 
 ### Debian and Ubuntu
@@ -21,7 +21,7 @@ sudo dnf install gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel kf6-kco
 Use a release with a compatible Plasma stack, such as Debian 13 or Kubuntu 26.04. On Ubuntu, KDE packages may require the Universe repository. The following command assumes you are already running Plasma.
 
 ```sh
-sudo apt-get install build-essential cmake extra-cmake-modules qt6-base-dev libkf6coreaddons-dev libkdecorations3-dev qml6-module-org-kde-ksysguard ksystemstats libglib2.0-bin
+sudo apt-get install build-essential cmake extra-cmake-modules qt6-base-dev libkf6coreaddons-dev libkdecorations3-dev qml6-module-org-kde-ksysguard ksystemstats libglib2.0-bin pulseaudio-utils plasma-systemmonitor
 ```
 
 ### Other distributions
@@ -37,11 +37,7 @@ python3 install.py --dry-run --apply
 python3 install.py --apply
 ```
 
-This keeps the current panel layout. To apply the optional [two-panel layout](PANELS.md#install) separately, run the following command.
-
-```sh
-python3 install.py --layout
-```
+Activation includes the [bottom panel](PANELS.md#install) and Pulse on the desktop. It installs the optional [BeNext Arrange](ARRANGE.md) KWin script disabled. Enable it in System Settings if you want keyboard tiling and Focus mode.
 
 Reopen Qt applications to load the new menu style. Sign out and back in if icons, cursors or widgets have not refreshed.
 
@@ -92,8 +88,7 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 | Start in Dark with the current wallpaper | `python3 install.py Dark --apply --keep-wallpaper` |
 | Switch without rebuilding | `python3 install.py --switch Light` or `python3 install.py --switch Dark` |
 | Switch while keeping the current wallpaper | `python3 install.py --switch Dark --keep-wallpaper` |
-| Install and apply the [panels](PANELS.md) only | `python3 install.py --layout` |
-| Add Workspaces and Pulse to an [existing layout](PANELS.md#existing-panels) | `python3 install.py --layout --merge-panels` |
+| Set up the [bottom panel and Pulse](PANELS.md) only | `python3 install.py --layout` |
 | Refresh installed Plasma styles and widgets in place | `python3 install.py --refresh-panels` |
 | Undo only the installer's panel changes | `python3 install.py --restore-layout` |
 | Check [launcher icon coverage](ICONS.md#missing-icons) | `python3 install.py --audit-icons` |
@@ -105,14 +100,14 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 | Install the desktop and both sets of login assets | `python3 install.py --apply --login both` |
 | Restore all saved preferences, including panels, fonts and LibreOffice | `python3 install.py --restore` |
 
-A full installation copies both widgets, the layout template, the [application themes](../APPLICATIONS.md) and the office files. In a source checkout, use `--layout` for the panels and `--office` for LibreOffice activation. Close LibreOffice before using `--office`. The following commands combine these steps with Light and the detected display manager’s assets.
+A full installation copies both widgets, the layout template, the [application themes](../APPLICATIONS.md) and the office files. Activation includes the panel. Add `--office` to configure LibreOffice. Close LibreOffice before using `--office`. The following commands combine these steps with Light and the detected display manager’s assets.
 
 ```sh
-python3 install.py --dry-run --apply --layout --office --login auto
-python3 install.py --apply --layout --office --login auto
+python3 install.py --dry-run --apply --office --login auto
+python3 install.py --apply --office --login auto
 ```
 
-The installer applies the appearance before the panels. See [panel compatibility](PANELS.md#existing-panels) for layout requirements. After LibreOffice setup, source installations with a saved LibreOffice backup also synchronize on `--switch`. The launcher requests synchronization on every switch.
+The installer applies the appearance before setting up the panel. See [panel compatibility](PANELS.md#existing-panels) for layout requirements. After LibreOffice setup, source installations with a saved LibreOffice backup also synchronize on `--switch`. The launcher requests synchronization on every switch.
 
 ## Upgrading
 
@@ -123,11 +118,11 @@ python3 install.py --update --dry-run
 python3 install.py --update
 ```
 
-The updater uses installed Plasma package IDs and versions. It refuses to downgrade or apply fresh settings when it cannot identify an incomplete installation. It installs missing assets, replaces recognized originals using [previous.json](../beryllium/previous.json) and keeps locally edited or linked files. It leaves the original restore records, active application style, color scheme and wallpaper in place.
+The updater uses installed Plasma package IDs and versions. It refuses to downgrade or apply fresh settings when it cannot identify an incomplete installation. It installs missing assets, replaces recognized originals using [previous.json](../beryllium/previous.json) and keeps locally edited or linked files. The update keeps the active application style, color scheme and wallpaper. It migrates the former BeNext layout to the [single bottom panel](PANELS.md#existing-panels) and records which components it owns. Subsequent updates keep your layout edits.
 
-New native builds record the plugin source and binary hashes under `$XDG_STATE_HOME/beryllium/native.json`. Updates rebuild the pair when their source changes, then check both installed binaries before replacing either. Keep the build dependencies installed. Older builds without a record, modified plugins and user-only setups retain their existing plugins.
+New native builds record the plugin source and binary hashes under `$XDG_STATE_HOME/beryllium/native.json`. Updates rebuild the pair when their source changes, then check both installed binaries before replacing either. Keep the build dependencies installed. If a 0.x installation saved both the KWin and widget style settings, the updater checks for the BeNext plugin identifiers and saves a copy of the old libraries in `$XDG_STATE_HOME/beryllium/legacy-plugins/` before replacement. The default state directory is `~/.local/state`. A 0.x custom build carrying those same identifiers can be replaced during this first migration. Builds with a conflicting recorded hash stop the native update. User-only installations keep their existing system plugins.
 
-If you installed native plugins before recording was available, inspect their paths and back up any custom builds. To replace them explicitly and establish a record, use the commands below. These also refresh user assets and leave appearance settings in place. The explicit installation stops on a user file conflict.
+If the installer cannot identify your previous installation, inspect the paths and back up custom builds. To replace them explicitly and establish a record, use the commands below. These also refresh user assets and leave appearance settings in place. The explicit installation stops on a user file conflict.
 
 ```sh
 python3 install.py --dry-run --replace-plugins
@@ -151,7 +146,7 @@ readlink -f /etc/systemd/system/display-manager.service
 
 ### Install only the login assets
 
-With [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) 0.8.3 or later, preview the file list and then install the assets for the detected manager.
+With [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz), preview the file list and then install the assets for the detected manager.
 
 ```sh
 python3 BeNext.pyz --login auto --dry-run
@@ -201,13 +196,13 @@ Use `--apply` for the first activation so the installer can save your previous s
 | `libreoffice.json` | Original LibreOffice appearance settings. Close LibreOffice before using `--restore-office` or `--restore`. |
 | `fonts.json` | Font preferences saved when you opted into [Noto](#optional-fonts). Use `--restore-fonts` to restore them separately. |
 | `native.json` | Fingerprints of managed native builds. This record never specifies a system destination. |
-| `panel-fonts.json` | Plasma Shell and primary bottom clock settings saved by `--refresh-ui`. Use `--restore-panel-fonts` to restore them separately. |
+| `panel-fonts.json` | Plasma Shell and primary bottom clock settings saved before managed changes. Use `--restore-panel-fonts` to restore them separately. |
 
 ```sh
 python3 install.py --restore
 ```
 
-This restores the saved panel layout, appearance, wallpapers, LibreOffice appearance and font preferences. If a display is disconnected, reconnect it and repeat the command to restore its pending backgrounds. Installed assets remain available. Undo manual changes to login, lock screen and application profiles in their respective settings.
+This removes managed panel additions and restores the saved appearance, wallpapers, LibreOffice settings and fonts. It does not recreate retired BeNext 0.x panels. If a display is disconnected, reconnect it and repeat the command to restore its pending backgrounds. Installed assets remain available. Undo manual changes to login, lock screen and application profiles in their respective settings.
 
 ### Recovery from a text console
 
