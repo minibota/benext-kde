@@ -2,6 +2,8 @@
 
 The repository includes the generated assets. Only run the [generators](#regenerate-assets) when editing those assets. Run the tests from the repository root.
 
+The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies. Native and live desktop tests are separate.
+
 ## Dependencies
 
 Start with the [build packages for your distribution](INSTALL.md#requirements). Debian and Ubuntu also need `qt6-qpa-plugins` for offscreen rendering.

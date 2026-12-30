@@ -1,0 +1,42 @@
+name: Installer checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: BeNext installer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the tested revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Test assets, upgrades and launcher
+        run: |
+          python3 -B -m unittest discover -s tests -v
+          python3 -B tools/release/test_launch.py -v
+
+      - name: Verify the packaged installer in an isolated profile
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/benext-dist"
+          bash tools/release/pack.sh . "$dist" "$GITHUB_SHA"
+          export HOME="$RUNNER_TEMP/benext-home"
+          export XDG_DATA_HOME="$HOME/share" XDG_STATE_HOME="$HOME/state" XDG_CONFIG_HOME="$HOME/config"
+          mkdir -p "$HOME"
+          cd "$dist"
+          sha256sum --check SHA256SUMS
+          python3 BeNext.pyz --version
+          python3 BeNext.pyz --dry-run
+          test ! -e "$XDG_DATA_HOME"
+          python3 "$GITHUB_WORKSPACE/install.py" --skip-plugins
+          python3 BeNext.pyz --update --dry-run
