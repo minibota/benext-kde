@@ -7,63 +7,34 @@ Light and Dark share a layout on the primary display. New panels span the full w
 | Top | 40 px | [Workspaces](WORKSPACES.md), expanding spacer, [Pulse](PULSE.md) |
 | Bottom | 54 px | Icon-only Kickoff, labeled Task Manager, margin separator, system tray, 24-hour clock |
 
-The new Task Manager shows one row of windows from the current desktop, groups tasks when space runs out and supports muting applications. The system tray retains Plasma's volume and notification controls. Audio indicators and unread counts depend on the signals each application sends.
+The Task Manager shows one row of windows from the current desktop, groups tasks when space runs out and supports muting applications. The system tray retains Plasma's volume and notification controls. Audio indicators and unread counts depend on the signals each application sends.
 
-The layout uses your existing KWin virtual desktops. It leaves desktop names, running applications and window placement alone. The tiled windows in the previews illustrate one way to use the available space.
-
-## Refresh installed panels
-
-If you already use the BeNext layout, update it in place from the repository root in your Plasma session.
-
-```sh
-python3 install.py --refresh-panels
-```
-
-This refreshes the Light and Dark Plasma styles, adjusts the padding around task buttons and updates Workspaces and Pulse with English labels. If Kickoff still uses the previous BeNext defaults, the installer replaces its icon and label with the compact [BeNext icon](benext.svg). Custom launchers, favorites and the existing panel layout stay in place.
-
-To also use [Noto Sans and Noto Sans Mono](INSTALL.md#optional-fonts), install the fonts first, then run `python3 install.py --refresh-panels --fonts`. Use `python3 install.py --restore-fonts` to undo just the font change. Keep the refresh command separate from `--layout` and `--apply`.
-
-Sign out and back in to reload Plasma, then reopen your applications. Check that the task buttons have space around their labels and that Workspaces and Pulse appear in English. A customized launcher keeps its existing appearance.
+Workspaces follows KWin's virtual desktops. The installer preserves desktop names and window placement.
 
 ## Install
 
-If you already have top and bottom panels, skip to [Keep both panels](#keep-both-panels). To try the standard layout on its own, run the following commands as your regular user from the repository root in a Plasma 6 session. The installer uses `gdbus`.
+The [Fedora launcher](../tools/release/README.md#use-the-launcher) requests the standard layout by default. To install the panels separately from the [source checkout](INSTALL.md), run these commands as a regular user in a Plasma 6 session with `gdbus` available.
 
 ```sh
 python3 install.py --dry-run --layout
 python3 install.py --layout
 ```
 
-The dry run describes the plan without querying the live desktop. The second command installs both widgets and the template, then asks Plasma to apply the layout. If Plasma cannot find the new widgets yet, sign out, sign back in and retry `python3 install.py --layout`.
+The dry run describes the plan without querying the live desktop. The second command installs the widgets and template, then asks Plasma to apply the layout. If Plasma cannot find the new widgets, sign out, sign back in and retry `python3 install.py --layout`.
 
-For a full [Light installation](INSTALL.md) with panels, use `python3 install.py --apply --layout`. Omitting `--layout` during a full installation copies the files and preserves your current panels. Switching variants with `--switch` also preserves them.
+For a full Light installation with panels, use `python3 install.py --apply --layout`. Running `python3 install.py --apply` or switching variants with `--switch` preserves the current panel arrangement.
 
 ## Existing panels
 
-By default, `--layout` requires a free top edge. To keep an existing top and bottom panel, use [`--layout --merge-panels`](#keep-both-panels).
+The installer checks the primary display before changing the layout. Side panels and other displays stay in place.
 
-| Primary display before installation | What happens |
+| Source installer option | Requirements and behavior |
 | --- | --- |
-| Both horizontal edges free | Creates both panels. |
-| Top free, one bottom Plasma panel containing a task manager and system tray | Keeps the entire bottom panel and adds only the top panel. Both labeled and icons-only task managers qualify. |
-| Occupied top edge, multiple bottom panels, incompatible bottom panel or an existing BeNext panel | Stops before adding panels. |
-| Plasma editing locked or required widgets unavailable | Stops before adding panels. |
+| `--layout` | Creates both panels when both edges are free. If the top is free and the bottom has one Plasma panel with a task manager and system tray, it keeps that panel and adds the top panel. Both labeled and icons-only task managers qualify. |
+| `--layout --merge-panels` | Requires one Plasma panel at each horizontal edge. Adds only missing BeNext widgets to the top panel and an expanding spacer if the panel was empty. Existing widgets and panel settings stay in place. |
+| `--refresh-panels` | Updates installed BeNext Plasma styles, widgets and the original launcher defaults without rearranging panels. Preserves customized launchers. Sign out and back in to reload Plasma. |
 
-Side panels and other displays stay in place. A reused bottom panel retains its launchers, filters, size and style. If it already has a pager, you can remove it in Edit Mode to keep desktop switching at the top only. Repeating `--layout` preserves the existing backup and avoids duplicates.
-
-If you installed the single-panel layout in 0.7.0, use `python3 install.py --restore-layout` first. The current installer understands that backup, including the case where the previous bottom panel moved to the top with auto-hide enabled.
-
-## Keep both panels
-
-If the primary display already has one top panel and one bottom panel, run the following command to add BeNext widgets in place.
-
-```sh
-python3 install.py --layout --merge-panels
-```
-
-The installer checks the top panel for Workspaces and Pulse and adds only the missing widgets. It asks Plasma to place Workspaces at the start and appends Pulse at the end. Plasma may choose a different position for Workspaces. Use Edit Mode to adjust the order. The installer adds a flexible spacer between the widgets only if the top panel was empty.
-
-Both panels keep their size, visibility settings and existing widgets. The bottom panel stays untouched, whatever it contains. To choose the exact positions yourself, [add the widgets manually](#manual-installation).
+If Plasma editing is locked, required widgets are missing or a layout fails the compatibility checks, the installer stops before adding panels. Use **Edit Mode** to adjust widget order or [place widgets manually](#manual-installation).
 
 ## Restore the layout
 
@@ -71,19 +42,19 @@ Both panels keep their size, visibility settings and existing widgets. The botto
 python3 install.py --restore-layout
 ```
 
-After a merge, this removes only the widgets and spacer the installer added. Both panels and any widgets you already had stay in place. After a standard installation, it removes panels created by the installer and leaves a reused bottom panel intact. Both widgets remain available in **Add Widgets**. The broader `--restore` command also undoes panel changes if a backup exists.
+The installer removes only the panels or individual widgets it added. A reused panel keeps its existing widgets. Both BeNext widgets remain available in **Add Widgets**. The broader `--restore` command also undoes panel changes if a backup exists.
 
-The installer tracks its changes in `$XDG_STATE_HOME/beryllium/panels.json` (usually `~/.local/state/beryllium/panels.json`). For a standard installation it records an ownership marker, the ID of any reused panel and each new panel's edge, ID and widget IDs. This file can help undo the installation. It cannot reconstruct an entire desktop or recover individual widget settings.
+The installer records ownership and IDs in `$XDG_STATE_HOME/beryllium/panels.json` (usually `~/.local/state/beryllium/panels.json`). Repeating the layout command preserves the existing record and avoids duplicates. This file cannot reconstruct an entire desktop or recover individual widget settings.
 
-If restoration stops and keeps the backup, inspect the affected panel in Edit Mode. Check for a locked panel or an interrupted installation. A panel the installer created may also have changed position or gained or lost widgets. Save any custom widgets or settings you want to keep before removing a panel created by the installer. Keep both of your original panels after a merge.
+If restoration stops and keeps the backup, inspect the affected panel in Edit Mode. The installer checks for locks, moved panels and changes in widget ownership or membership. Save any custom widgets or settings you want to keep before removing a panel.
 
 ## Manual installation
 
-After installing the theme, open **Edit Mode → Add Widgets**. Drag **BeNext Workspaces** and **BeNext Pulse** to the desired positions on your existing panel. Add a flexible spacer if you want to push the widgets apart.
+After installing the theme, open **Edit Mode → Add Widgets**. Drag **BeNext Workspaces** and **BeNext Pulse** to the desired positions. Add a flexible spacer to push the widgets apart.
 
-To create panels manually, **Edit Mode → Add Panel → BeNext Panels** uses the default `--layout` compatibility rules. Undo any manual additions in Edit Mode. The installer tracks only the changes it makes.
+**Edit Mode → Add Panel → BeNext Panels** uses the standard layout compatibility rules. Undo manual additions in Edit Mode.
 
-**Leave Desktop Layout unchecked in Global Theme settings to keep your current desktop.** KDE may clear existing panels and desktop widgets before loading the theme's layout. An installer backup cannot reverse that reset. Use `--layout` to add the panels without resetting the desktop.
+**Leave Desktop Layout unchecked in Global Theme settings to keep your current desktop.** KDE may clear existing panels and desktop widgets before loading the theme's layout. An installer backup cannot reverse that reset.
 
 ## Verify the installation
 

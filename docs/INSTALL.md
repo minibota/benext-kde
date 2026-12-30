@@ -1,8 +1,8 @@
-# Install BeNext KDE
+# Install BeNext KDE from source
 
-BeNext KDE 0.8.2 includes Light and Dark. Light is the default when you use `--apply`. Run the commands from the repository root in your Plasma session.
+The [Fedora KDE launcher](../tools/release/README.md#use-the-launcher) bundles the source and handles the default installation. Use `install.py` from a source checkout to select individual components, choose a variant or customize the layout.
 
-**Already using BeNext panels?** [Refresh them in place](PANELS.md#refresh-installed-panels) with `python3 install.py --refresh-panels`. Add `--fonts` if you also want the [Noto fonts](#optional-fonts).
+The source installer includes Light and Dark. Light is the default with `--apply`. Run the commands from the repository root in a Plasma session.
 
 **Run Python as your regular user.** A full installation builds the KWin decoration and Qt widget style in a temporary directory. It calls `sudo` to install those two plugins and any requested system-wide login assets. Your personal themes, widgets and application resources go under `$XDG_DATA_HOME`, usually `~/.local/share`.
 
@@ -21,13 +21,11 @@ python3 install.py --dry-run --apply
 python3 install.py --apply
 ```
 
-This keeps your current panel layout. If the top edge of your primary display is free, try the [two-panel layout](PANELS.md#existing-panels) separately. You can check the appearance first and retry the layout without rebuilding.
+This keeps the current panel layout. To apply the optional [two-panel layout](PANELS.md#install) separately, run the following command.
 
 ```sh
 python3 install.py --layout
 ```
-
-If you already have both a top and a bottom panel on the primary display, use [`python3 install.py --layout --merge-panels`](PANELS.md#keep-both-panels) instead. It adds missing BeNext widgets to the top panel and leaves the bottom panel untouched.
 
 Reopen Qt applications to load the new menu style. Sign out and back in if icons, cursors or widgets have not refreshed.
 
@@ -43,7 +41,7 @@ This keeps the current window decoration and application style. Switch variants 
 
 ## Optional fonts
 
-BeNext keeps your current fonts by default. To use **Noto Sans** for the interface and **Noto Sans Mono** for fixed-width text, first install both families and Fontconfig. On Fedora KDE, run the following command.
+`install.py` keeps your current fonts by default. To use **Noto Sans** for the interface and **Noto Sans Mono** for fixed-width text, first install both families and Fontconfig. On Fedora KDE, run the following command.
 
 ```sh
 sudo dnf install google-noto-sans-vf-fonts google-noto-sans-mono-vf-fonts fontconfig
@@ -55,10 +53,9 @@ Choose one command based on what you want to update.
 | --- | --- |
 | Set the fonts only | `python3 install.py --fonts` |
 | Install and activate Light with Noto | `python3 install.py --apply --fonts` |
-| Refresh installed panels and set the fonts | `python3 install.py --refresh-panels --fonts` |
 | Restore only the previous fonts | `python3 install.py --restore-fonts` |
 
-The installer saves your previous font settings in `$XDG_STATE_HOME/beryllium/fonts.json`, usually `~/.local/state/beryllium/fonts.json`. Restart applications to pick up font changes. After a panel refresh, sign out and back in to reload Plasma.
+The installer saves your previous font settings in `$XDG_STATE_HOME/beryllium/fonts.json`, usually `~/.local/state/beryllium/fonts.json`. Restart applications to pick up font changes.
 
 ## Installer options
 
@@ -71,8 +68,8 @@ Run `python3 install.py --help` for the complete list. A dry run checks local fi
 | Switch without rebuilding | `python3 install.py --switch Light` or `python3 install.py --switch Dark` |
 | Switch while keeping the current wallpaper | `python3 install.py --switch Dark --keep-wallpaper` |
 | Install and apply the [panels](PANELS.md) only | `python3 install.py --layout` |
-| Add missing widgets to an [existing pair of panels](PANELS.md#keep-both-panels) | `python3 install.py --layout --merge-panels` |
-| [Refresh installed BeNext panels](PANELS.md#refresh-installed-panels) and keep the current fonts | `python3 install.py --refresh-panels` |
+| Add Workspaces and Pulse to an [existing layout](PANELS.md#existing-panels) | `python3 install.py --layout --merge-panels` |
+| Refresh installed Plasma styles and widgets in place | `python3 install.py --refresh-panels` |
 | Undo only the installer's panel changes | `python3 install.py --restore-layout` |
 | Check [launcher icon coverage](ICONS.md#missing-icons) | `python3 install.py --audit-icons` |
 | Install or update both icon themes only | `python3 install.py --icons-only` |
@@ -87,24 +84,20 @@ python3 install.py --dry-run --apply --layout --office --login auto
 python3 install.py --apply --layout --office --login auto
 ```
 
-The installer applies the appearance before the panels. If the panel step fails, check [panel compatibility](PANELS.md#existing-panels) and retry just the layout command that fits your desktop.
+The installer applies the appearance before the panels. See [panel compatibility](PANELS.md#existing-panels) for layout requirements.
 
 ## Upgrading
 
-BeNext KDE is the new name for Beryllium KDE. Existing package IDs, backup locations, plugin names and paths still contain `beryllium`. Some selectors show those technical names. The global themes appear as **BeNext Light** and **BeNext Dark**.
-
-- **From 0.8.x**, use `python3 install.py --refresh-panels` to [update panel styling and widgets](PANELS.md#refresh-installed-panels) in place. Sign out and back in to reload the widgets.
-- **From 0.7.0**, if you activated the old panel through the installer, run `python3 install.py --restore-layout` from the new checkout before applying the new layout. Manage manually created panels in Plasma's Edit Mode.
-- **For icon updates alone**, `python3 install.py --icons-only` preserves your active variant, cursors and other desktop settings.
-
-For a full upgrade, review the plugin paths in a dry run. If you want to replace the existing BeNext binaries, run the second command. Substitute `Dark` for `Light` to activate Dark.
+Use an updated checkout. Review the plugin paths in a dry run before replacing the native plugins. Substitute `Dark` for `Light` to activate Dark.
 
 ```sh
 python3 install.py Light --dry-run --apply --replace-plugins
 python3 install.py Light --apply --replace-plugins
 ```
 
-The installer reuses identical files and updates known previous versions of user assets using the hashes in [previous.json](../beryllium/previous.json). If it encounters a customized file or an unexpected symbolic link, it stops. Back up your changes and inspect the reported path before retrying. System login assets have a separate check that refuses to overwrite different files. Omit `--login` to update the desktop independently. The older flags `--skip-decoration` and `--replace-decoration` remain aliases for `--skip-plugins` and `--replace-plugins`.
+The installer reuses identical files and updates known versions of user assets using the hashes in [previous.json](../beryllium/previous.json). If it encounters a customized file or an unexpected symbolic link, it stops. Back up your changes and inspect the reported path before retrying. The optional login installation refuses to overwrite different system files.
+
+Sign out and back in to reload Plasma. The global themes appear as **BeNext Light** and **BeNext Dark**. Package IDs, plugin names and backup paths retain `beryllium` for compatibility.
 
 ## Login screen
 

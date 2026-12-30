@@ -20,7 +20,7 @@ Each variant includes 945 designs under 3,009 names. Aliases cover distribution 
 | Power and display | 108 | 303 |
 | **Total** | **945** | **3,009** |
 
-The application set covers Edge, ChatGPT, Vivaldi, Opera, Brave, Obsidian, Google Chat, 19 JetBrains products and a range of KDE tools, editors, terminals and database clients. Applications, settings, devices and file types have compact drawings through 24 px and detailed drawings from 25 px. Action symbols follow the text color. Breeze and hicolor provide fallbacks.
+The application set covers KDE utilities, browsers, messaging apps, editors, development tools and database clients. Applications, settings, devices and file types have compact drawings through 24 px and detailed drawings from 25 px. Action symbols follow the text color. Breeze and hicolor provide fallbacks.
 
 [Browse a sample of the collection](icons-preview.png) or generate the complete gallery from the repository root with Python 3.
 
@@ -52,6 +52,6 @@ python3 install.py --audit-icons
 
 The audit compares user, system, Flatpak and Snap launcher entries with both themes. It flags fixed icon paths and missing names, and suggests an alternative for recognized applications. It reads `.desktop` files without running or rewriting them.
 
-If a Toolbox IDE or web app keeps its original icon, open KDE Menu Editor and choose the suggested name in the launcher's icon picker. Examples include `jetbrains-idea`, `jetbrains-pycharm`, `chatgpt` and `google-chat`. A running window may advertise a different icon. Apps that provide their own tray bitmaps can bypass the theme.
+If an application keeps its original icon, open KDE Menu Editor and choose the suggested name in the launcher's icon picker. A running window may advertise a different icon. Apps that provide their own tray bitmaps can bypass the theme.
 
 To update just the two icon collections, run `python3 install.py --icons-only`. See the [Dolphin guide](../APPLICATIONS.md#dolphin) for folder assignments and emblems.

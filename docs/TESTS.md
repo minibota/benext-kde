@@ -61,23 +61,17 @@ The settings inventory uses Debian's Plasma 6.3 categories and modules. Network 
 
 The installer suite checks that `--icons-only` skips compilation, limits changes to the two icon sets and leaves a second run unchanged. Audit cases cover generated IDs, fixed paths, user overrides and hidden launchers. To review the [gallery](ICONS.md), search by alias, change size and palette, and compare the downloaded SVG with the displayed icon.
 
-## Previous validation and limits
-
-Earlier checks used temporary profiles and redirected system paths. They document the scope of previous checks, not a certification of every release or distribution.
-
-- **Installer** checks covered upgrades from 0.3.0 through 0.7.0, switching to Dark and back to Light, and restoring Breeze. The 0.8.1 rename was checked against 0.8.0 with `--skip-plugins` and a repeat installation. Package IDs and installation paths remained stable.
-- **Desktop** checks loaded the notification window and plasma-pa slider offscreen. Wallpaper tests simulated desktops with QJSEngine and D-Bus message serialization. Panel checks included package discovery with `kpackagetool6`.
-- **Login** tests use simulated data and signals. Both installed themes previously loaded in `sddm-greeter-qt6 --test-mode`. Live authentication, power actions and Plasma Login sessions need separate validation.
-- **Dolphin** Git plugin checks used Dolphin 25.04.3 with staged, modified, untracked and clean files in a temporary repository. Full KIO views and online sync require a desktop session.
-- **Office** checks on LibreOffice 25.2.3 covered `unopkg` registration, icon and palette paths, and both UNO appearance schemes. All 1,542 icons retrieved through the API matched the extension PNGs pixel for pixel. Registration remained unconfirmed on a headless 26.8 development build. Apache OpenOffice checks cover the assets only. Inspect real toolbars in both suites separately.
-
 ## Live session checklist
 
-1. Run `python3 install.py --dry-run --apply --login auto`. Check the detected display manager and native plugin paths.
-2. Use a test account with two displays at different scales. Switch Light → Dark → Light. Inspect focus, long titles, maximized windows, KWin shadows and panel edges.
+Use a disposable account in a Plasma session. Offscreen tests cover rendering and simulated input. Live authentication, KWin behavior, session services and application integrations require separate checks.
+
+1. Run `python3 install.py --dry-run --apply --login auto`. Check the detected display manager and native plugin paths. Install with `python3 install.py --apply --layout` in the test account and verify that repeating `python3 install.py --layout` preserves the layout.
+2. Switch Light → Dark → Light. Inspect focus, long titles, maximized windows, KWin shadows and panel edges on displays at different scales.
 3. Switch and create desktops, trigger a window attention request and check unread counts where supported. Compare Pulse readings with KSystemStats. Play audio and test the input and output controls.
-4. Check the [login screen](INSTALL.md#login-screen) in use. For SDDM, start in test mode with sample data and verify the keyboard layout and session list.
-5. Run `python3 install.py --restore`. Verify settings and wallpapers on each display. A [reused bottom panel](PANELS.md#restore-the-layout) should retain its settings.
+4. Verify the [login screen](INSTALL.md#login-screen) in use. For SDDM, start in test mode with sample data and verify the keyboard layout and session list.
+5. Check [Dolphin](../APPLICATIONS.md#dolphin) emblems for clean, staged, modified and untracked files in a temporary Git repository. Verify sync status with a supported provider.
+6. Test [Office themes](../office/README.md) in both variants. Check extension registration, toolbar icons, palettes and appearance in LibreOffice. Verify manual palette and icon imports in Apache OpenOffice.
+7. Run `python3 install.py --restore`. Verify settings and wallpapers on each display. A [reused bottom panel](PANELS.md#restore-the-layout) should retain its settings.
 
 ## Regenerate assets
 

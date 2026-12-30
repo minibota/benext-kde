@@ -1,14 +1,17 @@
-"""Offline launcher checks. All Git data, desktop commands and GitHub replies are local fixtures."""
+"""Offline checks for the public launcher and its source snapshot."""
 from contextlib import redirect_stdout, redirect_stderr
+import hashlib
 import io
 import os
 from pathlib import Path
+import shutil
+import stat
 import subprocess as sp
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch, call
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import launch
 
@@ -28,26 +31,27 @@ class Launcher(unittest.TestCase):
         self.enterContext(redirect_stdout(io.StringIO()))
         self.enterContext(redirect_stderr(io.StringIO()))
 
-    def check_mode(self, argv, expected, *, desktop=True, full=False, publish=False):
+    def check_mode(self, argv, expected, *, full=False):
         with patch.object(sys, "argv", ["BeNext.pyz", *argv]), patch.object(os, "geteuid", return_value=1000), \
              patch.object(launch, "payload", return_value=b"data"), \
-             patch.object(launch, "checkout", return_value=self.root), \
+             patch.object(launch, "unpack", return_value=self.root), \
              patch.object(launch, "session") as session, patch.object(launch, "packages") as packages, \
-             patch.object(launch, "missing_fonts", return_value=[]), \
-             patch.object(launch, "installer") as installer, patch.object(launch, "publish") as publisher, \
+             patch.object(launch, "missing_fonts", return_value=["test-fonts"]), \
+             patch.object(launch, "installer") as installer, \
              patch.object(launch, "output", side_effect=["BerylliumLight", "org.minibota.beryllium"]):
             launch.main()
             self.assertEqual(installer.call_args_list, [call(self.root, *args) for args in expected])
-            self.assertEqual(session.call_count, int(desktop))
-            self.assertEqual(publisher.call_args_list, [call(self.root)] if publish else [])
-            if "--dry-run" in argv:
-                packages.assert_not_called()
+            self.assertEqual(session.call_count, int("--dry-run" not in argv))
+            if full or "--fonts" in argv:
+                packages.assert_called_once_with((launch.PACKAGES if full else []) + ["test-fonts"])
             else:
-                packages.assert_called_once_with(launch.PACKAGES if full else [])
+                packages.assert_not_called()
 
     def test_modes(self):
         default = [("Light", "--apply", "--fonts", "--dry-run"), ("Light", "--apply", "--fonts"), ("--layout",)]
         self.check_mode([], default, full=True)
+        for variant in ("Light", "Dark"):
+            self.check_mode(["--switch", variant], [("--switch", variant)])
         self.check_mode(["--merge-panels"], [("--layout", "--merge-panels")])
         self.check_mode(["--refresh-panels"], [("--refresh-panels",)])
         self.check_mode(["--refresh-panels", "--fonts"], [("--refresh-panels", "--fonts")])
@@ -56,22 +60,36 @@ class Launcher(unittest.TestCase):
         self.check_mode(["--panels"], [("--layout",)])
         self.check_mode(["--restore-panels"], [("--restore-layout",)])
         self.check_mode(["--restore"], [("--restore",)])
-        self.check_mode(["--dry-run"], [("Light", "--apply", "--layout", "--fonts", "--dry-run")], desktop=False)
-        self.check_mode(["--publish"], default, full=True, publish=True)
-        self.check_mode(["--publish-only"], [], desktop=False, publish=True)
+        self.check_mode(["--dry-run"], [("Light", "--apply", "--layout", "--fonts", "--dry-run")])
 
     def test_options_are_exclusive_and_explicit(self):
-        for argv in (["--pub"], ["--publish", "--dry-run"], ["--publish-only", "--merge-panels"]):
+        for argv in (["--pub"], ["--publish"], ["--publish-only"], ["--switch", "Unknown"],
+                     ["--switch", "Dark", "--fonts"], ["--panels", "--restore"]):
             with patch.object(sys, "argv", ["launcher", *argv]), self.assertRaises(SystemExit) as result:
                 launch.main()
             self.assertEqual(result.exception.code, 2)
 
-    def test_bad_bundle(self):
+    def test_bad_snapshot(self):
         app = self.root / "bad.pyz"
         with ZipFile(app, "w") as archive:
-            archive.writestr(launch.BUNDLE, b"tampered")
+            archive.writestr(launch.SOURCE, b"tampered")
         with patch.object(sys, "argv", [str(app)]), self.assertRaisesRegex(RuntimeError, "failed verification"):
             launch.payload()
+
+    def test_unpack_rejects_bad_entries_before_writing(self):
+        for name, mode in (("../outside", 0o100644), ("/absolute", 0o100644), ("links/out", 0o120777),
+                           ("nested/./file", 0o100644), (".git/config", 0o100644), ("nested\\file", 0o100644)):
+            with self.subTest(name=name):
+                data = io.BytesIO()
+                with ZipFile(data, "w") as archive:
+                    archive.comment = launch.REV.encode()
+                    for path, permissions in (("install.py", 0o100644), (name, mode)):
+                        item = ZipInfo(path)
+                        item.external_attr = permissions << 16
+                        archive.writestr(item, b"sample")
+                with self.assertRaisesRegex(RuntimeError, "Invalid file"):
+                    launch.unpack(self.root, data.getvalue())
+                self.assertEqual(list(self.root.iterdir()), [])
 
     def make_repository(self):
         repo = self.root / "source"
@@ -82,87 +100,62 @@ class Launcher(unittest.TestCase):
                                     *args], cwd=repo, text=True).strip()
 
         git("init", "--quiet", "-b", "main")
-        (repo / "install.py").write_text('import sys\nprint("stub", *sys.argv[1:])\n')
-        git("add", "install.py")
+        (repo / "private.txt").write_text("outside the release tree")
+        git("add", "private.txt")
         git("commit", "-qm", "Base")
         self.base = git("rev-parse", "HEAD")
+        (repo / "private.txt").unlink()
+        scripts = repo / "tools/release"
+        scripts.mkdir(parents=True)
+        for name in ("launch.py", "pack.sh"):
+            shutil.copyfile(HERE / name, scripts / name)
+        (repo / "CMakeLists.txt").write_text(f"project(BeNext VERSION {launch.VERSION} LANGUAGES CXX)\n")
+        (repo / "install.py").write_text('import sys\nprint("stub", *sys.argv[1:])\n')
         (repo / "file.bin").write_bytes(b"\x00\x01\xff")
-        git("add", "file.bin")
+        git("add", "-A")
         git("commit", "-qm", "Release")
         self.rev = git("rev-parse", "HEAD")
-        git("checkout", "-qb", "side", self.base)
-        (repo / "unrelated").write_text("extra branch")
-        git("add", "unrelated")
-        git("commit", "-qm", "Another branch")
-        self.side = git("rev-parse", "HEAD")
-        (repo / "install.py").write_text('raise RuntimeError("uncommitted")')
-        return repo
+        detached = self.root / "checkout"
+        git("clone", "--quiet", "--depth=1", repo.as_uri(), str(detached))
+        sp.run(["git", "checkout", "--detach", "--quiet", self.rev], cwd=detached, check=True)
+        (detached / "untracked").write_text("outside the release tree")
+        (detached / "install.py").write_text('raise RuntimeError("uncommitted")')
+        (detached / "tools/release/launch.py").write_text('raise RuntimeError("dirty launcher")')
+        return detached
 
-    def test_pack_uses_main_and_offline_dry_run(self):
+    def test_pack_detached_and_offline(self):
         repo = self.make_repository()
         output = self.root / "output"
         command = ["bash", str(HERE / "pack.sh"), str(repo), str(output)]
-        rejected = sp.run([*command, self.side], capture_output=True)
+        rejected = sp.run([*command, self.base], capture_output=True)
         self.assertNotEqual(rejected.returncode, 0)
         self.assertFalse(output.exists())
         sp.run([*command, self.rev], capture_output=True, check=True)
-        app = output / f"BeNext-{launch.VERSION}.pyz"
+        self.assertEqual({p.name for p in output.iterdir()}, {"BeNext.pyz", "SHA256SUMS"})
+        app = output / "BeNext.pyz"
+        digest = hashlib.sha256(app.read_bytes()).hexdigest()
+        self.assertEqual((output / "SHA256SUMS").read_text(), digest + "  BeNext.pyz\n")
         with ZipFile(app) as archive:
-            self.assertEqual(archive.read(launch.BUNDLE), (output / launch.BUNDLE).read_bytes())
+            self.assertEqual(archive.namelist(), ["__main__.py", launch.SOURCE])
             self.assertIn(self.rev, archive.read("__main__.py").decode())
-        with ZipFile(output / f"benext-kde-{launch.VERSION}.zip") as archive:
-            self.assertEqual(archive.read("benext-kde/file.bin"), b"\x00\x01\xff")
-            self.assertNotIn("benext-kde/unrelated", archive.namelist())
-        if os.geteuid() != 0:
-            dry = sp.check_output([sys.executable, "-I", str(app), "--dry-run"], text=True)
-            self.assertIn("stub Light --apply --layout --fonts --dry-run", dry)
-
-    def test_publish_is_fast_forward_only(self):
-        repo = self.make_repository()
-        target = dict(full_name=launch.FULL, owner=dict(id=1483356), visibility="public", default_branch="main",
-                      fork=False, archived=False)
-        account = dict(login="minibota", id=1483356)
-        address = "repos/" + launch.FULL
-        state = dict(sha=self.base)
-        pushes = []
-        real_run = sp.run
-
-        def api(endpoint):
-            return {"user": account, address: target, address + "/git/ref/heads/main": {"object": state}}[endpoint]
-
-        def run(cmd, *args, **kwargs):
-            if cmd == ["gh", "auth", "status", "--hostname", "github.com"]:
-                return sp.CompletedProcess(cmd, 0)
-            if cmd[:5] == ["git", "-c", "push.followTags=false", "merge-base", "--is-ancestor"]:
-                return real_run(cmd, *args, **kwargs)
-            if "ls-remote" in cmd:
-                return sp.CompletedProcess(cmd, 0, state["sha"] + "\trefs/heads/main\n")
-            if "push" in cmd:
-                self.assertEqual(cmd[cmd.index("push"):], ["push", "--no-follow-tags", launch.URL + ".git",
-                                                          self.rev + ":refs/heads/main"])
-                pushes.append(cmd)
-                state["sha"] = self.rev
-                return sp.CompletedProcess(cmd, 0)
-            raise AssertionError(f"Unexpected process: {cmd!r}")
-
-        with patch.object(launch, "api", api), patch.object(sp, "run", run), \
-             patch.object(launch.shutil, "which", return_value="gh"), \
-             patch.object(launch, "BASE", self.base), patch.object(launch, "REV", self.rev):
-            launch.publish(repo)
-            launch.publish(repo)
-            self.assertEqual(len(pushes), 1)
-            for sha in (self.side, "a" * 40):
-                state["sha"] = sha
-                with self.assertRaisesRegex(RuntimeError, "incompatible"):
-                    launch.publish(repo)
-            state["sha"] = self.base
-            with patch.dict(target, visibility="private"), self.assertRaisesRegex(RuntimeError, "destination"):
-                launch.publish(repo)
-            with patch.dict(account, login="other"), self.assertRaisesRegex(RuntimeError, "minibota"):
-                launch.publish(repo)
-            with patch.object(launch, "output", return_value=""), self.assertRaisesRegex(RuntimeError, "changed"):
-                launch.publish(repo)
-            self.assertEqual(len(pushes), 1)
+            with ZipFile(io.BytesIO(archive.read(launch.SOURCE))) as source:
+                self.assertEqual(source.comment.decode(), self.rev)
+                self.assertEqual(source.read("file.bin"), b"\x00\x01\xff")
+                self.assertTrue(all(stat.S_ISREG(f.external_attr >> 16) for f in source.infolist()))
+                self.assertNotIn("private.txt", source.namelist())
+                self.assertNotIn("untracked", source.namelist())
+                self.assertFalse(any(name.startswith(".git/") for name in source.namelist()))
+        with patch.dict(os.environ, TZ="Pacific/Honolulu"):
+            sp.run([*command, self.rev], capture_output=True, check=True)
+        self.assertEqual(hashlib.sha256(app.read_bytes()).hexdigest(), digest)
+        with patch.dict(os.environ, PATH=""):
+            def run(*args):
+                return sp.check_output([sys.executable, "-I", str(app), *args], text=True)
+            self.assertEqual(run("--version").strip(), f"BeNext KDE {launch.VERSION} ({self.rev})")
+            help_text = run("--help")
+            self.assertIn("--switch", help_text)
+            self.assertNotIn("--publish", help_text)
+            self.assertIn("stub Light --apply --layout --fonts --dry-run", run("--dry-run"))
 
 
 if __name__ == "__main__":

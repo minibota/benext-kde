@@ -1,39 +1,56 @@
-# Build the standalone Fedora launcher
+# BeNext KDE installer
 
-From a trusted checkout with the complete Git history, review the local `main` branch and build into a directory outside the repository. The Python launcher embeds the full history reachable from that branch. Keep private commits, personal configuration and credentials out of the branch.
+## Verify the download
+
+Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz) and [SHA256SUMS](https://github.com/minibota/benext-kde/releases/latest/download/SHA256SUMS) from the same [GitHub release](https://github.com/minibota/benext-kde/releases/latest). Open Konsole in the folder containing both files.
 
 ```sh
-python3 -B tools/release/test_launch.py -v
-bash tools/release/pack.sh . ../benext-dist "$(git rev-parse refs/heads/main)"
+sha256sum --check SHA256SUMS
 ```
 
-The packager verifies the Git bundle, compares every source ZIP entry with the committed blob and prints SHA-256 checksums. Inspect the console output before distributing the files. A clean checkout ensures the launcher template matches the code being packaged.
+Continue when the check reports `BeNext.pyz: OK`. If it fails, discard the download and get both files from the same release again.
 
 ## Use the launcher
 
-Run as your regular user in a Fedora KDE session. The default installation offers to install missing RPM dependencies, builds the native plugins, applies Light with Noto fonts and requests the standard two-panel layout. The [source installer](../../docs/INSTALL.md) gives finer control over the individual steps.
+Run as a regular user on Fedora KDE with a writable `/usr`. The launcher includes a snapshot of the release source. Installation uses Python 3 and the system package manager. You can run the version check and dry run without a Plasma session.
 
 ```sh
-cd ../benext-dist
-python3 BeNext-0.8.2.pyz --help
-python3 BeNext-0.8.2.pyz --dry-run
-python3 BeNext-0.8.2.pyz
+python3 BeNext.pyz --version
+python3 BeNext.pyz --dry-run
+python3 BeNext.pyz
 ```
 
-The following actions are independent of the full installation.
+The default installation offers to install missing RPM dependencies, builds the native plugins, applies Light with Noto fonts and requests the standard [panel layout](../../docs/PANELS.md). Dark is installed alongside Light. Sign out and back in to reload Plasma. The [source installer](../../docs/INSTALL.md) lets you select individual components.
+
+Each option below runs independently of the full installation. Use `python3 BeNext.pyz --help` for the complete list.
 
 | Goal | Launcher option |
 | --- | --- |
-| Refresh an existing BeNext setup and match the preview fonts | `--refresh-panels --fonts` |
-| Refresh the widgets and panel styling while keeping your fonts | `--refresh-panels` |
-| Install the standard panels | `--panels` |
-| Add the missing widgets to an existing top panel | `--merge-panels` |
-| Apply or restore just the fonts | `--fonts` or `--restore-fonts` |
+| Switch the active theme | `--switch Light` or `--switch Dark` |
+| Apply the panel layout | `--panels` |
+| Add missing widgets to an existing layout | `--merge-panels` |
+| Update panels and widgets in place | `--refresh-panels` |
+| Apply or restore desktop fonts | `--fonts` or `--restore-fonts` |
 | Undo the installed layout or merged widgets | `--restore-panels` |
 | Restore saved desktop settings | `--restore` |
 
-## Publishing
+## Build from a commit
 
-Publishing is an explicit maintainer operation. The launcher checks the signed-in GitHub CLI account, public repository identity and remote history. It can only fast-forward the upstream `main` branch from a compatible revision in the verified bundle. It never force-pushes, creates repositories or publishes tags.
+Run the following commands at the root of a trusted Git checkout with Bash, Python 3 and Git. The output directory must be outside the repository.
 
-Use `--publish-only` for publication without desktop changes. The combined `--publish` command attempts both installation and publication independently. A local desktop error does not cancel the requested publication.
+```sh
+python3 -B tools/release/test_launch.py -v
+bash tools/release/pack.sh . ../benext-dist "$(git rev-parse HEAD)"
+cd ../benext-dist
+sha256sum --check SHA256SUMS
+python3 BeNext.pyz --version
+python3 BeNext.pyz --dry-run
+```
+
+The packager checks each file against the selected commit and writes `BeNext.pyz` and `SHA256SUMS`. It includes the source, licenses and documentation. Git history, local changes and untracked files stay out of the archive. Fixed ZIP metadata makes it possible to compare independent builds of the same revision.
+
+## Publish a release
+
+The [release workflow](../../.github/workflows/release.yml) runs on the upstream `main` branch. Maintainers set the version in the CMake project and launcher, then add release notes in `tools/release/notes/<version>.md`. To publish on push, the commit that adds the notes must have the exact subject `Release BeNext KDE <version>`. The workflow also supports manual dispatch with the version number.
+
+The workflow checks the version, tests the launcher, builds from the triggering commit and publishes the installer and checksum under the tag `v<version>`. It refuses to overwrite an existing tag. Keep the two asset names stable so links to the latest release work across versions.

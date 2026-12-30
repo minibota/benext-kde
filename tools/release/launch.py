@@ -1,24 +1,21 @@
-"""Install BeNext KDE from the embedded Git bundle. Publishing requires an explicit option."""
+"""Install BeNext KDE from an embedded source snapshot."""
 import argparse
 import hashlib
-import json
+import io
 import os
 from pathlib import Path
 import platform
 import shutil
+import stat
 import subprocess as sp
 import sys
 import tempfile
 import zipfile
 
 VERSION = "0.8.2"
-REV = "__MAIN_SHA__"
-DIGEST = "__BUNDLE_SHA256__"
-BASE = "e13385b72d47efc619585e92375f5fe47e011550"
-BUNDLE = f"benext-kde-{VERSION}.bundle"
-OWNER, REPO = "minibota", "benext-kde"
-FULL = OWNER + "/" + REPO
-URL = "https://github.com/" + FULL
+REV = "__REVISION__"
+DIGEST = "__SOURCE_SHA256__"
+SOURCE = "source.zip"
 PACKAGES = ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
             "kf6-kcoreaddons-devel", "kdecoration-devel", "libksysguard", "ksystemstats", "glib2"]
 
@@ -61,10 +58,6 @@ def packages(pkgs):
         run(["sudo", "dnf", "install", *missing])
 
 
-def git(*args):
-    return ["git", "-c", "push.followTags=false", *args]
-
-
 def missing_fonts():
     if not shutil.which("fc-match"):
         return ["fontconfig", "google-noto-sans-vf-fonts", "google-noto-sans-mono-vf-fonts"]
@@ -79,20 +72,35 @@ def missing_fonts():
 
 def payload():
     with zipfile.ZipFile(Path(sys.argv[0]).resolve()) as archive:
-        data = archive.read(BUNDLE)
+        require(archive.namelist().count(SOURCE) == 1, "Missing or duplicate source archive.")
+        data = archive.read(SOURCE)
     require(hashlib.sha256(data).hexdigest() == DIGEST,
-            "The embedded bundle failed verification. Download the launcher again.")
+            "The embedded source failed verification. Download the launcher again.")
     return data
 
 
-def checkout(folder, data):
-    require(shutil.which("git"), "Git is required to read the release bundle.")
-    src = folder / BUNDLE
-    src.write_bytes(data)
-    repo = folder / REPO
-    run(git("clone", "-q", "--no-local", "--branch", "main", "--single-branch", str(src), str(repo)))
-    require(output(git("rev-parse", "HEAD"), cwd=repo) == REV, "The Git revision does not match the release.")
-    run(git("fsck", "--full", "--no-dangling"), cwd=repo)
+def unpack(folder, data):
+    """Only materialize regular files below a private, newly created directory."""
+    repo = folder / "benext-kde"
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        require(archive.comment == REV.encode("ascii"), "The source revision does not match the release.")
+        seen = set()
+        for item in archive.infolist():
+            name = item.orig_filename
+            require(name == item.filename and name not in seen and "\\" not in name
+                    and not {"", ".", "..", ".git"}.intersection(name.split("/"))
+                    and stat.S_ISREG(item.external_attr >> 16),
+                    f"Invalid file in source snapshot: {name!r}")
+            seen.add(name)
+        require("install.py" in seen, "The release is missing install.py.")
+        repo.mkdir(mode=0o700)
+        for item in archive.infolist():
+            path = repo / item.filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(item) as src, path.open("xb") as dest:
+                shutil.copyfileobj(src, dest)
+            if (item.external_attr >> 16) & stat.S_IXUSR:
+                path.chmod(0o700)
     return repo
 
 
@@ -121,116 +129,54 @@ def panels(repo, merge=False):
         raise
 
 
-def api(endpoint):
-    result = sp.run(["gh", "api", "--hostname", "github.com", endpoint],
-                    stdout=sp.PIPE, stderr=sp.PIPE, text=True, timeout=45)
-    require(result.returncode == 0, result.stderr.strip() or "GitHub API request failed.")
-    return json.loads(result.stdout)
-
-
-def publish(repo):
-    """Update only the existing public main branch, without force or tags."""
-    if not shutil.which("gh"):
-        packages(["gh"])
-    if sp.run(["gh", "auth", "status", "--hostname", "github.com"],
-              stdout=sp.DEVNULL, stderr=sp.DEVNULL).returncode:
-        run(["gh", "auth", "login", "--hostname", "github.com", "--web", "--git-protocol", "https"])
-    user = api("user")
-    require(user["login"] == OWNER and user["id"] == 1483356, "Select the minibota account in GitHub CLI.")
-    endpoint = "repos/" + FULL
-    target = api(endpoint)
-    require(target["full_name"] == FULL and target["owner"]["id"] == user["id"]
-            and target["visibility"] == "public" and not target["fork"] and not target["archived"]
-            and target["default_branch"] == "main",
-            "The destination does not match the expected public repository. Publishing canceled.")
-    ref = endpoint + "/git/ref/heads/main"
-    current = api(ref)["object"]["sha"]
-    require(isinstance(current, str) and len(current) == 40 and all(c in "0123456789abcdef" for c in current),
-            "GitHub did not return a valid main commit.")
-    if current != REV:
-        # Only commits in the verified bundle between the last release and this release are eligible.
-        for old, new in ((BASE, current), (current, REV)):
-            result = sp.run(git("merge-base", "--is-ancestor", old, new), cwd=repo, stderr=sp.PIPE)
-            require(result.returncode == 0, "Remote main is incompatible with this release. Publishing canceled.")
-        auth = ["-c", "credential.helper=", "-c", "credential.https://github.com.helper=!gh auth git-credential"]
-        remote = URL + ".git"
-        refs = output(git(*auth, "ls-remote", "--refs", remote, "refs/heads/main"), cwd=repo, timeout=60)
-        require(refs == current + "\trefs/heads/main", "Remote main changed. Publishing canceled.")
-        print(f"Fast-forwarding {FULL} main to {REV}.", flush=True)
-        run(git(*auth, "push", "--no-follow-tags", remote, REV + ":refs/heads/main"), cwd=repo, timeout=600)
-        require(api(ref)["object"]["sha"] == REV, "Could not verify the published commit.")
-    print("Verified on GitHub:", URL + "/tree/" + REV, flush=True)
-
-
 def main():
     parser = argparse.ArgumentParser(
         description=f"BeNext KDE {VERSION} for Fedora KDE. By default, install both variants, "
                     "activate Light with Noto fonts and apply the two-panel layout.", allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=f"BeNext KDE {VERSION} ({REV})")
     parser.add_argument("--fonts", action="store_true", help="Apply the preview fonts alone or with --refresh-panels")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--dry-run", action="store_true", help="Verify the bundle and preview installation without changes")
+    group.add_argument("--dry-run", action="store_true", help="Verify the snapshot and preview installation without changes")
+    group.add_argument("--switch", choices=("Light", "Dark"), help="Switch between installed variants without rebuilding")
     group.add_argument("--restore", action="store_true", help="Restore saved preferences, panels and wallpapers")
     group.add_argument("--panels", action="store_true", help="Apply only the panel layout")
-    group.add_argument("--merge-panels", action="store_true", help="Merge the layout into existing panels without reinstalling")
+    group.add_argument("--merge-panels", action="store_true", help="Add missing widgets to an existing top panel")
     group.add_argument("--refresh-panels", action="store_true", help="Refresh the BeNext launcher, task buttons and widgets in place")
     group.add_argument("--restore-fonts", action="store_true", help="Restore only the previous desktop fonts")
     group.add_argument("--restore-panels", action="store_true", help="Restore only the saved panel layout")
-    group.add_argument("--publish", action="store_true", help="Activate Light, apply panels and publish main to " + FULL)
-    group.add_argument("--publish-only", action="store_true", help="Publish main to " + FULL + " without changing the desktop")
     args = parser.parse_args()
     if args.fonts and any(v for k, v in vars(args).items() if k not in ("fonts", "refresh_panels")):
         parser.error("Use --fonts on its own or with --refresh-panels.")
-    require(os.geteuid() != 0, "Run this launcher as a regular user without sudo.")
-    data = payload()
-    desktop = not args.publish_only and not args.dry_run
-    full_install = desktop and not (args.panels or args.merge_panels or args.restore_panels or args.restore
-                                    or args.refresh_panels or args.fonts or args.restore_fonts)
-    if desktop:
-        session()
     if not args.dry_run:
-        needed = [] if shutil.which("git") else ["git-core"]
-        if full_install:
-            needed.extend(PACKAGES)
-        if full_install or args.fonts:
-            needed.extend(missing_fonts())
-        packages(needed)
+        require(os.geteuid() != 0, "Run this launcher as a regular user without sudo.")
+        session()
     with tempfile.TemporaryDirectory(prefix="benext-kde-") as tmp:
-        repo = checkout(Path(tmp), data)
+        repo = unpack(Path(tmp), payload())
         if args.dry_run:
             installer(repo, "Light", "--apply", "--layout", "--fonts", "--dry-run")
             print("Fedora packages for BeNext:", " ".join(PACKAGES))
-            return
-        if args.restore_fonts:
+        elif args.switch:
+            installer(repo, "--switch", args.switch)
+        elif args.restore_fonts:
             installer(repo, "--restore-fonts")
-            return
-        if args.refresh_panels or args.fonts:
+        elif args.refresh_panels or args.fonts:
             flags = ["--refresh-panels"] if args.refresh_panels else []
             if args.fonts:
+                packages(missing_fonts())
                 flags.append("--fonts")
             installer(repo, *flags)
-            return
-        if args.restore or args.restore_panels:
+        elif args.restore or args.restore_panels:
             installer(repo, "--restore-layout" if args.restore_panels else "--restore")
-            return
-        issues = []
-        if desktop:
-            try:
-                if full_install:
-                    appearance(repo)
-                panels(repo, args.merge_panels)
-            except (OSError, RuntimeError, sp.SubprocessError) as err:
-                issues.append("Desktop: " + str(err))
-        if args.publish or args.publish_only:
-            try:
-                publish(repo)
-            except (OSError, ValueError, KeyError, RuntimeError, sp.SubprocessError) as err:
-                issues.append("GitHub: " + str(err))
-        if issues:
-            raise RuntimeError("\n".join(issues))
+        elif args.panels or args.merge_panels:
+            panels(repo, args.merge_panels)
+        else:
+            packages(PACKAGES + missing_fonts())
+            appearance(repo)
+            panels(repo)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, RuntimeError, zipfile.BadZipFile, sp.SubprocessError) as exc:
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, sp.SubprocessError) as exc:
         sys.exit("BeNext: " + str(exc))
