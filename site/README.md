@@ -9,7 +9,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build-site
 
 Open [the local site](http://127.0.0.1:8000/). The builder reads the version from CMake, copies the public [previews](../tools/preview/README.md) and selected icons, and generates the [searchable icon catalog](../docs/ICONS.md) as a separate page. The home page requests only local assets. JavaScript enables preview controls and command copying. The download links and installation instructions also work with JavaScript disabled.
 
-Publish the contents of the output directory at the GitHub Pages project root. All local paths are relative so the site also works under a repository subdirectory. The preview images use sample data. Only the installer link and the downloads list follow the latest release automatically. Check the versioned release link before each deployment.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The [site workflow](../.github/workflows/pages.yml) stages pull request previews without deploying them. Once Pages is enabled, the release workflow deploys the site after verifying the downloads. For the first deployment or a site-only update, use **Actions → Project website → Run workflow** on `main`.
+
+All local paths are relative so the site also works under a repository subdirectory. The preview images use sample data. The installer and individual download links follow the latest release. Check the versioned release link before each deployment.
 
 ## Before publishing
 

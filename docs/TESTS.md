@@ -6,6 +6,8 @@ The [BeNext installer check](../.github/workflows/installer.yml) runs on pull re
 
 On Debian 13, a second job builds the native plugins, tests them with a private D-Bus session and checks playback controls with two silent streams. It also renders the Light and Dark frames and controls with KSvg at several scales and builds the [preview tool](../tools/preview/README.md). Live desktop tests remain separate.
 
+The [distribution jobs](../.github/workflows/packages.yml) build RPM and DEB files in disposable Fedora 44 and Debian 13 containers. They verify conflict handling, installation, detection, reinstallation and removal. A separate job installs and removes the Plasma and KWin packages in a temporary profile and compares two builds of all ten standalone downloads. The pull request then assembles the installer, packages and both checksum manifests without publishing. The [project website](../site/README.md) is staged separately.
+
 ## Dependencies
 
 Start with the [build packages for your distribution](INSTALL.md#requirements). Debian and Ubuntu also need `qt6-qpa-plugins` for offscreen rendering.

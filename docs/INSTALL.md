@@ -4,7 +4,9 @@ The [standalone launcher](../tools/release/README.md#use-the-launcher) bundles t
 
 The source installer includes Light and Dark. Light is the default with `--apply`. Run the commands from the repository root in a Plasma session.
 
-**Run Python as your regular user.** A full installation builds the KWin decoration and Qt widget style in a temporary directory. It calls `sudo` to install those two plugins and any requested system-wide login assets. Your personal themes, widgets and application resources go under `$XDG_DATA_HOME`, usually `~/.local/share`.
+**Run Python as your regular user.** By default, a full installation builds the KWin decoration and Qt widget style in a temporary directory. It calls `sudo` to install those two plugins and any requested system-wide login assets. Your personal themes, widgets and application resources go under `$XDG_DATA_HOME`, usually `~/.local/share`.
+
+To keep your current layout, choose [standalone styles, icons, color schemes, cursors, widgets or Arrange](../tools/store/README.md). To install the full desktop without compiling on a fresh Debian 13 or Fedora 44 x86-64 system, [install the matching native package](../tools/native/README.md) before running the launcher. With a matching package, the launcher checks runtime dependencies and fonts and skips the compiler and build tools.
 
 ## Requirements
 
@@ -49,7 +51,7 @@ If you want to try the themes without installing system plugins, or your OS mana
 python3 install.py --skip-plugins --apply
 ```
 
-This keeps the current window decoration and application style. Switch variants with `--switch` because both Global Theme presets in System Settings refer to the native plugins. The yellow KWin title tabs and Qt menu style require the full build.
+This keeps the current window decoration and application style. Switch variants with `--switch` because both Global Theme presets in System Settings refer to the native plugins. The yellow KWin title tabs and Qt menu style require those plugins.
 
 ## Optional fonts
 
@@ -110,6 +112,8 @@ python3 install.py --apply --office --login auto
 The installer applies the appearance before setting up the panel. See [panel compatibility](PANELS.md#existing-panels) for layout requirements. After LibreOffice setup, source installations with a saved LibreOffice backup also synchronize on `--switch`. The launcher requests synchronization on every switch.
 
 ## Upgrading
+
+If you installed the optional **benext-native** RPM or DEB, update it to the same version as the launcher first. The installer checks the package marker and both plugin files before updating desktop assets. It leaves package-managed libraries alone, even with `--replace-plugins`. If you used only the launcher, keep using it on its own.
 
 Use an updated checkout and close LibreOffice. The [launcher](../tools/release/README.md#update-from-a-previous-release) detects installed desktops automatically. The source installer requires an explicit update request.
 
@@ -213,4 +217,4 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.b
 kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
 ```
 
-Before removing native plugins, switch away from them, check whether other users depend on them, and sign out. Remove only `org.minibota.beryllium.so` and `berylliumstyle.so` at the paths printed by the installer. Select a different login theme or wallpaper before removing system-wide login assets.
+Before removing native plugins, switch away from them, check whether other users depend on them, and sign out. For a DEB or RPM, [remove the package through APT or DNF](../tools/native/README.md#update-or-remove). For a local build, remove only `org.minibota.beryllium.so` and `berylliumstyle.so` at the paths printed by the installer. Select a different login theme or wallpaper before removing system-wide login assets.
