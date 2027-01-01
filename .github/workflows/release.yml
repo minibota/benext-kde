@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release BeNext KDE ') }}
 
 jobs:
-  release:
+  prepare:
     if: >-
       github.repository == 'minibota/benext-kde' &&
       github.ref == 'refs/heads/main' &&
@@ -27,7 +27,9 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check out the release commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -35,6 +37,7 @@ jobs:
           persist-credentials: false
 
       - name: Check release intent and version
+        id: version
         env:
           REQUESTED: ${{ inputs.version }}
         run: |
@@ -48,6 +51,7 @@ jobs:
             test "$(git log -1 --format=%s)" = "Release BeNext KDE $version"
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build and verify the installer
         run: |
@@ -59,7 +63,44 @@ jobs:
           test "$(python3 BeNext.pyz --version)" = "BeNext KDE $VERSION ($GITHUB_SHA)"
           python3 BeNext.pyz --dry-run
 
-      - name: Publish and check the download
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benext-installer
+          path: ${{ runner.temp }}/dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  packages:
+    needs: prepare
+    uses: ./.github/workflows/packages.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: [prepare, packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: benext-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/dist
+      - name: Verify the complete download set
+        run: |
+          set -euo pipefail
+          python3 -B tools/release/checksums.py "$RUNNER_TEMP/dist" "$VERSION"
+          cd "$RUNNER_TEMP/dist"
+          sha256sum --check SHA256SUMS
+          sha256sum --check PACKAGES.sha256
+      - name: Publish and verify the downloads
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -69,11 +110,20 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           tags=$(git ls-remote --tags --refs origin "refs/tags/$tag")
           test -z "$tags" || { echo "Tag $tag already exists" >&2; exit 1; }
-          gh release create "$tag" "$dist/BeNext.pyz" "$dist/SHA256SUMS" \
-            --target "$GITHUB_SHA" --latest --title "BeNext KDE $VERSION" \
-            --notes-file "tools/release/notes/$VERSION.md"
+          gh release create "$tag" "$dist"/* --target "$GITHUB_SHA" --latest \
+            --title "BeNext KDE $VERSION" --notes-file "tools/release/notes/$VERSION.md"
           test "$(gh release view --json tagName --jq .tagName)" = "$tag"
-          gh release download "$tag" --dir "$RUNNER_TEMP/check" --pattern BeNext.pyz --pattern SHA256SUMS
+          gh release download "$tag" --dir "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check"
-          cmp "$dist/SHA256SUMS" SHA256SUMS
+          diff -qr "$dist" .
           sha256sum --check SHA256SUMS
+          sha256sum --check PACKAGES.sha256
+
+  website:
+    needs: publish
+    if: github.event.repository.has_pages
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

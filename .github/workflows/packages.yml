@@ -97,6 +97,9 @@ jobs:
       - name: Verify the packages and reproduce the archives
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          for kind in Plasma/Theme Plasma/Applet KWin/Script; do
+            kpackagetool6 --list-types | grep -F "$kind"
+          done
           python3 -B -m unittest discover -s tests -p test_store.py -v
           python3 -B tools/store/build.py "$RUNNER_TEMP/components"
           python3 -B tools/store/build.py "$RUNNER_TEMP/rebuild"
@@ -107,3 +110,29 @@ jobs:
           path: ${{ runner.temp }}/components/BeNext*
           if-no-files-found: error
           retention-days: 7
+
+  preview:
+    name: Verify the release file set
+    if: github.event_name == 'pull_request'
+    needs: [native, components]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: benext-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/dist
+      - name: Assemble and verify all downloads without publishing
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/dist"
+          bash tools/release/pack.sh . "$dist" "$GITHUB_SHA"
+          version=$(python3 -B -c 'from tools.release.launch import VERSION; print(VERSION)')
+          python3 -B tools/release/checksums.py "$dist" "$version"
+          cd "$dist"
+          sha256sum --check SHA256SUMS
+          sha256sum --check PACKAGES.sha256

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-mode="Light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <meta name="description" content="Explore BeNext KDE for Plasma 6. Compare Light and Dark, browse the icon collection and install sliding yellow title tabs, a single panel and Pulse on Linux.">
+  <title>BeNext KDE · A BeOS-inspired desktop for Plasma 6</title>
+  <link rel="icon" href="assets/benext.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="assets/benext.svg" width="38" height="38" alt="">BeNext KDE</a>
+      <nav aria-label="Main">
+        <a href="icons.html">Icons</a>
+        <a href="#install">Install</a>
+        <a class="source" href="@REPO@">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="stage">
+      <section class="wrap hero" aria-labelledby="headline">
+        <div class="intro">
+          <a class="version" href="@REPO@/releases/tag/v@VERSION@">BeNext KDE @VERSION@ <span aria-hidden="true">↗</span></a>
+          <h1 id="headline">The spirit of <em>BeOS,</em> <br>reimagined for <br>Plasma&nbsp;6.</h1>
+          <p>Slide a yellow title tab along the window edge. Keep desktops, apps and system activity on a single bottom panel.</p>
+          <div class="actions">
+            <a class="download" href="@REPO@/releases/latest/download/BeNext.pyz">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+              Get BeNext.pyz
+            </a>
+            <a href="#install">Install guide <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <figure aria-label="Compare BeNext previews">
+          <div class="toolbar" hidden>
+            <div class="views" role="group" aria-label="Preview">
+              <button data-view="desktop" aria-pressed="true" data-alt="Dolphin, Konsole, Pulse and the bottom panel">Desktop</button>
+              <button data-view="apps" aria-pressed="false" data-alt="Application icons, a context menu, a notification and volume controls">Apps</button>
+              <button data-view="login" aria-pressed="false" data-alt="The optional SDDM sign-in screen">Login</button>
+            </div>
+            <div class="modes" role="group" aria-label="Appearance">
+              <button data-theme="Light" aria-pressed="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4"/></svg>
+                Light
+              </button>
+              <button data-theme="Dark" aria-pressed="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A9 9 0 0 1 8.8 3.5a9.1 9.1 0 1 0 11.7 11.7Z"/></svg>
+                Dark
+              </button>
+            </div>
+          </div>
+          <a class="screen" href="assets/desktop-Light.png" title="Open full-size preview">
+            <img id="image" src="assets/desktop-Light.png" width="1536" height="864" alt="Dolphin, Konsole, Pulse and the bottom panel in BeNext Light">
+          </a>
+          <p class="fallback"><a href="assets/desktop-Dark.png">Dark desktop</a> · Apps
+            <a href="assets/apps-Light.png">Light</a> / <a href="assets/apps-Dark.png">Dark</a> · Login
+            <a href="assets/login-Light.png">Light</a> / <a href="assets/login-Dark.png">Dark</a></p>
+          <figcaption>
+            <a href="@REPO@/blob/main/tools/preview/README.md">Rendered with sample data</a>
+            <a id="original" href="assets/desktop-Light.png">Full size <span aria-hidden="true">↗</span></a>
+          </figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <section class="wrap features" aria-label="Desktop features">
+      <article>
+        <img src="assets/kcm_kwindecoration.svg" width="50" height="50" alt="">
+        <div>
+          <h2><a href="@REPO@/blob/main/APPLICATIONS.md#window-decoration">Sliding tabs <span aria-hidden="true">↗</span></a></h2>
+          <p>Hold Shift and drag a KWin title tab. Shift + double-click resets it. Click its speaker to mute matching audio streams.</p>
+        </div>
+      </article>
+      <article>
+        <img src="assets/preferences-desktop-virtual.svg" width="50" height="50" alt="">
+        <div>
+          <h2><a href="@REPO@/blob/main/docs/WORKSPACES.md">Workspaces <span aria-hidden="true">↗</span></a></h2>
+          <p>Jump between numbered desktops beside the launcher. An amber bar shows where a window needs attention.</p>
+        </div>
+      </article>
+      <article>
+        <img src="assets/plasma-systemmonitor.svg" width="50" height="50" alt="">
+        <div>
+          <h2><a href="@REPO@/blob/main/docs/PULSE.md">Pulse <span aria-hidden="true">↗</span></a></h2>
+          <p>Check CPU and memory in the panel. Open the full monitor for disk space, temperatures and a minute of network history.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="wrap collection" id="icons" aria-labelledby="icon-label">
+      <div>
+        <h2 id="icon-label">945 icon designs</h2>
+        <p>Search 3,009 names, compare both variants and download individual SVGs.</p>
+        <a href="icons.html">Browse the collection <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="strip">@ICONS@</div>
+    </section>
+
+    <section id="install" aria-labelledby="setup-label">
+      <div class="wrap setup">
+        <div>
+          <h2 id="setup-label">Install or update</h2>
+          <p>Light and Dark install together. New desktops start in Light. Updates keep your active variant, pinned apps and personal widgets.</p>
+          <p>For a full install, use Linux with Plasma 6.3+, Qt 6.7+, Python 3.10+ and a writable <code>/usr</code>. The installer requests <code>sudo</code> for system files.</p>
+          <a href="@REPO@/blob/main/docs/INSTALL.md#requirements">Check dependencies <span aria-hidden="true">↗</span></a>
+          <p>Already using a BeNext DEB or RPM? <a href="@REPO@/blob/main/tools/native/README.md#update-or-remove">Update that package first</a>.</p>
+        </div>
+        <ol>
+          <li><a href="@REPO@/releases/latest/download/BeNext.pyz">Download BeNext.pyz</a> and <a href="@REPO@/blob/main/tools/release/README.md#verify-the-download">verify the checksum</a>. Close LibreOffice.</li>
+          <li>Open Konsole in the download folder. Run this command as your regular user.
+            <div class="command">
+              <code id="command">python3 BeNext.pyz</code>
+              <button hidden id="copy">Copy</button>
+            </div>
+            <span id="feedback" role="status"></span>
+          </li>
+          <li>Sign out and back in once to reload Plasma. To change the appearance, run <code>python3 BeNext.pyz --switch Dark</code> or replace <code>Dark</code> with <code>Light</code>.</li>
+        </ol>
+      </div>
+      <div class="wrap packages">
+        <h3>Prefer individual components?</h3>
+        <p>Pick the pieces you want and keep your current layout. The yellow title tabs require the native KWin decoration.</p>
+        <details>
+          <summary>Standalone downloads</summary>
+          <dl>
+            <dt>Plasma styles</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextLight.tar.gz">Light</a> · <a href="@REPO@/releases/latest/download/BeNextDark.tar.gz">Dark</a></dd>
+            <dt>Icon themes</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextIconsLight.tar.gz">Light</a> · <a href="@REPO@/releases/latest/download/BeNextIconsDark.tar.gz">Dark</a></dd>
+            <dt>App colors</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextLight.colors">Light</a> · <a href="@REPO@/releases/latest/download/BeNextDark.colors">Dark</a></dd>
+            <dt>Pointer</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextCursors.tar.gz">Cursors</a></dd>
+            <dt>Widgets</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextPulse.plasmoid">Pulse</a> · <a href="@REPO@/releases/latest/download/BeNextWorkspaces.plasmoid">Workspaces</a></dd>
+            <dt>KWin script</dt>
+            <dd><a href="@REPO@/releases/latest/download/BeNextArrange.kwinscript">Arrange</a></dd>
+          </dl>
+          <p><a href="@REPO@/releases/latest/download/PACKAGES.sha256">Package checksums</a> · <a href="@REPO@/blob/main/tools/store/README.md#install-or-update">Installation instructions</a></p>
+        </details>
+        <p><a href="@REPO@/releases/latest">All downloads</a> · <a href="@REPO@/blob/main/tools/native/README.md">Native packages</a> · <a href="@REPO@/blob/main/docs/INSTALL.md#restore-previous-settings">Restore settings</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap bar">
+      <p>© BeNext KDE contributors · Independent open source project</p>
+      <nav aria-label="Project">
+        <a href="@REPO@/blob/main/LICENSE.md">Licenses</a>
+        <a href="@REPO@/blob/main/ATTRIBUTIONS.md">Credits</a>
+        <a href="@REPO@/issues">Report an issue</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
