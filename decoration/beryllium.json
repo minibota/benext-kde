@@ -2,7 +2,7 @@
     "KPlugin": {
         "Name": "BeNext",
         "Description": "Compact yellow title tabs for Plasma 6",
-        "Version": "1.0.1"
+        "Version": "1.1.0"
     },
     "org.kde.kdecoration3": {
         "recommendedBorderrSize": "Tiny"

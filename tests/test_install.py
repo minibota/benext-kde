@@ -21,6 +21,7 @@ class InstallerTest(unittest.TestCase):
         self.addCleanup(stack.close)
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.data = self.root / "xdg"
+        stack.enter_context(patch.object(install, "PACKAGE_VERSION", self.root / "version"))
         stack.enter_context(patch.dict(os.environ, DBUS_SESSION_BUS_ADDRESS="", HOME=str(self.root)))
         self.output = io.StringIO()
         stack.enter_context(redirect_stdout(self.output))

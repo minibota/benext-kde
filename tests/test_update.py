@@ -17,6 +17,9 @@ from beryllium import upgrade
 class Update(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.marker = self.home / "benext-native/version"
+        self.enterContext(patch.object(install, "PACKAGE_VERSION", self.marker))
+        self.enterContext(patch.object(install, "PACKAGE_ROOTS", (self.home / "deb", self.home / "rpm")))
         self.data = self.home / "share"
         self.state = self.home / "state/beryllium"
         self.enterContext(patch.dict(os.environ, HOME=str(self.home), XDG_DATA_HOME=str(self.data),
@@ -135,6 +138,40 @@ class Update(unittest.TestCase):
         self.assertNotIn((alias, dest), list(install.cursor_links(self.data, preserve=kept)))
         self.assertIn(alias, kept)
         self.assertEqual(os.readlink(alias), "custom")
+
+    def test_system_packages_skip_build_and_legacy_migration(self):
+        version = json.loads(self.original)["KPlugin"]["Version"]
+        self.marker.parent.mkdir()
+        self.marker.write_text(version + "\n")
+        for root in install.PACKAGE_ROOTS:
+            paths = [root / folder / name for name, folder in install.DESTINATIONS.items()]
+            for path in paths:
+                path.parent.mkdir(parents=True)
+                path.write_bytes(b"\x7fELF")
+            with patch.object(install.upgrade, "native_receipt", side_effect=AssertionError):
+                install.build_plugins(True, False)
+                install.update_plugins(self.state, False)
+            self.assertFalse((self.state / "native.json").exists())
+            paths[0].write_bytes(b"bad")
+            with self.assertRaisesRegex(ValueError, "Invalid native plugin"):
+                install.build_plugins(True, False)
+            paths[0].unlink()
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                install.update_plugins(self.state, False)
+
+    def test_package_mismatch_stops_before_writes(self):
+        self.mark()
+        before = self.meta.read_bytes()
+        self.marker.parent.mkdir()
+        self.marker.write_text("0.0.0")
+        with patch.object(install, "plan_assets", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "Install benext-native"):
+                install.update(self.data, False)
+            self.marker.unlink()
+            self.marker.symlink_to(self.home / "missing")
+            with self.assertRaisesRegex(ValueError, "Invalid benext-native"):
+                install.build_plugins(True, False)
+        self.assertEqual(self.meta.read_bytes(), before)
 
     def test_native_083_migration_and_backup(self):
         self.state.mkdir(parents=True)

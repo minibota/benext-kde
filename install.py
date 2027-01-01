@@ -23,6 +23,8 @@ PLUGIN = "org.minibota.beryllium"
 PLUGIN_FILE = PLUGIN + ".so"
 STYLE_FILE = "berylliumstyle.so"
 DESTINATIONS = {PLUGIN_FILE: "org.kde.kdecoration3", STYLE_FILE: "styles"}
+PACKAGE_VERSION = Path("/usr/share/benext-native/version")
+PACKAGE_ROOTS = (Path("/usr/lib/x86_64-linux-gnu/qt6/plugins"), Path("/usr/lib64/qt6/plugins"))
 
 # KWin uses the previous group name even for KDecoration3 plugins.
 SETTINGS = {
@@ -184,7 +186,30 @@ def save_legacy_plugins(plugins):
     print("Saved the previous native plugins to", directory)
 
 
+def packaged_plugins():
+    """Keep the system package manager in control of both libraries."""
+    if PACKAGE_VERSION.is_symlink() or (PACKAGE_VERSION.exists() and not PACKAGE_VERSION.is_file()):
+        raise ValueError("Invalid benext-native package record. Repair the system package first.")
+    if not PACKAGE_VERSION.exists():
+        return False
+    expected = json.loads((SOURCE / "decoration/beryllium.json").read_text())["KPlugin"]["Version"]
+    if PACKAGE_VERSION.read_text().strip() != expected:
+        raise ValueError(f"Install benext-native {expected} with your package manager before running this installer.")
+    for root in PACKAGE_ROOTS:
+        paths = [root / folder / name for name, folder in DESTINATIONS.items()]
+        if all(path.is_file() and not path.is_symlink() for path in paths):
+            for path in paths:
+                with path.open("rb") as stream:
+                    if stream.read(4) != b"\x7fELF":
+                        raise ValueError(f"Invalid native plugin at {path}. Reinstall benext-native.")
+            return True
+    raise ValueError("Incomplete benext-native package. Reinstall it with your package manager.")
+
+
 def build_plugins(replace, dry_run, *, managed=None, legacy=False):
+    if packaged_plugins():
+        print("Using the installed benext-native package. No local build needed.")
+        return
     if dry_run:
         print("Dry run: CMake would build the BeNext plugins as your current user.")
         for name, folder in DESTINATIONS.items():
@@ -348,6 +373,9 @@ def refresh_ui(data, dry_run):
 
 
 def update_plugins(state, dry_run):
+    if packaged_plugins():
+        print("Using the installed benext-native package. Both plugins remain package-managed.")
+        return
     receipt = upgrade.native_receipt(state, DESTINATIONS)
     if not receipt:
         if {"library", "WidgetStyle"} <= saved_appearance().keys():
@@ -385,6 +413,8 @@ def update_login(dry_run):
 def update(data, dry_run):
     """Refresh a desktop in place without resetting the active appearance."""
     state = backup_path().parent
+    # Fail before any desktop writes if the system package and installer differ.
+    packaged_plugins()
     if not upgrade.installed(data, state):
         # Reserved for the launcher. Every other failure must stop automatic setup.
         print("No installed BeNext desktop detected.")
