@@ -1,0 +1,138 @@
+name: Distribution packages
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native package on ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:13-slim
+            format: deb
+          - image: fedora:44
+            format: rpm
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install Debian build tools
+        if: matrix.format == 'deb'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git python3 build-essential dpkg-dev cmake extra-cmake-modules \
+            qt6-base-dev libkf6coreaddons-dev libkdecorations3-dev qt6-qpa-plugins dbus-daemon fonts-noto-core
+      - name: Install Fedora build tools
+        if: matrix.format == 'rpm'
+        run: |
+          dnf install -y git python3 gcc-c++ cmake make extra-cmake-modules qt6-qtbase-devel \
+            kf6-kcoreaddons-devel kdecoration-devel rpm-build cpio /usr/bin/dbus-run-session \
+            google-noto-sans-vf-fonts binutils diffutils findutils
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build, test and inspect the native plugins
+        run: bash tools/native/build.sh ${{ matrix.format }} "$RUNNER_TEMP/native"
+      - name: Test conflicts, installation, detection, reinstall and removal in this container
+        shell: bash
+        env:
+          FORMAT: ${{ matrix.format }}
+        run: |
+          set -euo pipefail
+          if [[ "$FORMAT" == deb ]]; then
+            install_cmd=(dpkg -i)
+            remove_cmd=(dpkg --purge)
+            qt=/usr/lib/x86_64-linux-gnu/qt6/plugins
+          else
+            install_cmd=(rpm -Uvh --replacepkgs)
+            remove_cmd=(rpm -e)
+            qt=/usr/lib64/qt6/plugins
+          fi
+          package=("$RUNNER_TEMP/native/"*."$FORMAT")
+          style="$qt/styles/berylliumstyle.so"
+          test ! -e "$style"
+          install -d "$qt/styles"
+          echo "Unmanaged" > "$style"
+          if "${install_cmd[@]}" "${package[@]}"; then exit 1; fi
+          grep -Fxq Unmanaged "$style"
+          rm "$style"
+          for pass in 1 2; do
+            "${install_cmd[@]}" "${package[@]}"
+            python3 -B -c 'import install; assert install.packaged_plugins()'
+            python3 -B install.py --dry-run --replace-plugins | grep -F 'No local build needed'
+          done
+          "${remove_cmd[@]}" benext-native
+          test ! -e "$style"
+          test ! -e "$qt/org.kde.kdecoration3/org.minibota.beryllium.so"
+          test ! -e /usr/share/benext-native/version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benext-${{ matrix.format }}
+          path: ${{ runner.temp }}/native/benext-native*.${{ matrix.format }}
+          if-no-files-found: error
+          retention-days: 7
+
+  components:
+    name: Standalone components on Plasma 6.3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: debian:13-slim
+    steps:
+      - name: Install the Plasma and KWin package handlers
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git python3 kpackagetool6 libplasma6 kwin-common
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Verify the packages and reproduce the archives
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          for kind in Plasma/Theme Plasma/Applet KWin/Script; do
+            kpackagetool6 --list-types | grep -F "$kind"
+          done
+          python3 -B -m unittest discover -s tests -p test_store.py -v
+          python3 -B tools/store/build.py "$RUNNER_TEMP/components"
+          python3 -B tools/store/build.py "$RUNNER_TEMP/rebuild"
+          diff -qr "$RUNNER_TEMP/components" "$RUNNER_TEMP/rebuild"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benext-components
+          path: ${{ runner.temp }}/components/BeNext*
+          if-no-files-found: error
+          retention-days: 7
+
+  preview:
+    name: Verify the release file set
+    if: github.event_name == 'pull_request'
+    needs: [native, components]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: benext-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/dist
+      - name: Assemble and verify all downloads without publishing
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/dist"
+          bash tools/release/pack.sh . "$dist" "$GITHUB_SHA"
+          version=$(python3 -B -c 'from tools.release.launch import VERSION; print(VERSION)')
+          python3 -B tools/release/checksums.py "$dist" "$version"
+          cd "$dist"
+          sha256sum --check SHA256SUMS
+          sha256sum --check PACKAGES.sha256

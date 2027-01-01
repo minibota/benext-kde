@@ -6,7 +6,7 @@
 
   <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest stable BeNext.pyz installer"></a></p>
 
-  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.0.1" src="https://img.shields.io/badge/BeNext-1.0.1-ffcd36?labelColor=263444"></a>
+  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.1.0" src="https://img.shields.io/badge/BeNext-1.1.0-ffcd36?labelColor=263444"></a>
   <a href="#install-on-kde-plasma"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="https://github.com/minibota/benext-kde/actions/workflows/installer.yml"><img alt="Installer and native checks" src="https://github.com/minibota/benext-kde/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
@@ -16,7 +16,7 @@
   <a href="LICENSE.md#software-and-configuration"><img alt="Code and configuration licensed under GPL v3 or later" src="https://img.shields.io/badge/code-GPLv3%2B-1769bc?labelColor=263444"></a>
   <a href="LICENSE.md#artwork-and-documentation"><img alt="Artwork and documentation licensed under CC BY-SA 4.0" src="https://img.shields.io/badge/art%20%26%20docs-CC%20BY--SA%204.0-ffcd36?labelColor=263444"></a>
 
-  <p><a href="#install-on-kde-plasma">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
+  <p><a href="https://minibota.github.io/benext-kde/">Explore Light &amp; Dark</a> · <a href="#install-on-kde-plasma">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="#individual-downloads">Components</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
 </div>
 
 <picture>
@@ -53,13 +53,28 @@ Sign out and back in once to load the new plugins and widgets. On first installa
 
 ## Update an existing installation
 
-Download the latest installer and run `python3 BeNext.pyz` again. **BeNext 1.0.1** gives [task buttons](docs/PANELS.md#task-buttons) flatter surfaces, softer outlines and more space above and below each button. The clickable area stays the same. The default task labels now use Noto Sans Medium.
+If you installed with the launcher, download the latest [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz), close LibreOffice and run `python3 BeNext.pyz` again. That's all you need to move from 1.0.1 to 1.1.0. If you separately installed [benext-native](tools/native/README.md), update that package first.
 
 Upgrading from 0.x moves BeNext widgets to the bottom panel and adds Pulse to the desktop. Unrelated panels and personal widgets stay in place. A reused panel keeps its task manager and pinned apps. See [existing panel behavior](docs/PANELS.md#existing-panels).
 
 Updates preserve the selected appearance, wallpaper, manual fonts and locally edited assets. If an integration is busy, close the affected application and repeat the same command. Use `--update` only if you want to rule out a first installation.
 
 [Upgrade details](docs/INSTALL.md#upgrading) · [Login screen](docs/INSTALL.md#login-screen) · [Launcher options](tools/release/README.md#use-the-launcher)
+
+## Individual downloads
+
+**New in 1.1.0.** Keep your current panel layout and install just the parts you want. The full launcher already includes them.
+
+| What you want | Downloads |
+| --- | --- |
+| Plasma panels, popups and controls | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.tar.gz) |
+| Icons and pointers | [Light icons](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsLight.tar.gz) · [Dark icons](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsDark.tar.gz) · [Cursors](https://github.com/minibota/benext-kde/releases/latest/download/BeNextCursors.tar.gz) |
+| Application color schemes | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.colors) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.colors) |
+| Widgets and window management | [Pulse](https://github.com/minibota/benext-kde/releases/latest/download/BeNextPulse.plasmoid) · [Workspaces](https://github.com/minibota/benext-kde/releases/latest/download/BeNextWorkspaces.plasmoid) · [Arrange](https://github.com/minibota/benext-kde/releases/latest/download/BeNextArrange.kwinscript) |
+
+Follow the [component guide](tools/store/README.md) to verify, install or remove each download. The sliding yellow tabs, Qt application style and Arrange's Focus shortcut require the native plugins.
+
+For a fresh installation on Debian 13 or Fedora 44 (x86-64), you can [install the optional DEB or RPM](tools/native/README.md) before running the launcher to skip local compilation. Use the same release for both files.
 
 ## Panels
 
@@ -78,7 +93,7 @@ Updates preserve the selected appearance, wallpaper, manual fonts and locally ed
 
 Each variant covers [**3,009 icon names** across 945 designs](docs/ICONS.md#coverage). Aliases cover common package names and Flatpak IDs. Breeze and hicolor fill gaps. The [icon audit](docs/ICONS.md#missing-icons) lists applications that still use fallbacks.
 
-[System tray](docs/tray-preview.png) · [Cursors](docs/cursors-preview.png) · [Office](docs/office-preview.png) · [SDDM Light](docs/sddm-Light.png) · [SDDM Dark](docs/sddm-Dark.png)
+[Search the icon catalog](https://minibota.github.io/benext-kde/icons.html) · [System tray](docs/tray-preview.png) · [Cursors](docs/cursors-preview.png) · [Office](docs/office-preview.png) · [SDDM Light](docs/sddm-Light.png) · [SDDM Dark](docs/sddm-Dark.png)
 
 ## Switch or restore
 

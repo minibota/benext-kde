@@ -13,15 +13,22 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 REV = "__REVISION__"
 DIGEST = "__SOURCE_SHA256__"
 SOURCE = "source.zip"
-FEDORA = ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
-            "kf6-kcoreaddons-devel", "kdecoration-devel", "libksysguard", "ksystemstats", "glib2", "pulseaudio-utils", "plasma-systemmonitor"]
-DEBIAN = ["build-essential", "cmake", "extra-cmake-modules", "qt6-base-dev",
-          "libkf6coreaddons-dev", "libkdecorations3-dev", "qml6-module-org-kde-ksysguard",
-          "ksystemstats", "libglib2.0-bin", "pulseaudio-utils", "plasma-systemmonitor"]
+PACKAGE_VERSION = Path("/usr/share/benext-native/version")
+BUILD = {
+    "dnf": ["gcc-c++", "cmake", "make", "extra-cmake-modules", "qt6-qtbase-devel",
+            "kf6-kcoreaddons-devel", "kdecoration-devel"],
+    "apt-get": ["build-essential", "cmake", "extra-cmake-modules", "qt6-base-dev",
+                "libkf6coreaddons-dev", "libkdecorations3-dev"],
+}
+RUNTIME = {
+    "dnf": ["libksysguard", "ksystemstats", "glib2", "pulseaudio-utils", "plasma-systemmonitor"],
+    "apt-get": ["qml6-module-org-kde-ksysguard", "ksystemstats", "libglib2.0-bin",
+                "pulseaudio-utils", "plasma-systemmonitor"],
+}
 # Only this exit code from install.py --update permits a first installation.
 NOT_INSTALLED = 3
 
@@ -89,10 +96,12 @@ def dependencies(*, fonts_only=False, dry_run=False):
               "See docs/INSTALL.md. Automatic dependency installation is unavailable.")
         if not dry_run:
             require(not missing_fonts(None), "Install Fontconfig, Noto Sans and Noto Sans Mono first.")
-            if not fonts_only:
+            if not fonts_only and not PACKAGE_VERSION.is_file():
                 require(shutil.which("cmake"), "Install CMake and the native build dependencies first.")
         return
-    required = [] if fonts_only else (DEBIAN if manager == "apt-get" else FEDORA)
+    required = [] if fonts_only else RUNTIME[manager]
+    if not fonts_only and not PACKAGE_VERSION.is_file():
+        required = BUILD[manager] + required
     packages = required + missing_fonts(manager)
     if dry_run:
         print(f"Packages to check with {manager}:", " ".join(packages))

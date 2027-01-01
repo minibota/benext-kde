@@ -24,6 +24,7 @@ class Launcher(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        self.enterContext(patch.object(launch, "PACKAGE_VERSION", self.root / "version"))
         env = patch.dict(os.environ, {"HOME": str(self.root), "PATH": os.environ["PATH"],
                                       "GIT_ALLOW_PROTOCOL": "file", "GIT_CONFIG_NOSYSTEM": "1"}, clear=True)
         env.start()
@@ -142,6 +143,18 @@ class Launcher(unittest.TestCase):
                 patch.object(launch.shutil, "which", return_value="cmake"), patch.object(launch, "run") as run:
             launch.dependencies()
             run.assert_not_called()
+
+    def test_packaged_plugins_need_runtime_but_no_compiler(self):
+        launch.PACKAGE_VERSION.write_text(launch.VERSION)
+        for manager in ("apt-get", "dnf"):
+            with self.subTest(manager=manager), \
+                    patch.object(launch, "package_manager", return_value=manager), \
+                    patch.object(launch, "missing_fonts", return_value=["test-font"]), \
+                    patch.object(launch.shutil, "which", return_value="/usr/bin/test"), \
+                    patch.object(launch, "installed", return_value=False), \
+                    patch.object(launch, "run") as run:
+                launch.dependencies()
+                run.assert_called_once_with(["sudo", manager, "install", *launch.RUNTIME[manager], "test-font"])
 
     def test_debian_query_requires_installed_status(self):
         for state in ("installed", "unpacked", "config-files", ""):

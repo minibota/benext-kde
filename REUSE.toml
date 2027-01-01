@@ -6,7 +6,7 @@ version = 1
 path = [
     ".gitattributes", ".gitignore",
     "**/CMakeLists.txt", "**/*.cpp", "**/*.h", "**/*.py", "**/*.sh",
-    "**/*.js", "**/*.qml", "**/*.qml.in", "**/*.html.in",
+    "**/*.js", "**/*.qml", "**/*.qml.in", "**/*.html.in", "**/*.css", "**/*.spec",
     "**/*.colors", "**/*.colorscheme", "**/*.soc", "**/*.json", "**/*.xml",
     ".github/workflows/*.yml", "**/*.theme", "**/*.desktop", "**/*.conf", "**/*.conf.example",
     "**/defaults", "**/plasmarc",
