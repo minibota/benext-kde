@@ -10,7 +10,7 @@ On Debian 13, a second job builds the native plugins, tests them with a private 
 
 Start with the [build packages for your distribution](INSTALL.md#requirements). Debian and Ubuntu also need `qt6-qpa-plugins` for offscreen rendering.
 
-- Add KF6 Config and KSvg development packages for frame tests. Node.js enables the JavaScript panel cases in the Python suite.
+- Frame tests require KF6 Config, KSvg, Qt QML development files and the Qt SVG plugin. On Debian 13, install `libkf6config-dev libkf6svg-dev qt6-declarative-dev qt6-svg-plugins`. Node.js enables the JavaScript panel cases in the Python suite.
 - Install GTK 3 and PyGObject for the symbolic window button rendering tests. The launcher tests require Python 3.11 or later, Git and Bash.
 - QML tests use Qt 6 Quick, Controls Basic, Layouts and QtTest. Plasma tests also use Plasma Components 3, Kirigami and KSvg.
 - Put Qt 6's `qmltestrunner` on your path or set `QMLTESTRUNNER` to its absolute path. Install the [Pulse sensor dependencies](PULSE.md#requirements) to use `--sensors`.

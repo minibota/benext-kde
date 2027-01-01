@@ -53,7 +53,8 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates git build-essential cmake extra-cmake-modules qt6-base-dev \
             libkf6coreaddons-dev libkdecorations3-dev qt6-qpa-plugins dbus-daemon fonts-noto-core \
-            libkf6config-dev libkf6svg-dev qt6-svg-plugins pulseaudio pulseaudio-utils util-linux
+            libkf6config-dev libkf6svg-dev qt6-declarative-dev qt6-svg-plugins \
+            pulseaudio pulseaudio-utils util-linux
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
