@@ -1,6 +1,8 @@
 # BeNext Arrange
 
-The installer places this optional script in `$XDG_DATA_HOME/kwin/scripts/benext-arrange/`. Open **System Settings → Window Management → KWin Scripts**, enable **BeNext Arrange** and click **Apply**. The script moves windows only when you use a shortcut. Keep it disabled if another tiling extension owns these shortcuts.
+**Enable Arrange before using the shortcuts.** Open **System Settings → Window Management → KWin Scripts**, select **BeNext Arrange** and click **Apply**. The installer places the script in `$XDG_DATA_HOME/kwin/scripts/benext-arrange/` and leaves activation up to you.
+
+Arrange moves windows only when you use a shortcut. To check for conflicts or change a binding, open **System Settings → Keyboard → Shortcuts** and search for **BeNext** after enabling the script.
 
 Hold **Meta + Ctrl + Alt** and press one key.
 

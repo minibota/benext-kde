@@ -27,7 +27,7 @@ class ControlsTest(unittest.TestCase):
                         if file.is_file():
                             self.assertEqual(file.read_bytes(), (dest / file.relative_to(generated)).read_bytes())
                     metadata = json.loads((dest / "metadata.json").read_text())
-                    self.assertEqual(metadata["KPlugin"]["Version"], "1.0.0")
+                    self.assertEqual(metadata["KPlugin"]["Version"], "1.0.1")
 
     def test_unique_svg_ids_and_local_references(self):
         for path in STYLES.rglob("*.svg"):

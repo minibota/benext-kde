@@ -15,7 +15,8 @@ Item {
     readonly property color paper: Kirigami.Theme.backgroundColor
     readonly property int gap: 3
     readonly property int unit: Math.max(32, Math.ceil(metrics.height) + 13)
-    readonly property int buttonHeight: Math.min(unit, Math.max(1, height - 2))
+    // Align with task frames at the standard height. Preserve compact panels.
+    readonly property int buttonHeight: Math.min(Math.max(1, height - 2), Math.max(unit, Math.min(38, height - 8)))
     readonly property int compactWidth: desktopNames.length * (unit + gap) - gap
     readonly property bool numbersOnly: compact || width < compactWidth + desktopNames.length * 38
     readonly property int limit: Math.max(unit, Math.floor((viewport.width + gap)
@@ -105,10 +106,10 @@ Item {
                         color: tab.current ? "#171b20" : strip.ink
                     }
                     background: Rectangle {
-                        radius: 3
+                        radius: 5
                         border.width: tab.visualFocus ? 2 : 1
                         border.color: tab.visualFocus ? Kirigami.Theme.highlightColor
-                            : tab.current ? "#a77700" : Qt.alpha(strip.ink, tab.hovered ? 0.75 : 0.39)
+                            : tab.current ? "#be8b11" : Qt.alpha(strip.ink, tab.hovered ? 0.42 : 0.22)
                         color: tab.current ? (tab.down ? "#e5aa13" : "#ffd447")
                             : tab.down ? Qt.alpha(strip.ink, 0.2) : tab.hovered ? Qt.alpha(strip.ink, 0.11) : strip.paper
                         Behavior on color {

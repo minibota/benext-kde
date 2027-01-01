@@ -2,13 +2,15 @@
 
 The repository includes the generated assets. Only run the [generators](#regenerate-assets) when editing those assets. Run the tests from the repository root.
 
-The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies. A second job builds the native plugins on Debian 13 and runs CTest with a private D-Bus session. Live desktop tests remain separate.
+The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies.
+
+On Debian 13, a second job builds the native plugins, tests them with a private D-Bus session and checks playback controls with two silent streams. It also renders the Light and Dark frames and controls with KSvg at several scales and builds the [preview tool](../tools/preview/README.md). Live desktop tests remain separate.
 
 ## Dependencies
 
 Start with the [build packages for your distribution](INSTALL.md#requirements). Debian and Ubuntu also need `qt6-qpa-plugins` for offscreen rendering.
 
-- Add KF6 Config and KSvg development packages for frame tests. Node.js enables the JavaScript panel cases in the Python suite.
+- Frame tests require KF6 Config, KSvg, Qt QML development files and the Qt SVG plugin. On Debian 13, install `libkf6config-dev libkf6svg-dev qt6-declarative-dev qt6-svg-plugins`. Node.js enables the JavaScript panel cases in the Python suite.
 - Install GTK 3 and PyGObject for the symbolic window button rendering tests. The launcher tests require Python 3.11 or later, Git and Bash.
 - QML tests use Qt 6 Quick, Controls Basic, Layouts and QtTest. Plasma tests also use Plasma Components 3, Kirigami and KSvg.
 - Put Qt 6's `qmltestrunner` on your path or set `QMLTESTRUNNER` to its absolute path. Install the [Pulse sensor dependencies](PULSE.md#requirements) to use `--sensors`.
@@ -58,7 +60,7 @@ mkdir -p build-qml
 - **Decoration** renders `build/preview.png` at several widths and scales from 100% to 200%. When the private KDecoration3 API is available, the test also loads the plugin through KPluginFactory with a simulated compositor.
 - **Activity** uses `dbus-run-session` with simulated Konsole objects and synthetic audio streams. It checks foreground activity, exit status, attention and Focus mode. The default test skips the audio server. On a system with PulseAudio and its command-line tools, run `sh tests/playback.sh "$PWD/build/activity-test"` as a regular user to verify two independent playback streams, mute, unmute and teardown on a private null sink.
 - **Arrange** uses Node.js to test shortcut dispatch, geometry, desktop and output selection, window exclusions and restore behavior.
-- **KSvg** produces `build-frames/preview.png`. It checks 430 frame combinations across five scales and 720 additional edge cases. The `hint-stretch-borders` hint prevents a one-pixel repeat outside the border at fractional scales.
+- **KSvg** produces `build-frames/preview.png`. It checks 430 frame combinations across five scales, including odd widths, gaps between buttons, the active underline, attention light and transparent progress overlay. The `hint-stretch-borders` hint prevents a one-pixel repeat outside the border at fractional scales.
 - **Menus and Dolphin** load the Qt plugin and check selection, keyboard navigation and toolbar states in both text directions. The Dolphin test covers both palettes.
 - **Controls** cover 330 frames and 80 slider elements. The mixer test uses two independent Plasma Components 3 sliders with simulated levels, testing keyboard and mouse input, limits and disabled states.
 - **Panels** use a simulated Plasma scripting API. QML tests supply virtual desktops, attention requests and sensor readings. The optional sensor test loads the installed module and tolerates missing readings.

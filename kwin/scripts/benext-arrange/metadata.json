@@ -4,7 +4,7 @@
         "Id": "benext-arrange",
         "Name": "BeNext Arrange",
         "Description": "Tile, stack or restore windows on the current screen. Use Meta+Ctrl+Alt with T, D, S, N, R or F for focus.",
-        "Version": "1.0.0",
+        "Version": "1.0.1",
         "License": "GPL-3.0-or-later",
         "EnabledByDefault": false
     },

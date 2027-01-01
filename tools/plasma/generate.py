@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 
 import controls
+import tasks
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -15,13 +16,12 @@ def store(path, body):
     path.write_text(body, encoding="utf-8")
 
 
-def meta(folder, key, name, version="1.0.0", **more):
+def meta(folder, key, name, version="1.0.1", **more):
     content = {"KPlugin": {"Id": key, "Name": name, "Version": version}, **more}
     store(folder/"metadata.json", json.dumps(content, indent=2) + "\n")
 
 
-def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="bottom", opacity=None,
-          inset=0, vertical_margin=None):
+def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="bottom", opacity=None):
     """Assemble independently addressable Plasma FrameSvg edge and corner elements."""
     result = []
     alpha = f' opacity="{opacity}"' if opacity else ""
@@ -30,11 +30,8 @@ def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="botto
     def rect(key, left, top, width, height, c):
         attr = alpha if key == "center" else ""
         element("rect", key, f'x="{x+left}" y="{y+top}" width="{width}" height="{height}" fill="{c}"{attr}')
-    if vertical_margin is None:
-        vertical_margin = margin
-    thickness = 4 + inset
-    size = 24 + 2 * thickness
-    rect("center", thickness, thickness, 24, 24, fill)
+    size = 32
+    rect("center", 4, 4, 24, 24, fill)
     # A one-pixel outer line is baked into each four-pixel slice.
     for name, shift, angle in [("top",(0,0),0), ("right",(size,0),90),
                                ("bottom",(size,size),180), ("left",(0,size),270)]:
@@ -50,19 +47,11 @@ def frame(prefix, x, y, fill, edge, accent=None, margin=5, *, accent_side="botto
         else:
             corner_art = (f'<path d="M0 4 Q0 0 4 0 V4 Z" fill="{edge}"/>'
                           f'<path d="M1 4 Q1 1 4 1 V4 Z" fill="{fill}"/>')
-        if inset:
-            # Transparent geometry extends the KSvg slice bounds. The artwork
-            # moves inward, leaving the full delegate available for clicks.
-            shift_art = f'<g transform="translate({inset} {inset})">'
-            edge_art = (f'<rect x="{thickness}" width="24" height="{inset}" fill-opacity="0"/>'
-                        f'{shift_art}{edge_art}</g>')
-            corner_art = (f'<rect width="{inset}" height="{inset}" fill-opacity="0"/>'
-                          f'{shift_art}{corner_art}</g>')
         result.append(f'  <g id="{prefix}{name}" transform="{transform}"{alpha}>{edge_art}</g>')
         result.append(f'  <g id="{prefix}{corner}" transform="{transform}"{alpha}>{corner_art}</g>')
     for side in EDGES:
         rect(f"hint-{side}-margin", 36, 0, margin if side in ("left","right") else 1,
-             vertical_margin if side in ("top","bottom") else 1, "#fa00fe")
+             margin if side in ("top","bottom") else 1, "#fa00fe")
     return "\n".join(result)
 
 
@@ -95,26 +84,7 @@ enabled=false
 enabled=false
 """)
     surface, line = ("#272c34", "#657384") if night else ("#eceef2", "#8490a2")
-    # Keep dark labels legible by using yellow as an underline on dark panels.
-    states = {
-        "normal": ("#313844" if night else "#e2e7ef", line, None),
-        "focus": ("#3a414f" if night else "#ffda56", "#b49126", "#ffcd36" if night else "#ce9715"),
-        "hover": ("#34537a" if night else "#d7eaff", "#4385c8", None),
-        "launcher-hover": ("#34537a" if night else "#d7eaff", "#4385c8", None),
-        "focus-hover": ("#465773" if night else "#ffe288", "#4385c8", "#ffcd36" if night else "#ce9715"),
-        "attention-hover": ("#693944" if night else "#ffe8de", "#d34b49", "#ef5346"),
-        "minimized": ("#1e232c" if night else "#d5dbe4", line, None),
-        "attention": ("#532e38" if night else "#ffded9", "#d34b49", "#ef5346"),
-        "progress": ("#224d45" if night else "#afebd4", "#228b69", "#27a070"),
-    }
-    # Plasma uses the normal frame's hints for icons, labels and audio in
-    # every state. Insets separate touching delegates by four logical pixels.
-    parts = [frame(direction+state+"-", i*48, j*48, *args, inset=2,
-                   margin=x_margin, vertical_margin=y_margin)
-             for i, (state,args) in enumerate(states.items())
-             for j, (direction, x_margin, y_margin) in enumerate((
-                 ("", 10, 7), ("north-", 10, 7), ("east-", 7, 10), ("west-", 7, 10)))]
-    store(style/"widgets/tasks.svg",svg(parts,len(states),4))
+    store(style/"widgets/tasks.svg", tasks.atlas(night, svg))
     for file in ("widgets/panel-background", "widgets/tooltip", "dialogs/background"):
         panel = "panel" in file
         pieces = [frame("",0,0,surface,line,margin=4 if panel else 10),
@@ -138,9 +108,9 @@ def build(mode):
     ident = "Beryllium"+mode
     key = "org.minibota.beryllium."+mode.lower()
     wall = ROOT/"wallpapers"/ident
-    meta(wall, ident, label + " · Folds", version="1.0.0", KPackageStructure="Wallpaper/Images")
+    meta(wall, ident, label + " · Folds", version="1.0.1", KPackageStructure="Wallpaper/Images")
     package = ROOT/"plasma/look-and-feel"/key
-    meta(package,key,label,version="1.0.0",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
+    meta(package,key,label,version="1.0.1",KPackageStructure="Plasma/LookAndFeel",**{"X-Plasma-APIVersion":"2"})
     content=package/"contents"
     store(content/"layouts/org.kde.plasma.desktop-layout.js", (HERE/"desktop-layout.js").read_text())
     store(content/"defaults",f"""[kdeglobals][KDE]

@@ -10,7 +10,8 @@ from .wallpaper import write_backup
 
 # The stock Task Manager uses a PlasmaComponents.Label. Its font comes from
 # the application font, with plasmashellrc taking precedence over kdeglobals.
-SHELL = fonts._font(11, weight=600)
+SHELL = fonts._font(11, weight=500)
+PREVIOUS_SHELL = fonts._font(11, weight=600)
 DEFAULT = {"fontFamily": "", "fontStyleName": "", "fontWeight": 50, "fontSize": 10,
            "italicText": False, "autoFontAndSize": True}
 CLOCK = {"fontFamily": "Noto Sans", "fontStyleName": "Condensed Medium", "fontWeight": 500,
@@ -115,7 +116,7 @@ def apply(state, *, restore=False, dry_run=False, preserve=False, bottom=None):
             print("Dry run: migrate default BeNext task and clock fonts. Keep manual font choices.")
             return
         print("Dry run: restore the Plasma and clock fonts." if restore else
-              "Dry run: Noto Sans Semibold 11 pt for Plasma and Noto Sans Condensed Medium "
+              "Dry run: Noto Sans Medium 11 pt for Plasma and Noto Sans Condensed Medium "
               f"up to {CLOCK['fontSize']} pt for the primary bottom clock.")
         return
     with panels._locked(state), tempfile.TemporaryDirectory() as empty:
@@ -132,9 +133,12 @@ def apply(state, *, restore=False, dry_run=False, preserve=False, bottom=None):
         clocks = _clocks(owner=owner)
         shell = saved["shell"] if restore else SHELL
         if preserve:
-            # Do not replace an explicit shell override or a customized inherited font.
-            if (saved or before is not None or not (state / "fonts.json").is_file()
-                    or fonts._read(local, ["font"])["font"] != fonts.FONTS["font"]):
+            # Only migrate the exact old preset with a separate pre-BeNext backup.
+            # A clock-only backup can also exist with an untouched personal font.
+            owned = saved and before == PREVIOUS_SHELL and saved["shell"] != before
+            inherited = (not saved and before is None and (state / "fonts.json").is_file()
+                         and fonts._read(local, ["font"])["font"] == fonts.FONTS["font"])
+            if not (owned or inherited):
                 shell = before
         if not saved:
             saved = {"version": 1, "shell": before, "clocks": {}}
@@ -194,7 +198,7 @@ def apply(state, *, restore=False, dry_run=False, preserve=False, bottom=None):
         if restore:
             print("Previous Plasma font restored. Digital clocks restored:", len(target))
         else:
-            print("Plasma: Noto Sans Semibold 11 pt." if shell == SHELL else "Kept the current Plasma font.")
+            print("Plasma: Noto Sans Medium 11 pt." if shell == SHELL else "Kept the current Plasma font.")
             if target:
                 print(f"Bottom clocks set to Noto Sans Condensed Medium, up to {CLOCK['fontSize']} pt:", len(target))
             if clocks.keys() - target.keys():

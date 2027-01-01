@@ -217,7 +217,7 @@ class PanelSession(unittest.TestCase):
                 shell.write_text("[General]\nother=unchanged\n" + (f"font={original}\n" if original else ""))
                 run("--refresh-ui")
                 self.assertIn("font=" + panel_fonts.SHELL, shell.read_text())
-                self.assertIn("font=Noto Sans,11,-1,5,600,", shell.read_text())
+                self.assertIn("font=Noto Sans,11,-1,5,500,", shell.read_text())
                 self.assertEqual(panel_fonts._clocks(), {"1:17": panel_fonts.CLOCK})
                 current = self.bars[0]["items"][-1]
                 self.assertEqual((current["fontSize"], current["fontWeight"], current["fontStyleName"]),
@@ -238,6 +238,44 @@ class PanelSession(unittest.TestCase):
                 self.assertEqual([s for s in shell.read_text().splitlines() if s.startswith("font=")],
                                  [f"font={original}"] if original else [])
                 self.assertEqual(global_config.read_text(), "[General]\nfont=Example,10\n")
+
+    def test_task_weight_upgrade_is_reversible_and_does_not_change_the_clock(self):
+        state = self.state
+        path = state / panel_fonts.BACKUP
+        backup = json.dumps({"version": 1, "shell": "Original,12", "clocks": {}})
+        path.write_text(backup)
+        self.bars[0]["items"].append(dict(panel_fonts.CLOCK, id=17, type=BOTTOM[-1],
+                                          fontFamily="Custom", fontSize=36, showDate=True))
+        before = copy.deepcopy(self.bars)
+        config = {"shell": panel_fonts.fonts._font(11, weight=600)}
+
+        def update(key, value, env):
+            config[key] = value
+
+        with patch.object(panel_fonts.fonts, "_read", return_value=config), \
+                patch.object(panel_fonts.fonts, "_write", side_effect=update) as write, \
+                patch.object(panel_fonts.fonts, "_check_families"), patch.object(panel_fonts.fonts, "_refresh"):
+            panel_fonts.apply(state, preserve=True)
+            self.assertEqual(config["shell"], panel_fonts.fonts._font(11, weight=500))
+            self.assertEqual(path.read_text(), backup)
+            panel_fonts.apply(state, preserve=True)
+            write.assert_called_once()
+            config["shell"] = "Custom,14"
+            panel_fonts.apply(state, preserve=True)
+            write.assert_called_once()
+            self.assertEqual(config["shell"], "Custom,14")
+            panel_fonts.apply(state, restore=True)
+            self.assertEqual(config["shell"], "Original,12")
+        self.assertEqual(self.bars, before)
+
+    def test_unmanaged_semibold_is_not_migrated(self):
+        preset = panel_fonts.fonts._font(11, weight=600)
+        with patch.object(panel_fonts.fonts, "_read", return_value={"shell": preset}), \
+                patch.object(panel_fonts.fonts, "_write") as write, patch.object(panel_fonts.fonts, "_check_families"):
+            panel_fonts.apply(self.state, preserve=True)
+            (self.state / panel_fonts.BACKUP).write_text(json.dumps({"version": 1, "shell": preset, "clocks": {}}))
+            panel_fonts.apply(self.state, preserve=True)
+            write.assert_not_called()
 
     def test_update_only_migrates_an_owned_default_clock_and_keeps_shell_override(self):
         self.bars = []

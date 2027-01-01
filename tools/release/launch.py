@@ -13,7 +13,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 REV = "__REVISION__"
 DIGEST = "__SOURCE_SHA256__"
 SOURCE = "source.zip"

@@ -6,7 +6,7 @@
 
   <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest stable BeNext.pyz installer"></a></p>
 
-  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.0.0" src="https://img.shields.io/badge/BeNext-1.0.0-ffcd36?labelColor=263444"></a>
+  <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.0.1" src="https://img.shields.io/badge/BeNext-1.0.1-ffcd36?labelColor=263444"></a>
   <a href="#install-on-kde-plasma"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="https://github.com/minibota/benext-kde/actions/workflows/installer.yml"><img alt="Installer and native checks" src="https://github.com/minibota/benext-kde/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
@@ -26,7 +26,7 @@
 
 [View Light](plasma/look-and-feel/org.minibota.beryllium.light/contents/previews/preview.png) · [View Dark](plasma/look-and-feel/org.minibota.beryllium.dark/contents/previews/preview.png) · [Window details](docs/preview.png)
 
-The active window gets a short yellow title tab. The same yellow marks your current workspace and active task. An amber bar marks a desktop that needs attention.
+The active window has a short yellow title tab. In the panel, a gold underline marks its task button and a yellow button highlights the current desktop. An amber bar flags a desktop that needs attention.
 
 **Light and Dark install together.** Both include a C++ KWin decoration, a Qt 6 widget style, Plasma and Dolphin artwork, cursors, wallpapers, and matching themes for Konsole, Firefox and Chromium browsers. Light is the default.
 
@@ -53,7 +53,9 @@ Sign out and back in once to load the new plugins and widgets. On first installa
 
 ## Update an existing installation
 
-Download the latest installer and run the same command. **1.0 automatically replaces the old BeNext two-panel layout.** It moves the BeNext widgets to the bottom, adds Pulse to the desktop and preserves unrelated panels and personal widgets. A reused panel keeps its task manager and pinned apps. See [existing panel behavior](docs/PANELS.md#existing-panels).
+Download the latest installer and run `python3 BeNext.pyz` again. **BeNext 1.0.1** gives [task buttons](docs/PANELS.md#task-buttons) flatter surfaces, softer outlines and more space above and below each button. The clickable area stays the same. The default task labels now use Noto Sans Medium.
+
+Upgrading from 0.x moves BeNext widgets to the bottom panel and adds Pulse to the desktop. Unrelated panels and personal widgets stay in place. A reused panel keeps its task manager and pinned apps. See [existing panel behavior](docs/PANELS.md#existing-panels).
 
 Updates preserve the selected appearance, wallpaper, manual fonts and locally edited assets. If an integration is busy, close the affected application and repeat the same command. Use `--update` only if you want to rule out a first installation.
 
@@ -64,6 +66,7 @@ Updates preserve the selected appearance, wallpaper, manual fonts and locally ed
 ![Single bottom panel with desktops, task labels, audio, Pulse and the clock in Light and Dark](docs/panels-preview.png)
 
 - **[Workspaces](docs/WORKSPACES.md)** sits beside the B launcher. Click a number to switch desktops or hover to see its name.
+- **[Task buttons](docs/PANELS.md#task-buttons)** underline the active window in gold. A red light marks pending attention and a green line shows progress.
 - **[Pulse](docs/PULSE.md)** shows CPU and RAM in the panel. The desktop widget adds disk space, temperatures, network traffic and a minute of history.
 - **[Window tabs](APPLICATIONS.md#window-decoration)** slide with Shift + drag. Shift + double-click resets the position. Click a tab's speaker to mute or unmute matching playback streams.
 - **[Konsole](APPLICATIONS.md#konsole)** shows an animated line during a long foreground job. For a green or red result, try `python3 BeNext.pyz --run make test` from your project, using the path to your downloaded installer.
