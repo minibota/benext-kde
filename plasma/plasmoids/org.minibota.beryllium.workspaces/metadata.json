@@ -6,7 +6,7 @@
     "Description": "Numbered virtual desktops with names and attention indicators",
     "Icon": "user-desktop",
     "Category": "Windows and Tasks",
-    "Version": "1.0.0",
+    "Version": "1.0.1",
     "EnabledByDefault": true
   },
   "X-Plasma-API-Minimum-Version": "6.0"

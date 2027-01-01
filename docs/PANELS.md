@@ -35,7 +35,7 @@ After migration, updates retain your layout edits. You can remove the small Puls
 
 ![Light and Dark task states](frames.png)
 
-The active window has a gold underline. A red light in the upper corner marks a window requesting attention. A green bar tracks progress when an application reports it. Plasma manages unread counts, speaker controls and text and icon rendering.
+In both Light and Dark, task buttons have a flat, neutral background and a thin outline. A gold underline marks the active window. A small red light in the upper corner flags a window requesting attention. A green bar tracks progress when an application reports it. Plasma draws the labels and icons and handles unread counts and speaker controls.
 
 On the standard 54 px panel, each 46 px task slot has a 38 px visible frame with a 1 px outline and 6 px corners. The transparent padding remains clickable. The frame leaves 28 px for the icon. Plasma may adjust icon size and spacing for different panel heights, screen scales and Task Manager settings.
 

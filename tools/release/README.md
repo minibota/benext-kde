@@ -59,7 +59,7 @@ python3 BeNext.pyz --update
 | Component | In-place update behavior |
 | --- | --- |
 | Desktop and applications | Installs missing files and updates known BeNext originals in both variants. Reports edited files and unexpected links. Leaves active settings and browser profiles alone. |
-| Panels and fonts | Migrates the 0.x BeNext layout to the bottom panel and desktop Pulse. Keeps individual edits, manual clock settings and personal widgets. |
+| Panels and fonts | Migrates the 0.x layout to the bottom panel and desktop Pulse. Updates the backed-up BeNext Semibold preset to Medium if it is still active. Keeps custom fonts, manual clock settings and personal widgets. |
 | LibreOffice | Checks the extension and applies matching colors and icons to an unconfigured profile when BeNext is active. Preserves existing appearance choices. Close a locked profile and repeat the update. |
 | Login screen | Checks the detected display manager and requests `sudo` for missing system assets. Keeps custom login files, theme selection and authentication settings. |
 | Native plugins | Rebuilds changed [managed plugin sources](../../docs/INSTALL.md#upgrading) and checks installed binary hashes before replacing the pair. For a legacy activation record, checks BeNext identifiers and backs up the old pair before the first upgrade. |

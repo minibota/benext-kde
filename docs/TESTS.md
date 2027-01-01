@@ -2,7 +2,9 @@
 
 The repository includes the generated assets. Only run the [generators](#regenerate-assets) when editing those assets. Run the tests from the repository root.
 
-The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies. A second job builds the native plugins on Debian 13 and runs CTest with a private D-Bus session. Live desktop tests remain separate.
+The [BeNext installer check](../.github/workflows/installer.yml) runs on pull requests targeting `main` and pushes to `main`. It runs the Python suites, packages the tested revision, verifies the checksum and previews both first installation and update in an isolated profile. Platform-specific tests can skip missing dependencies.
+
+On Debian 13, a second job builds the native plugins, tests them with a private D-Bus session and checks playback controls with two silent streams. It also renders the Light and Dark frames and controls with KSvg at several scales and builds the [preview tool](../tools/preview/README.md). Live desktop tests remain separate.
 
 ## Dependencies
 
