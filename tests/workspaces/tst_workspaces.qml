@@ -17,6 +17,14 @@ Item {
     TestCase {
         name: "Workspaces"
         when: windowShown
+        function test_height() {
+            const initialHeight = strip.height
+            strip.height = 46
+            compare(strip.buttonHeight, 38)
+            strip.height = 30
+            compare(strip.buttonHeight, 28)
+            strip.height = initialHeight
+        }
         function test_strip() {
             verify(strip.numbersOnly)
             const second = findChild(strip, "desktop-1")

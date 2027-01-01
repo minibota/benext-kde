@@ -31,11 +31,21 @@ Plasma controls the final placement on an existing panel. Use **Edit Mode** to m
 
 After migration, updates retain your layout edits. You can remove the small Pulse widget in Edit Mode and keep the desktop monitor. Switching between Light and Dark leaves the panel arrangement intact.
 
+## Task buttons
+
+![Light and Dark task states](frames.png)
+
+The active window has a gold underline. A red light in the upper corner marks a window requesting attention. A green bar tracks progress when an application reports it. Plasma manages unread counts, speaker controls and text and icon rendering.
+
+On the standard 54 px panel, each 46 px task slot has a 38 px visible frame with a 1 px outline and 6 px corners. The transparent padding remains clickable. The frame leaves 28 px for the icon. Plasma may adjust icon size and spacing for different panel heights, screen scales and Task Manager settings.
+
 ## Task labels and clock
 
-The labeled Task Manager inherits the Plasma Shell font. New clocks use Noto Sans Condensed Medium, with a 48 pt upper limit. Plasma fits the actual size to the panel height and the number of lines. If your system lacks the separate condensed family, it may display Noto Sans Medium.
+The labeled Task Manager inherits the Plasma Shell font. BeNext requests Noto Sans Medium at 11 pt. Other widgets that inherit this font can also change. The updater replaces the previous BeNext Semibold preset only when it has a backup and the preset is still in use. It preserves custom fonts.
 
-To adjust only the clock, right-click it and open **Configure Digital Clock → Appearance → Text display → Manual → Choose Style…**. To apply the BeNext typography to an existing panel, install [Noto Sans](INSTALL.md#optional-fonts) and run `python3 BeNext.pyz --refresh-ui`. This sets the Plasma Shell font to Noto Sans Semibold 11 pt without changing application fonts. It keeps the date and time format, updates eligible clock presets and refreshes the installed window control icons. Restart GTK applications to pick up the new icons.
+New clocks use Noto Sans Condensed Medium, with a 48 pt upper limit. Plasma fits the actual size to the panel height and the number of lines. If your system lacks the separate condensed family, it may display Noto Sans Medium.
+
+To adjust only the clock, right-click it and open **Configure Digital Clock → Appearance → Text display → Manual → Choose Style…**. To explicitly apply the BeNext typography to an existing panel, install [Noto Sans](INSTALL.md#optional-fonts) and run `python3 BeNext.pyz --refresh-ui`. This sets the Plasma Shell font without changing application fonts. It keeps the date and time format, updates eligible clock presets and refreshes the installed window control icons. Restart GTK applications to pick up the new icons.
 
 Use `python3 BeNext.pyz --restore-panel-fonts` to restore the saved shell and clock settings. The icon updates stay in place.
 

@@ -34,7 +34,7 @@ Item {
         WS.WorkspaceStrip {
             x: 58
             anchors.verticalCenter: parent.verticalCenter
-            height: 40
+            height: 46
             desktopNames: ["Main", "Code", "Web", "Design"]
             activeIndex: 1
             alerts: [false, false, false, true]

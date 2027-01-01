@@ -2,6 +2,7 @@
 #include "frame.h"
 #include "../../style/dolphin.h"
 
+#include <KSvg/FrameSvg>
 #include <QDir>
 #include <QApplication>
 #include <QMenu>
@@ -10,6 +11,7 @@
 #include <QPainter>
 #include <QSettings>
 #include <QFile>
+#include <QFileInfo>
 #include <QFontMetrics>
 #include <QXmlStreamReader>
 
@@ -350,36 +352,55 @@ void preferences(QPainter &desktop, const QSettings &scheme, bool dark)
 void panel(QPainter &p, const QString &theme, QColor ink, bool settings, bool tiled)
 {
     const auto root = "plasma/desktoptheme/" + theme + "/widgets/";
-    const auto tasks = load(root + "tasks.svg");
+    KSvg::FrameSvg tasks;
+    tasks.setUsingRenderingCache(false);
+    tasks.setImagePath(QFileInfo(root + "tasks.svg").absoluteFilePath());
+    const auto drawTask = [&](const QRect &cell, const QString &state) {
+        if (!tasks.hasElementPrefix(state))
+            qFatal("Missing task state: %s", qPrintable(state));
+        tasks.setElementPrefix(state);
+        tasks.resizeFrame(cell.size());
+        p.drawPixmap(cell.topLeft(), tasks.framePixmap());
+    };
     nineSlice(p, {-5,810,1546,59},load(root+"panel-background.svg"),{0,0,32,32},4,4);
     const auto launcher = QIcon("docs/benext.svg").pixmap(36, 36);
     if (launcher.isNull()) qFatal("Could not load the BeNext launcher icon");
     p.drawPixmap(11,819,launcher);
     const QStringList names{settings ? "Settings" : "Dolphin", "Konsole", "Google Chat", "Elisa"};
     const QStringList ids{settings ? "systemsettings" : "dolphin", "konsole", "google-chat", "elisa"};
-    const int states[]{tiled ? 0 : 1, tiled ? 1 : 0,7,0};
+    const QStringList states{tiled ? "normal" : "focus", tiled ? "focus" : "normal", "attention", "normal"};
+    auto label = font(15);
+    label.setWeight(QFont::Medium);
     for (int i=0;i<4;i++) {
         const int x = 210 + 188*i;
         // Adjacent cells share no external gap. The real task SVG supplies the inset.
-        nineSlice(p, {x,814,188,46}, tasks,{states[i]*48,0,36,36},6,6);
-        icon(p,ids[i],x+10,821,32);
-        p.setFont(font(15, states[i] != 0));
+        const QRect cell(x,814,188,46);
+        drawTask(cell, states[i]);
+        const QRect content = tasks.contentsRect().toRect().translated(cell.topLeft());
+        icon(p,ids[i],content.x(),content.y(),content.height());
+        p.setFont(label);
         p.setPen(ink);
-        p.drawText(x+51,843,names[i]);
+        p.drawText(content.adjusted(content.height()+10,0,0,0),Qt::AlignVCenter|Qt::AlignLeft,names[i]);
         if (i==2) {
-            p.setPen(Qt::NoPen);
-            p.setBrush(QColor("#c63738"));
-            p.drawEllipse(QPoint(x+160,837),11,11);
-            p.setPen(Qt::white);
-            p.setFont(font(13,true));
-            p.drawText(QRect(x+149,826,22,22),Qt::AlignCenter,"3");
+            // Plasma positions the unread count over the application icon.
+            // The separate attention light belongs to the task frame itself.
+            p.save();
+            p.setRenderHint(QPainter::Antialiasing);
+            const QRect count(content.x()+19,content.y()+1,14,14);
+            p.setPen(QPen(QColor("#4681bc"),1));
+            p.setBrush(QColor(theme.endsWith("Dark") ? "#314968" : "#dfedfc"));
+            p.drawEllipse(count);
+            p.setPen(ink);
+            p.setFont(font(10,true));
+            p.drawText(count,Qt::AlignCenter,"3");
+            p.restore();
         }
         if (i==3) icon(p,"audio-volume-medium-symbolic",x+148,826,22);
     }
     const QStringList tray{settings ? "arrow-down" : "arrow-up", "media-playback-playing-symbolic",
                           "notification-active-symbolic", "network-bluetooth-activated-symbolic",
                           "network-wireless-80-symbolic", "audio-volume-medium-symbolic", "battery-080-charging-symbolic"};
-    if (settings) nineSlice(p,{1103,817,40,40},tasks,{48,0,36,36},6,6);
+    if (settings) drawTask({1103,817,40,40},"hover");
     for (int i=0; i<tray.size(); ++i)
         icon(p,tray[i],1111+i*47,825,24);
     p.fillRect(1435,822,1,30,QColor(128,138,154));

@@ -64,6 +64,7 @@ Updates preserve the selected appearance, wallpaper, manual fonts and locally ed
 ![Single bottom panel with desktops, task labels, audio, Pulse and the clock in Light and Dark](docs/panels-preview.png)
 
 - **[Workspaces](docs/WORKSPACES.md)** sits beside the B launcher. Click a number to switch desktops or hover to see its name.
+- **[Task buttons](docs/PANELS.md#task-buttons)** underline the active window in gold. A red light marks pending attention and a green line shows progress.
 - **[Pulse](docs/PULSE.md)** shows CPU and RAM in the panel. The desktop widget adds disk space, temperatures, network traffic and a minute of history.
 - **[Window tabs](APPLICATIONS.md#window-decoration)** slide with Shift + drag. Shift + double-click resets the position. Click a tab's speaker to mute or unmute matching playback streams.
 - **[Konsole](APPLICATIONS.md#konsole)** shows an animated line during a long foreground job. For a green or red result, try `python3 BeNext.pyz --run make test` from your project, using the path to your downloaded installer.
