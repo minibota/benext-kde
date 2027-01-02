@@ -6,21 +6,21 @@ For sliding yellow title tabs, the Qt widget style and the complete panel layout
 
 ## Downloads
 
-Use the [latest GitHub release](https://github.com/minibota/benext-kde/releases/latest). Choose one or both variants as needed.
+Choose a component below. On [KDE Store](https://store.kde.org/u/minibota1), open **Files** to download it. The GitHub links download the same components from the [latest release](https://github.com/minibota/benext-kde/releases/latest).
 
-| Component | File | What changes |
-| --- | --- | --- |
-| Plasma style | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.tar.gz) | Panels, task buttons, popups and controls, including colors for Plasma. Your panel layout stays intact. |
-| Icons | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsDark.tar.gz) | Applications, folders, actions, devices and status icons. Keep Breeze and hicolor installed for fallbacks. |
-| Application colors | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.colors) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.colors) | The palette for applications that follow the system color scheme. |
-| Cursors | [BeNextCursors.tar.gz](https://github.com/minibota/benext-kde/releases/latest/download/BeNextCursors.tar.gz) | Graphite pointers with gold and blue accents, in Xcursor and scalable formats. |
-| Pulse | [BeNextPulse.plasmoid](https://github.com/minibota/benext-kde/releases/latest/download/BeNextPulse.plasmoid) | CPU, memory, disk space and activity, temperatures and network traffic. |
-| Workspaces | [BeNextWorkspaces.plasmoid](https://github.com/minibota/benext-kde/releases/latest/download/BeNextWorkspaces.plasmoid) | A numbered virtual desktop switcher with window attention indicators. |
-| Arrange | [BeNextArrange.kwinscript](https://github.com/minibota/benext-kde/releases/latest/download/BeNextArrange.kwinscript) | Five keyboard shortcuts to tile, reserve a column, stack, cycle and restore windows. |
+| Component | KDE Store | GitHub download | What changes |
+| --- | --- | --- | --- |
+| Plasma style | [Light](https://store.kde.org/p/2386116/) · [Dark](https://store.kde.org/p/2386117/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.tar.gz) | Panels, task buttons, popups and controls, including colors for Plasma. Your panel layout stays intact. |
+| Icons | [Light](https://store.kde.org/p/2386119/) · [Dark](https://store.kde.org/p/2386120/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsDark.tar.gz) | Applications, folders, actions, devices and status icons. Keep Breeze and hicolor installed for fallbacks. |
+| Application colors | [Light](https://store.kde.org/p/2386115/) · [Dark](https://store.kde.org/p/2386118/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.colors) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.colors) | The palette for applications that follow the system color scheme. |
+| Cursors | [Cursors](https://store.kde.org/p/2386121/) | [BeNextCursors.tar.gz](https://github.com/minibota/benext-kde/releases/latest/download/BeNextCursors.tar.gz) | Graphite pointers with gold and blue accents, in Xcursor and scalable formats. |
+| Pulse | [Pulse](https://store.kde.org/p/2386122/) | [BeNextPulse.plasmoid](https://github.com/minibota/benext-kde/releases/latest/download/BeNextPulse.plasmoid) | CPU, memory, disk space and activity, temperatures and network traffic. |
+| Workspaces | [Workspaces](https://store.kde.org/p/2386123/) | [BeNextWorkspaces.plasmoid](https://github.com/minibota/benext-kde/releases/latest/download/BeNextWorkspaces.plasmoid) | A numbered virtual desktop switcher with window attention indicators. |
+| Arrange | [Arrange](https://store.kde.org/p/2386124/) | [BeNextArrange.kwinscript](https://github.com/minibota/benext-kde/releases/latest/download/BeNextArrange.kwinscript) | Five keyboard shortcuts to tile, reserve a column, stack, cycle and restore windows. |
 
 ## Install or update
 
-To verify downloaded files, save [PACKAGES.sha256](https://github.com/minibota/benext-kde/releases/latest/download/PACKAGES.sha256) from the same release alongside them. Run `sha256sum --check --ignore-missing PACKAGES.sha256` in that directory. Check that each filename you want to install appears with `OK`.
+Save [PACKAGES.sha256](https://github.com/minibota/benext-kde/releases/latest/download/PACKAGES.sha256) alongside the latest downloads. If the **Files** tab shows an older version, get the checksum list from the [matching GitHub release](https://github.com/minibota/benext-kde/releases). Run `sha256sum --check --ignore-missing PACKAGES.sha256` in that directory. Check that each filename you want to install appears with `OK`.
 
 **Styles, icons, colors and cursors.** Open **System Settings → Colors & Themes**. Choose **Plasma Style**, **Icons**, **Colors** or **Cursors**. Select **Install from File…**, choose the matching download without extracting it, select the entry marked **(Standalone)** and click **Apply**. For updates, replace the previous standalone entry if prompted. If Plasma imports a second palette, select the new one and remove the old one.
 
@@ -56,15 +56,10 @@ python3 -B tools/store/build.py ../benext-components
 python3 -B -m unittest discover -s tests -p test_store.py -v
 ```
 
-The tests check package IDs, file contents, palettes, cursor aliases and attribution files. With `kpackagetool6` and the matching package structures installed, they also install, list and remove the two styles, both widgets and the KWin script in an isolated profile. On Debian 13 these checks use `kpackagetool6`, `libplasma6` and `kwin-common`. Test the visible result in a clean Plasma session before submitting a listing.
+The tests check package IDs, file contents, palettes, cursor aliases and attribution files. With `kpackagetool6` and the matching package structures installed, they also install, list and remove the two styles, both widgets and the KWin script in an isolated profile. On Debian 13 these checks use `kpackagetool6`, `libplasma6` and `kwin-common`. Test the visible result in a clean Plasma session before updating a listing.
 
 ## Publishing on KDE Store
 
-These are candidate uploads. Generating the files does not create listings.
+All ten components have [existing KDE Store listings](../../docs/STORE.md). GitHub releases and KDE Store updates are separate. After publishing a release, edit the corresponding entries and follow the [publication checklist](../../docs/STORE.md#publication-checklist). Keep the existing product IDs so saved links continue to work.
 
-1. Sign in to [KDE Store](https://store.kde.org/) and choose **Add Product** from your profile. Create one listing per download, including separate Light and Dark entries.
-2. Select the corresponding category. Use [Plasma Themes](https://store.kde.org/browse?cat=104) for styles, [Full Icon Themes](https://store.kde.org/browse?cat=132) for icons, [Plasma Color Schemes](https://store.kde.org/browse?cat=112) for palettes and [KWin Scripts](https://store.kde.org/browse?cat=720) for Arrange. Select Cursors for the pointer theme and Plasma 6 widgets for the applets.
-3. Attach the individual file from the tagged release. Include the version, a screenshot of just that component, its requirements, the [source](https://github.com/minibota/benext-kde), [licenses](../../LICENSE.md) and [credits](../../ATTRIBUTIONS.md). Link to the full installer separately. Verify discovery, installation and removal through Plasma's download dialog.
-4. Update the same listing for later releases. Keep its file type and plugin ID stable.
-
-A [Global Theme](https://develop.kde.org/docs/plasma/) can reference other installed components. The full BeNext theme requires native plugins, widgets, icons, a wallpaper and the panel template. Publishing its source directory alone would leave those dependencies unresolved. Use the individual packages until the full set can be installed together through the store.
+The complete desktop uses native KWin and Qt plugins. Keep the [full installer](../../README.md#install-on-kde-plasma) on GitHub until a Global Theme can resolve all its dependencies in a clean Plasma session.
