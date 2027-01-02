@@ -18,6 +18,7 @@
       <nav aria-label="Main">
         <a href="icons.html">Icons</a>
         <a href="#install">Install</a>
+        <a href="#kde-store">KDE Store</a>
         <a class="source" href="@REPO@">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -108,7 +109,7 @@
       <div class="wrap setup">
         <div>
           <h2 id="setup-label">Install or update</h2>
-          <p>Light and Dark install together. New desktops start in Light. Updates keep your active variant, pinned apps and personal widgets.</p>
+          <p>The full installer includes Light and Dark. New desktops start in Light. Updates keep your active variant, pinned apps and personal widgets.</p>
           <p>For a full install, use Linux with Plasma 6.3+, Qt 6.7+, Python 3.10+ and a writable <code>/usr</code>. The installer requests <code>sudo</code> for system files.</p>
           <a href="@REPO@/blob/main/docs/INSTALL.md#requirements">Check dependencies <span aria-hidden="true">↗</span></a>
           <p>Already using a BeNext DEB or RPM? <a href="@REPO@/blob/main/tools/native/README.md#update-or-remove">Update that package first</a>.</p>
@@ -125,11 +126,43 @@
           <li>Sign out and back in once to reload Plasma. To change the appearance, run <code>python3 BeNext.pyz --switch Dark</code> or replace <code>Dark</code> with <code>Light</code>.</li>
         </ol>
       </div>
-      <div class="wrap packages">
-        <h3>Prefer individual components?</h3>
-        <p>Pick the pieces you want and keep your current layout. The yellow title tabs require the native KWin decoration.</p>
+    </section>
+
+    <section class="wrap packages" id="kde-store" aria-labelledby="store-label">
+      <div class="store-intro">
+        <h2 id="store-label">KDE Store</h2>
+        <p>Pick individual components for Plasma 6.3+ and keep your current layout. The <a href="#install">full installer</a> includes all ten and adds the sliding yellow title tabs.</p>
+        <a href="https://store.kde.org/u/minibota1">Browse BeNext on KDE Store <span aria-hidden="true">↗</span></a>
+      </div>
+      <dl class="store-list">
+        <dt><img src="assets/kcm_desktoptheme.svg" alt="">Plasma style</dt>
+        <dd>
+          <a href="https://store.kde.org/p/2386116/" aria-label="Light Plasma style">Light</a>
+          <a href="https://store.kde.org/p/2386117/" aria-label="Dark Plasma style">Dark</a>
+        </dd>
+        <dt><img src="assets/kcm_icons.svg" alt="">Icon theme</dt>
+        <dd>
+          <a href="https://store.kde.org/p/2386119/" aria-label="Light icon theme">Light</a>
+          <a href="https://store.kde.org/p/2386120/" aria-label="Dark icon theme">Dark</a>
+        </dd>
+        <dt><img src="assets/kcm_colors.svg" alt="">Color scheme</dt>
+        <dd>
+          <a href="https://store.kde.org/p/2386115/" aria-label="Light color scheme">Light</a>
+          <a href="https://store.kde.org/p/2386118/" aria-label="Dark color scheme">Dark</a>
+        </dd>
+        <dt><img src="assets/kcm_cursortheme.svg" alt="">Mouse pointers</dt>
+        <dd><a href="https://store.kde.org/p/2386121/">Cursors</a></dd>
+        <dt><img src="assets/plasma-systemmonitor.svg" alt="">System monitor</dt>
+        <dd><a href="https://store.kde.org/p/2386122/">Pulse</a></dd>
+        <dt><img src="assets/preferences-desktop-virtual.svg" alt="">Virtual desktops</dt>
+        <dd><a href="https://store.kde.org/p/2386123/">Workspaces</a></dd>
+        <dt><img src="assets/kcm_kwin_scripts.svg" alt="">Window tiling</dt>
+        <dd><a href="https://store.kde.org/p/2386124/">Arrange</a></dd>
+      </dl>
+      <div class="alternatives">
+        <a href="@REPO@/blob/main/tools/store/README.md#install-or-update">Install or remove a component <span aria-hidden="true">↗</span></a>
         <details>
-          <summary>Standalone downloads</summary>
+          <summary>Direct downloads from GitHub</summary>
           <dl>
             <dt>Plasma styles</dt>
             <dd><a href="@REPO@/releases/latest/download/BeNextLight.tar.gz">Light</a> · <a href="@REPO@/releases/latest/download/BeNextDark.tar.gz">Dark</a></dd>
@@ -144,7 +177,7 @@
             <dt>KWin script</dt>
             <dd><a href="@REPO@/releases/latest/download/BeNextArrange.kwinscript">Arrange</a></dd>
           </dl>
-          <p><a href="@REPO@/releases/latest/download/PACKAGES.sha256">Package checksums</a> · <a href="@REPO@/blob/main/tools/store/README.md#install-or-update">Installation instructions</a></p>
+          <p><a href="@REPO@/releases/latest/download/PACKAGES.sha256">Package checksums</a></p>
         </details>
         <p><a href="@REPO@/releases/latest">All downloads</a> · <a href="@REPO@/blob/main/tools/native/README.md">Native packages</a> · <a href="@REPO@/blob/main/docs/INSTALL.md#restore-previous-settings">Restore settings</a></p>
       </div>

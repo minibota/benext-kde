@@ -32,7 +32,8 @@ def build(dest):
         shutil.copyfile(ROOT / f"docs/desktop-apps-{mode}.png", assets / f"apps-{mode}.png")
         shutil.copyfile(ROOT / f"docs/sddm-{mode}.png", assets / f"login-{mode}.png")
     for icon in (*("org.kde." + name for name in ICONS), "kcm_kwindecoration",
-                 "preferences-desktop-virtual", "plasma-systemmonitor"):
+                 "preferences-desktop-virtual", "plasma-systemmonitor", "kcm_desktoptheme",
+                 "kcm_icons", "kcm_colors", "kcm_cursortheme", "kcm_kwin_scripts"):
         shutil.copyfile(ROOT / f"icons/Beryllium/apps/scalable/{icon}.svg", assets / f"{icon}.svg")
 
     # The catalog has its own search and Light/Dark switch. Keep it off the landing page.

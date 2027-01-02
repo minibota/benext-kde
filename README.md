@@ -7,6 +7,7 @@
   <p><a href="https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz"><img src="docs/download.svg" width="290" height="46" alt="Download the latest stable BeNext.pyz installer"></a></p>
 
   <a href="https://github.com/minibota/benext-kde/releases/latest"><img alt="BeNext 1.1.0" src="https://img.shields.io/badge/BeNext-1.1.0-ffcd36?labelColor=263444"></a>
+  <a href="https://store.kde.org/u/minibota1"><img alt="BeNext components on KDE Store" src="https://img.shields.io/badge/KDE_Store-10_components-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="#install-on-kde-plasma"><img alt="KDE Plasma 6.3 or later" src="https://img.shields.io/badge/KDE_Plasma-6.3%2B-1769bc?logo=kde&amp;logoColor=white"></a>
   <a href="https://github.com/minibota/benext-kde/actions/workflows/installer.yml"><img alt="Installer and native checks" src="https://github.com/minibota/benext-kde/actions/workflows/installer.yml/badge.svg?branch=main"></a>
   <a href="CMakeLists.txt"><img alt="Qt 6.7 or later" src="https://img.shields.io/badge/Qt-6.7%2B-287647?logo=qt&amp;logoColor=white"></a>
@@ -16,7 +17,7 @@
   <a href="LICENSE.md#software-and-configuration"><img alt="Code and configuration licensed under GPL v3 or later" src="https://img.shields.io/badge/code-GPLv3%2B-1769bc?labelColor=263444"></a>
   <a href="LICENSE.md#artwork-and-documentation"><img alt="Artwork and documentation licensed under CC BY-SA 4.0" src="https://img.shields.io/badge/art%20%26%20docs-CC%20BY--SA%204.0-ffcd36?labelColor=263444"></a>
 
-  <p><a href="https://minibota.github.io/benext-kde/">Explore Light &amp; Dark</a> · <a href="#install-on-kde-plasma">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="#individual-downloads">Components</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
+  <p><a href="https://minibota.github.io/benext-kde/">Explore Light &amp; Dark</a> · <a href="#install-on-kde-plasma">Install</a> · <a href="#update-an-existing-installation">Update</a> · <a href="#individual-downloads">KDE Store</a> · <a href="https://github.com/minibota/benext-kde/releases/latest">Release notes</a> · <a href="#panels">Panels</a> · <a href="#the-icon-collection">Icons</a> · <a href="APPLICATIONS.md">Apps</a> · <a href="#switch-or-restore">Restore</a></p>
 </div>
 
 <picture>
@@ -28,7 +29,7 @@
 
 The active window has a short yellow title tab. In the panel, a gold underline marks its task button and a yellow button highlights the current desktop. An amber bar flags a desktop that needs attention.
 
-**Light and Dark install together.** Both include a C++ KWin decoration, a Qt 6 widget style, Plasma and Dolphin artwork, cursors, wallpapers, and matching themes for Konsole, Firefox and Chromium browsers. Light is the default.
+**Light and Dark install together.** Both include a C++ KWin decoration, a Qt 6 widget style, Plasma and Dolphin artwork, cursors, wallpapers, and matching themes for Konsole, Firefox and Chromium browsers. Light is the default. To keep your current layout, choose [individual components on KDE Store](#individual-downloads).
 
 | Light | Dark |
 | --- | --- |
@@ -38,7 +39,7 @@ The [previews](tools/preview/README.md) are rendered with Qt and Plasma componen
 
 ## Install on KDE Plasma
 
-Use Linux with **KDE Plasma 6.3+**, Qt 6.7+, Python 3.10+ and a writable `/usr`. BeNext can install missing build packages with DNF on Fedora and APT on Debian and Ubuntu, including Kubuntu. On other distributions, install the [dependencies](docs/INSTALL.md#requirements) first.
+For the full desktop, use Linux with **KDE Plasma 6.3+**, Qt 6.7+, Python 3.10+ and a writable `/usr`. BeNext can install missing build packages with DNF on Fedora and APT on Debian and Ubuntu, including Kubuntu. On other distributions, install the [dependencies](docs/INSTALL.md#requirements) first.
 
 1. Download [BeNext.pyz](https://github.com/minibota/benext-kde/releases/latest/download/BeNext.pyz). Close LibreOffice and open Konsole in the download folder.
 2. Run this command as your regular user. It works for **both installation and updates**.
@@ -63,14 +64,17 @@ Updates preserve the selected appearance, wallpaper, manual fonts and locally ed
 
 ## Individual downloads
 
-**New in 1.1.0.** Keep your current panel layout and install just the parts you want. The full launcher already includes them.
+Choose a component on [KDE Store](https://store.kde.org/u/minibota1) and open **Files**, or download it directly from GitHub. Both options keep your panel layout. The full installer already includes all ten components.
 
-| What you want | Downloads |
-| --- | --- |
-| Plasma panels, popups and controls | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.tar.gz) |
-| Icons and pointers | [Light icons](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsLight.tar.gz) · [Dark icons](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsDark.tar.gz) · [Cursors](https://github.com/minibota/benext-kde/releases/latest/download/BeNextCursors.tar.gz) |
-| Application color schemes | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.colors) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.colors) |
-| Widgets and window management | [Pulse](https://github.com/minibota/benext-kde/releases/latest/download/BeNextPulse.plasmoid) · [Workspaces](https://github.com/minibota/benext-kde/releases/latest/download/BeNextWorkspaces.plasmoid) · [Arrange](https://github.com/minibota/benext-kde/releases/latest/download/BeNextArrange.kwinscript) |
+| Component | KDE Store | Direct download |
+| --- | --- | --- |
+| Plasma style | [Light](https://store.kde.org/p/2386116/) · [Dark](https://store.kde.org/p/2386117/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.tar.gz) |
+| Icon theme | [Light](https://store.kde.org/p/2386119/) · [Dark](https://store.kde.org/p/2386120/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsLight.tar.gz) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextIconsDark.tar.gz) |
+| Color scheme | [Light](https://store.kde.org/p/2386115/) · [Dark](https://store.kde.org/p/2386118/) | [Light](https://github.com/minibota/benext-kde/releases/latest/download/BeNextLight.colors) · [Dark](https://github.com/minibota/benext-kde/releases/latest/download/BeNextDark.colors) |
+| Mouse pointers | [Cursors](https://store.kde.org/p/2386121/) | [Cursors](https://github.com/minibota/benext-kde/releases/latest/download/BeNextCursors.tar.gz) |
+| System monitor | [Pulse](https://store.kde.org/p/2386122/) | [Pulse](https://github.com/minibota/benext-kde/releases/latest/download/BeNextPulse.plasmoid) |
+| Virtual desktops | [Workspaces](https://store.kde.org/p/2386123/) | [Workspaces](https://github.com/minibota/benext-kde/releases/latest/download/BeNextWorkspaces.plasmoid) |
+| Window tiling and stacking | [Arrange](https://store.kde.org/p/2386124/) | [Arrange](https://github.com/minibota/benext-kde/releases/latest/download/BeNextArrange.kwinscript) |
 
 Follow the [component guide](tools/store/README.md) to verify, install or remove each download. The sliding yellow tabs, Qt application style and Arrange's Focus shortcut require the native plugins.
 

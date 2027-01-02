@@ -6,7 +6,7 @@ The source installer includes Light and Dark. Light is the default with `--apply
 
 **Run Python as your regular user.** By default, a full installation builds the KWin decoration and Qt widget style in a temporary directory. It calls `sudo` to install those two plugins and any requested system-wide login assets. Your personal themes, widgets and application resources go under `$XDG_DATA_HOME`, usually `~/.local/share`.
 
-To keep your current layout, choose [standalone styles, icons, color schemes, cursors, widgets or Arrange](../tools/store/README.md). To install the full desktop without compiling on a fresh Debian 13 or Fedora 44 x86-64 system, [install the matching native package](../tools/native/README.md) before running the launcher. With a matching package, the launcher checks runtime dependencies and fonts and skips the compiler and build tools.
+To keep your current layout, choose individual components on [KDE Store](https://store.kde.org/u/minibota1) or use the [standalone downloads and setup guide](../tools/store/README.md). To install the full desktop without compiling on a fresh Debian 13 or Fedora 44 x86-64 system, [install the matching native package](../tools/native/README.md) before running the launcher. With a matching package, the launcher checks runtime dependencies and fonts and skips the compiler and build tools.
 
 ## Requirements
 

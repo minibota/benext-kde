@@ -19,4 +19,5 @@ All local paths are relative so the site also works under a repository subdirect
 - Navigate with Tab and activate buttons with Space. Test the narrowest layout at 320 CSS pixels.
 - On HTTPS or localhost, verify that **Copy** puts just `python3 BeNext.pyz` on the clipboard.
 - Search for Dolphin in the icon catalog and open its Light and Dark comparison.
+- Check that the [KDE Store section](https://minibota.github.io/benext-kde/#kde-store) and the [README](../README.md#individual-downloads) link to the same [ten listings](../docs/STORE.md). Confirm the Light and Dark links open the correct variants.
 - Verify that the [release](https://github.com/minibota/benext-kde/releases/latest) contains the installer, matching checksum and standalone assets.

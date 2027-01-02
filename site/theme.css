@@ -46,7 +46,7 @@ a {
 }
 a:hover { text-decoration: underline }
 a span { display: inline-block; font: 600 1em var(--mono) }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 4px }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 4px }
 .skip { position: absolute; z-index: 1; background: var(--back); padding: .8rem; top: -10rem; left: 1rem }
 .skip:focus { top: 1rem }
 svg {
@@ -193,7 +193,7 @@ article h2 { font-size: 1.3rem; margin-block: .28rem .65rem }
 article h2 a { color: var(--ink); font-weight: 710 }
 article h2 span { color: var(--link); font-size: .94rem }
 article p { font-size: .97rem; line-height: 1.56 }
-.collection p, .setup p { margin: 1rem 0 }
+.collection p, .setup p, .store-intro p { margin: 1rem 0 }
 .strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.25%; align-items: center }
 .strip img { width: 100%; max-width: 6rem; height: auto }
 #install { border-top: 1px solid var(--edge) }
@@ -226,13 +226,50 @@ code { font: .95em/1.6 var(--mono); overflow-wrap: anywhere }
 #copy { background: #243245; color: #f0f3f8; border-color: #74839b; padding: .45rem .8rem }
 #copy:hover { color: #ffda5c; border-color: currentColor }
 #feedback { display: block; font-size: .9rem }
-.packages { padding-block: 2rem 3rem; border-top: 1px solid var(--edge) }
-.packages p { margin-top: .6rem }
+.packages {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 8%;
+    align-items: start;
+    padding-block: clamp(2.6rem, 4vw, 4.25rem);
+}
+.store-list {
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin: 0;
+    gap: 0;
+}
+.store-list dt, .store-list dd {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 3.35rem;
+    border-bottom: 1px solid var(--edge);
+}
+.store-list dt { font-weight: 600 }
+.store-list img { width: 2rem; height: 2rem }
+.store-list dd { justify-content: flex-end }
+.store-list a {
+    min-width: 4.5rem;
+    padding: .35rem .8rem;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: var(--surface);
+    text-align: center;
+    font-size: .9rem;
+}
+.store-list a:only-child { flex: 1 }
+.store-list a:hover { border-color: currentColor; text-decoration: none }
+.store-list a:active { transform: translateY(1px) }
+.alternatives { margin-top: 1rem }
+.alternatives p { margin-top: .6rem }
 details { margin-block: 1.25rem }
 summary { color: var(--link); font-weight: 600; cursor: pointer }
 summary:hover { text-decoration: underline }
 dl { display: grid; grid-template-columns: auto 1fr; gap: .55rem 1.5rem }
 dd { margin: 0 }
+footer { border-top: 1px solid var(--edge) }
 footer .bar { min-height: 5.5rem; gap: 1rem }
 footer p, footer a { font-size: .85rem }
 [hidden] { display: none !important }
@@ -256,7 +293,9 @@ footer p, footer a { font-size: .85rem }
     .actions { margin-top: 1.35rem }
     .strip { grid-template-columns: repeat(8, 1fr); gap: .5rem }
     footer .bar { flex-direction: column; align-items: start; padding-block: 1.4rem; gap: .2rem }
-    .packages { padding-bottom: 2rem }
+    .packages { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 1.5rem }
+    .store-list { grid-area: auto }
+    .alternatives { margin-top: 0 }
 }
 @media (max-width: 42rem) {
     header .bar { min-height: 4.2rem }
@@ -277,6 +316,13 @@ footer p, footer a { font-size: .85rem }
     li { padding-left: 2.35rem }
     .command { margin-left: -2.35rem; padding: .65rem }
     .command code { font-size: .9rem }
+}
+@media (max-width: 32rem) {
+    header .bar { flex-direction: column; align-items: start; padding-top: .65rem }
+    header nav { width: 100%; justify-content: space-between }
+    .store-list dt, .store-list dd { gap: .4rem; font-size: .9rem }
+    .store-list img { width: 1.45rem; height: 1.45rem }
+    .store-list a { min-width: 3.4rem; padding: .45rem; font-size: .86rem }
 }
 @media (max-width: 25rem) {
     h1 br { display: initial }

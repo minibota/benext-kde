@@ -14,7 +14,7 @@ In a window decorated by KWin, hold Shift and drag the title to move its tab. Sh
 
 The desktop has one bottom panel. Numbered workspaces sit beside the launcher, and the Pulse widget shows CPU and memory. Open Pulse for disk space, temperatures and network activity.
 
-With 1.1.0, you can try the Plasma styles, icons, Pulse or Workspaces separately. The sliding tabs need the native KWin decoration. The full installer handles both Light and Dark, starts in Light and uses the same command for updates.
+You can try the [Plasma styles, icons and other components on KDE Store](https://store.kde.org/u/minibota1) without changing your layout. [Pulse](https://store.kde.org/p/2386122/) and [Workspaces](https://store.kde.org/p/2386123/) also work independently. The sliding tabs need the native KWin decoration. The full installer handles both Light and Dark, starts in Light and uses the same command for updates.
 
 [Get BeNext 1.1.0](https://github.com/minibota/benext-kde/releases/tag/v1.1.0) · [Requirements and installation](https://github.com/minibota/benext-kde/blob/v1.1.0/docs/INSTALL.md)
 
@@ -34,4 +34,4 @@ Suggested details comment for a live session using BeNext Light, Dolphin and Kon
 > - Apps — Dolphin and Konsole
 > - Panel font — Noto Sans Medium
 > - Wallpaper — Folds Light from the [BeNext collection](https://github.com/minibota/benext-kde/tree/v1.1.0/wallpapers), generated with ChatGPT
-> - [Source and setup](https://github.com/minibota/benext-kde) · [Downloads](https://github.com/minibota/benext-kde/releases/tag/v1.1.0)
+> - [Source and setup](https://github.com/minibota/benext-kde) · [Individual components on KDE Store](https://store.kde.org/u/minibota1) · [Downloads](https://github.com/minibota/benext-kde/releases/tag/v1.1.0)
